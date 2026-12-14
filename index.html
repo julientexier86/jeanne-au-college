@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Jeanne au collège · Jean Jaurès, Gençay</title>
+<meta name="description" content="Une première visite interactive du collège Jean Jaurès à Gençay pour les futurs élèves de sixième.">
+<style>
+*{box-sizing:border-box}body{--ink:#112b42;--sun:#ffda50;margin:0;color:var(--ink);font:17px/1.45 system-ui,sans-serif;background:radial-gradient(#ded9bf 1px,transparent 1.3px) 0 0/14px 14px,#fffae9}main{max-width:1120px;width:94%;margin:auto}header,nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header{padding:18px 0}h1,h2{font:1000 clamp(26px,4.2vw,52px)/1.07 system-ui;letter-spacing:-.05em;margin:0}h1{transform:rotate(-2deg);text-shadow:2px 3px var(--sun)}header b{text-align:right;font-size:15px}small{font-size:13px;font-weight:650}article{border:3px solid;border-radius:22px;box-shadow:5px 6px var(--ink);overflow:hidden;background:white}.scene{position:relative;background:#94dcea;overflow:hidden;touch-action:pan-y}.scene img{width:100%;height:clamp(290px,53vh,620px);object-fit:cover;display:block}.row{position:absolute;inset:auto 12px 12px;justify-content:center}.row span,button,select{color:inherit;background:#fffdf1;border:2px solid var(--ink);border-radius:13px;box-shadow:0 3px var(--ink);padding:11px 16px;font:bold 16px system-ui;cursor:pointer}.row span{cursor:auto;font-size:14px}.row button{font-size:23px;padding:5px 16px}button:hover,select:hover{background:#a9f2df}button:active{transform:translateY(2px);box-shadow:none}button:focus-visible,select:focus-visible{outline:4px solid #ee6236}button:disabled{opacity:.55;cursor:default}.copy{padding:22px 26px 22px 142px;position:relative;border-top:3px solid;min-height:145px}.copy img{position:absolute;left:25px;bottom:0;height:158px;filter:drop-shadow(3px 3px 0 #112b4233)}h2{font-size:clamp(24px,3vw,34px)}p{margin:7px 0 0}nav{padding:22px 0 12px}#next{background:var(--sun)}#next:hover{background:#ffb949}footer{padding:8px 0 20px}progress{width:150px;accent-color:#006c68}#count{position:absolute;top:14px;left:14px;background:var(--sun);border:2px solid;border-radius:9px;padding:5px 12px;font-weight:900}select{max-width:43%;text-overflow:ellipsis}
+@media(max-width:650px){header{display:block;padding:15px 3px 10px}header b{font-size:13px;display:block;text-align:left;margin-top:8px}h1{font-size:32px}.scene img{height:39svh;min-height:220px}.copy{padding:15px 12px 15px 76px;min-height:142px}.copy img{height:100px;left:5px}p{font-size:15px}.row{gap:6px;bottom:9px}.row span{font-size:12px;padding:10px}nav{gap:5px}nav button,select{font-size:14px;padding:11px 7px}footer{flex-wrap:wrap}progress{width:100%}article{box-shadow:3px 4px var(--ink)}}
+@media(orientation:landscape) and (max-height:520px){header,footer{display:none}main{margin-top:8px}article{display:flex}.scene{width:60%}.scene img{height:70vh;min-height:0}.copy{width:40%;border:0;padding:16px;font-size:14px}.copy img{display:none}nav{padding:13px 0}}
+</style>
+<main><header><h1>Jeanne au collège</h1><b>Collège Jean Jaurès · Gençay<br><small>Visite découverte pour les futurs élèves de 6ᵉ</small></b></header>
+<article><div class="scene"><img id="photo" src="jeanne.webp" alt="Jeanne sur l’allée du collège"><span id="count"></span>
+<div class="row"><button id="left" aria-label="Tourner à gauche">←</button><span id="look">Regarde autour de toi</span><button id="right" aria-label="Tourner à droite">→</button></div></div>
+<div class="copy" aria-live="polite"><img src="guide.webp" alt=""><h2></h2><p></p></div></article>
+<nav><button id="back">Retour</button><select aria-label="Choisir un lieu"></select><button id="next">Suivant →</button></nav>
+<footer><small>Première visite illustrée · Certains espaces sont encore en construction.</small><progress max="7" value="1" aria-label="Étape"></progress></footer></main>
+<script>
+const stops=[
+['jeanne','Bienvenue !','Moi, c’est Jeanne. Tu entres en sixième ? Viens, je te montre le collège. Utilise les flèches sur l’image pour regarder autour de toi.','Jeanne sur l’allée du collège'],
+['paniers','La cour','C’est ici qu’on se retrouve à la récré. Tu repères les deux paniers de basket ? Regarde à droite pour voir les arbres au fond de la cour.','Les paniers de basket dans la cour'],
+['fresque','Le préau','Quand il pleut, on peut s’abriter ici. Repère la fresque au-dessus des casiers. Quel sport reconnais-tu ?','La fresque colorée sous le préau'],
+['hall-arrondi','La vie scolaire','Tu as une question ou tu as besoin d’aide ? À la vie scolaire, tu peux parler aux surveillants et au CPE, le conseiller principal d’éducation.','Le hall de la vie scolaire'],
+['machines','La technologie','Regarde dans le renfoncement de la salle 06. C’est le coin des machines de technologie.','Le coin des machines'],
+['piece-13','Le CDI','Le centre de documentation et d’information, c’est le CDI. On peut y lire, emprunter des livres et faire des recherches. Les étagères arrivent bientôt dans le jeu !','Le volume du CDI en cours d’aménagement'],
+['piece-44','Le réfectoire','C’est ici qu’on déjeune. Les tables restent à installer dans le jeu. Bravo, tu as terminé la visite ! Tu peux revenir dans le lieu de ton choix.','La salle du réfectoire en cours d’aménagement']]
+const $=q=>document.querySelector(q),menu=$('select'),photo=$('#photo')
+let i=0,a=0,start
+stops.forEach((s,j)=>menu.add(new Option(s[1],j)))
+function show(){
+const [id,title,copy,alt]=stops[i]
+photo.src=id+['g','','d'][a+1]+'.webp';photo.alt=alt+' · '+['à gauche','de face','à droite'][a+1]
+$('#look').textContent=['À gauche','Regarde autour de toi','À droite'][a+1]
+$('#left').disabled=a===-1;$('#right').disabled=a===1
+$('h2').textContent=title;$('p').textContent=copy;menu.value=i
+$('#count').textContent=(i+1)+' / '+stops.length;$('progress').value=i+1
+$('#back').disabled=!i;$('#next').textContent=i===6?'Rejouer ↻':i?'Suivant →':'Départ →'}
+function go(j){i=Math.max(0,j)%stops.length;a=0;show()}
+function turn(n){a=Math.max(-1,Math.min(1,a+n));show()}
+menu.onchange=()=>go(+menu.value)
+$('#left').onclick=()=>turn(-1);$('#right').onclick=()=>turn(1)
+$('#back').onclick=()=>go(i-1);$('#next').onclick=()=>go(i+1)
+photo.onpointerdown=e=>{start=e.clientX;photo.setPointerCapture(e.pointerId)}
+photo.ondragstart=()=>false;photo.onpointerup=e=>{if(Math.abs(e.clientX-start)>32)turn(Math.sign(start-e.clientX))}
+onkeydown=e=>{if(e.target===menu)return;const fn={ArrowRight:()=>turn(1),ArrowLeft:()=>turn(-1),ArrowUp:()=>go(i+1),ArrowDown:()=>go(i-1)}[e.key];if(fn){e.preventDefault();fn()}}
+show()
+</script></html>
