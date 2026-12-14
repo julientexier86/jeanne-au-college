@@ -358,7 +358,7 @@ function adminFits(a,b){
  if(Math.hypot(a-deputy.x,b-deputy.y)<8.7||inside(a,b,[621,215,7,26]))return false
  const gap=3.5
  return adminClear(a,b)&&adminClear(a-gap,b)&&adminClear(a+gap,b)&&
-  adminClear(a,b-gap)&&adminClear(a,b+gap)
+  adminClear(a,b-gap)&&adminClear(a,b+gap)&&[-2.45,2.45].every(i=>adminClear(a+i,b-2.45)&&adminClear(a+i,b+2.45))
 }
 
 const paths=[[1090,360,197,105],[393,296,55,207],[442,328,225,21],[250,473,140,84],[385,484,645,64],[678,460,833,75],[1008,485,495,346],[665,262,115,236],[778,263,80,197],[891,674,122,36],[576,328,30,162],[579,520,26,103],[580,598,315,24],[894,605,27,90],[1090,830,416,140],[1476,845,58,65]]
@@ -763,7 +763,7 @@ function advanceCpe(dt){
  }
  const t=(n.clock+dt)%9
  const dist=Math.min(1,Math.max(0,Math.min(t-2,7-t)/1.6))
- const target=144-11*dist
+ const target=144-11*easeStep(dist)
  const near=Math.hypot(target-x,n.y-y)<8
  if(near&&Math.abs(target-x)<Math.abs(n.x-x)){
   n.pace=0;n.angle=Math.atan2(n.x-x,y-n.y);return
@@ -786,7 +786,7 @@ function deputyFrame(dt){
  if(a.portrait||reduced.matches)return
  const next=(a.clock+dt)%12
  const t=Math.min(12,next)
- const ny=279+Math.max(0,Math.min(3,t-2,10-t))*11.5
+ const ny=279+34.5*easeStep(Math.max(0,Math.min(3,t-2,10-t))/3)
  const near=Math.hypot(a.x-x,ny-y)<13
  if(near&&Math.abs(ny-y)<Math.abs(a.y-y)){a.pace=0;return}
  a.clock=t
@@ -819,7 +819,9 @@ function ellipsoid(out,a,b,z,rx,ry,rz,hex,segments=8,rings=5,joint=0){
   const elev=((j+.5)/rings-.5)*Math.PI
   for(let i=0;i<segments;i++){
    const light=.84+.15*Math.sin(elev)+.13*Math.cos(elev)*Math.cos((i+.5)*Math.PI*2/segments+2.2)
-   const color=rgb.map(c=>c*light)
+   const leaf=rgb[1]>rgb[0]*1.05&&rgb[1]>rgb[2]*1.08&&rz>11
+   const facet=leaf?.92+.16*(.5+.5*Math.sin(i*53+j*19+a*.15+b*.29)):1
+   const color=rgb.map(c=>c*light*facet)
    const p=point(i,j),q=point(i+1,j),r=point(i+1,j+1),s=point(i,j+1)
    for(const v of [p,q,r,p,r,s])out.push(...v,...color,joint?-2:-1,joint)
   }
@@ -877,7 +879,7 @@ async function loadClara(){
 }
 function poseClara(angle,moving){
  const front=Math.cos(angle),side=Math.sin(angle)
- const phase=posed?0:Math.floor((crossing?performance.now()/95:stride*1.72))
+ const phase=posed?0:Math.floor(crossing?(performance.now()-crossing.start)/95:stride*1.72)
  let index,flip=false
  if(moving){
   if(Math.abs(front)>.79)index=(front>0?14:12)+Math.floor(phase/2)%2
@@ -989,13 +991,18 @@ function initCamera(){
   if(pass>1.5){vec2 s=world.xy+world.z*mix(vec2(.56,-.45),vec2(1.5,-.88),styleB);gl_Position=vec4((s-vec2(900.,610.))/1024.,.95-world.z/150.,1.);return;}
   if(pass>.5){gl_Position=vec4(point.xy,0.,1.);return;}
   if(uv.x < -4.5){
-   world=tint+vec3(vec2(-axes.y,axes.x)*(point.x-.5)*8.95,point.z*9.15);
+   world=tint+vec3(0.,0.,.10*sin(breeze*.81+uv.y))+vec3(vec2(-axes.y,axes.x)*(point.x-.5)*8.95,point.z*9.15);
   }else if(uv.x < -3.5){
    world=vec3(deputy.xy+vec2(-axes.y,axes.x)*(point.x-.5)*deputy.z,point.z*deputy.w);
   }else if(uv.x < -1.5){
    world=body+vec3(vec2(-axes.y,axes.x)*(point.x-.5)*spriteSize.x,point.z*spriteSize.y);
   }
 
+  if(uv.x== -1.&&point.z>21.&&breeze>0.&&tint.g>tint.r*1.075&&tint.g>tint.b*1.12&&
+    point.x>900.&&point.y>445.&&uv.y> -1.5){
+   float wave=.81*sin(breeze+point.x*.035+point.y*.019)+.22*sin(1.7*breeze+point.z*.1);
+   world.x+=wave*smoothstep(21.,84.,point.z);
+  }
   if(uv.y < -9.){
    float t=-uv.y-10.;
    world.x+=t*1.6*sin(8.*t-breeze+point.z*.08);
@@ -1113,7 +1120,7 @@ uniform float styleB,pass;
   float n=0.;
   for(int i=0;i<4;i++){
    vec2 q=vec2(mod(float(i),2.),floor(float(i)/2.))-.5;
-   vec2 z=texture2D(shadeMap,st+q/2048.).rg;
+   vec2 z=texture2D(shadeMap,st+q*mix(1.35,2.4,styleB)/2048.).rg;
    n+=step(p.z+1.85,dot(z,vec2(255.,1.)));
   }
   return .25*n;
@@ -1169,8 +1176,18 @@ uniform float styleB,pass;
   vec2 p=world.xy+world.z*vec2(.65,1.);
   float grain=noise(floor(p*1.3))-.5;
   float mottling=noise(floor(p*.35))-.5;
-  float detail=(grain*.125+mottling*.12)*(1.-smoothstep(100.,520.,dist));
+  float detail=(grain*.075+mottling*.09)*(1.-smoothstep(100.,520.,dist));
   float shade=0.;
+
+  float brush=noise(floor(p*vec2(.31,.44)))-.5;
+  float fleck=noise(floor(p*.098))-.5;
+  float grainFade=1.-smoothstep(70.,390.,dist);
+  float paper=grainFade*(.041*brush+.033*fleck+.025*grain);
+  if(outside>.5&&world.z>4.&&c.g>c.r*1.065&&c.g>c.b*1.12){
+   float tip=smoothstep(18.,95.,world.z);
+   c=mix(c*vec3(.76,.94,1.08),c*vec3(1.12,1.03,.86)+vec3(.047,.036,.0),tip);
+   c+=vec3(.16,.12,.02)*step(.32,brush+.49*fleck)*(.26+.74*tip)*(1.-smoothstep(90.,490.,dist));
+  }
   float luminance=dot(c,vec3(.299,.587,.114));
   if(outside>.5){
    shade=shadowAt(world);
@@ -1189,14 +1206,14 @@ uniform float styleB,pass;
     float k=cloud(floor(g*.45)/22.)*.64+.36*cloud(g*.31);
     float margin=min(g.x-1020.,1460.-g.x);
     float canopy=1.-smoothstep(62.,188.,margin+28.*sin(g.y*.06));
-    shade=max(shade,step(.67,k+canopy*.42)*canopy);
+    shade=max(shade,smoothstep(.57,.76,k+canopy*.38)*canopy*.73);
    }
    if(styleB<.5){
     c=mix(c,floor(c*7.+.5)/7.,.61);
     if(world.z>1.&&luminance>.57&&abs(c.r-c.b)<.145)c=mix(c,vec3(.985,.904,.737),.71);
     if(c.g>c.r*1.2&&c.b>c.r*1.12)c*=vec3(.72,1.08,1.01);
     if(c.g>c.b*1.15&&world.z>1.)c*=vec3(1.08,1.13,.97);
-    c=mix(c*vec3(1.045,1.02,.985),c*vec3(.36,.5,.66)+vec3(.018,.066,.102),step(.49,shade));
+    c=mix(c*vec3(1.045,1.02,.985),c*vec3(.36,.5,.66)+vec3(.018,.066,.102),smoothstep(.06,.98,shade)*.89);
    }else{
     vec2 folded=abs(fract(p/39.)*2.-1.);
     float pigment=texture2D(grainMap,vec2(folded.x,(layer+.04+.92*folded.y)/16.)).r-.5;
@@ -1211,7 +1228,9 @@ uniform float styleB,pass;
    float ao=.8+.2*smoothstep(.15,9.,world.z);
    if(floorBand>.5){
     vec2 seams=abs(fract(world.xy/7.)-.5);
-    ao=.93-.115*step(.47,max(seams.x,seams.y));
+    float joint=smoothstep(.455,.495,max(seams.x,seams.y));
+    ao=.953-.084*joint*grainFade+.039*(noise(floor(world.xy/7.))-.5);
+    c*=1.+.014*fleck;
    }
    if(styleB<.5){
     c=mix(c,floor(c*7.+.5)/7.,.6);
@@ -1222,6 +1241,9 @@ uniform float styleB,pass;
     float glow=.34*beam*(1.-smoothstep(1.,23.,world.z));
     c=(c*vec3(1.02,.8,.71)+vec3(.062,.014,.1))*(ao+detail*.45)+vec3(1.,.58,.22)*glow;
    }
+   float windowLight=smoothstep(.13,.83,abs(fract((world.x+.54*world.y+.41*world.z)/42.)-.5)*2.);
+   c+=vec3(.058,.041,.013)*windowLight*(1.-smoothstep(.1,26.,world.z));
+   c*=mix(vec3(.82,.87,.94),vec3(1.),smoothstep(0.,3.6,world.z)+floorBand);
    if(tex.y< -1.5)c=glass(world)*.78+.17;
   }
   if(deputy.w>0.&&abs(world.z)<.4){
@@ -1235,6 +1257,7 @@ uniform float styleB,pass;
    c*=.64+.36*smoothstep(.65,1.14,radius);
    c*=.62+.38*smoothstep(.3,1.,length(delta/vec2(7.,4.)));
   }
+  c*=1.+paper;
   float fog=outside>.5?smoothstep(215.,1150.,dist):smoothstep(100.,610.,dist)*.47;
   c=mix(c,mix(vec3(.64,.83,.88),vec3(.83,.43,.58),styleB),fog);
   gl_FragColor=vec4(c,depth);
@@ -2814,13 +2837,17 @@ function renderEyes(){
  const isStair=!!(crossing||flight)
  const key=isStair?'stairs':view+'-'+(selected?.[4]||'')
  if(key!==sceneKey){
+  armTime=0;armMoving=false
   buildScene(isStair)
+  if(sceneKey&&!reduced.matches&&lens.animate){
+   lens.animate([{opacity:.42,transform:'scale(1.015)'},{opacity:1,transform:'scale(1)'}],{duration:225,easing:'ease-out'})
+  }
   sceneKey=key
  }
  let a=x,b=y,z=view===ADMIN?18.7:view||selected?19:24,heading=yaw,tilt=pitch
  if(isStair){
   const dir=crossing?.direction??flight.direction
-  const t=crossing?Math.min(1,(performance.now()-crossing.start)/850):1
+  const t=crossing?easeStep(Math.min(1,(performance.now()-crossing.start)/850)):1
   const progress=dir>0?t:1-t
   a=-9+progress*58
   b=0
@@ -2840,7 +2867,8 @@ function renderEyes(){
  const inCpe=selected?.[4]==='CPE'
  const npc=inCpe?cpe:deputy
  if(inCpe&&!follow&&cpe.portrait)z+=5*Math.max(0,1-Math.hypot(x-145,y-328)/9)
- gl.uniform3f(uniform('body'),a,b,baseZ)
+ const lift=walkAmount&&!isStair&&!reduced.matches?.34*Math.abs(Math.sin(stride*1.35)):0
+ gl.uniform3f(uniform('body'),a,b,baseZ+lift)
  if(claraReady){
   const [index,flip]=poseClara(avatarHeading-heading,posed||walkAmount||crossing)
   const [sx,sy,sw,sh]=poses[index],size=(index===1||index===2?26:29)*(view===ADMIN?.745:1)
@@ -2874,6 +2902,11 @@ function renderEyes(){
     }
    }
   }else space=Math.min(43,heading===0?a+28:99-a)
+  const clock=performance.now()
+  if(armTime&&!isStair&&armLength>=24&&space>armLength)
+   space=approach(armLength,space,11,Math.min(.08,(clock-armTime)/1000))
+  armMoving=space>=24&&space<targetDistance-.25&&space>armLength+.002
+  armTime=clock;armLength=space
   if(space>=24){
    a-=space*cosine
    b-=space*sine
@@ -2893,8 +2926,9 @@ function renderEyes(){
  if(texture){
   gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,texture);gl.activeTexture(gl.TEXTURE0)
  }
- const npcHeight=texture&&(inCpe||view===ADMIN&&!selected)?30.5:0
- gl.uniform4f(uniform('deputy'),npc.x,npc.y,npcHeight*Math.abs(pose[2])/pose[3],npcHeight)
+ const sway=reduced.matches?0:Math.min(1,npc.pace)*.43*Math.abs(Math.sin(npc.phase))+.105*Math.sin(performance.now()*.0027)
+ const npcHeight=texture&&(inCpe||view===ADMIN&&!selected)?30.5+sway:0
+ gl.uniform4f(uniform('deputy'),npc.x,npc.y,(npcHeight?30.5:0)*Math.abs(pose[2])/pose[3],npcHeight)
  gl.uniform4f(uniform('deputyUV'),...pose)
  gl.uniform3f(uniform('camera'),a,b,z)
  gl.uniform4f(uniform('axes'),Math.cos(heading),Math.sin(heading),Math.cos(tilt),Math.sin(tilt))
@@ -2962,26 +2996,50 @@ function throughDoor(dx,dy){
  }
  return false
 }
+
+let drive=0,spin=0,armLength=0,armTime=0,armMoving=false
+const easeStep=t=>t*t*(3-2*t)
+const approach=(a,b,k,dt)=>reduced.matches?b:b+(a-b)*Math.exp(-k*dt)
+function footprint(u,v){
+ if(view===ADMIN&&!selected)return adminFits(u,v)
+ const gap=officeItems(selected)?1.55:view?2:3
+ const d=gap*.7071
+ return walkable(u,v)&&walkable(u-gap,v)&&walkable(u+gap,v)&&walkable(u,v-gap)&&walkable(u,v+gap)
+  &&walkable(u-d,v-d)&&walkable(u+d,v-d)&&walkable(u-d,v+d)&&walkable(u+d,v+d)
+}
+function advanceBy(mx,my){
+ const n=Math.max(1,Math.ceil(Math.hypot(mx,my)/.95)),du=mx/n,dv=my/n
+ for(let k=0;k<n;k++){
+  if(throughDoor(du,dv))return true
+  if(footprint(x+du,y+dv)){x+=du;y+=dv}
+  else if(Math.abs(du)>=Math.abs(dv)){
+   if(du&&footprint(x+du,y))x+=du
+   else if(dv&&footprint(x,y+dv))y+=dv
+  }else if(dv&&footprint(x,y+dv))y+=dv
+  else if(du&&footprint(x+du,y))x+=du
+  const level=view
+  crossShelter()
+  if(level!==view){draw();return true}
+ }
+ return false
+}
 function moveEyes(seconds){
  const held=key=>Number(keys.has(key)||Array.from(walking.values()).includes(key))
  const turn=held('ArrowRight')-held('ArrowLeft')
  const forward=held('ArrowUp')-held('ArrowDown')
  const side=held('KeyE')-held('KeyQ')
+ drive=forward||side?approach(drive,1,16,seconds):0
+ spin=turn?approach(spin*turn<0?0:spin,turn,15,seconds):0
  if(!(turn||forward||side)){
-  if(walkAmount){walkAmount=0;draw()}
+  if(walkAmount||armMoving&&follow&&!onHelix()){walkAmount=0;draw()}
   return
  }
- yaw+=turn*seconds*1.72
- const speed=seconds*(selected||view===ADMIN?40:view?77:155)/Math.max(1,Math.hypot(forward,side))
+ yaw+=spin*seconds*1.72
+ const speed=drive*seconds*(selected||view===ADMIN?40:view?77:155)/Math.max(1,Math.hypot(forward,side))
  const a=x+speed*(forward*Math.cos(yaw)-side*Math.sin(yaw))
  const b=y+speed*(forward*Math.sin(yaw)+side*Math.cos(yaw))
- function clear(u,v){
-  if(view===ADMIN&&!selected)return adminFits(u,v)
-  const gap=officeItems(selected)?1.55:view?2:3
-  return walkable(u-gap,v)&&walkable(u+gap,v)&&walkable(u,v-gap)&&walkable(u,v+gap)
- }
  posed=false
- if(selected?.[4]==='CDI'&&(onHelix()||a>=212&&x>=205&&b>=90&&b<=102&&a>x)){
+ if(selected?.[4]==='CDI'&&(onHelix()||a>=211.85&&x>=205&&b>=90&&b<=102&&a>x)){
   if(!onHelix()){spiralStep=0;yaw=0}
   const prev=spiralStep
   spiralStep=Math.max(0,Math.min(20,prev+forward*seconds*5))
@@ -2994,13 +3052,12 @@ function moveEyes(seconds){
  }
  const oldX=x,oldY=y
  if(forward>0&&!turn&&y>=248&&stairArrow(1))return
- if(throughDoor(a-x,b-y))return
- if(clear(a,y))x=a
- if(clear(x,b))y=b
+ if(advanceBy(a-x,b-y))return
  const travel=Math.hypot(x-oldX,y-oldY)
  if(travel>.001){
-  facing=yaw+(side?Math.atan2(side,Math.abs(forward)):0)
-  stride+=travel*(view===ADMIN?.19:view?.135:.087)
+  const delta=yaw+Math.atan2(side,forward)-facing
+  facing+=Math.atan2(Math.sin(delta),Math.cos(delta))*approach(0,1,22,seconds)
+  stride+=travel*(selected||view===ADMIN?.18:view?.095:.048)
  }
  crossShelter()
  walkAmount=travel>.001&&!reduced.matches?1:0
@@ -3061,7 +3118,7 @@ function climb(direction,automatic=false){
 }
 function stairScene(){
  const low=crossing?.low??Math.min(view,view+flight.direction)
- const t=crossing?Math.min(1,(performance.now()-crossing.start)/850):1
+ const t=crossing?easeStep(Math.min(1,(performance.now()-crossing.start)/850)):1
  let pos=1
  if(crossing)pos=flight?1+t*crossing.direction:(crossing.direction===1?t:2-t)
  rect(207,34,486,405,'#193d67')
@@ -3510,7 +3567,7 @@ function inspect(event){
  }
  if(selected&&roomContains(selected,a,b)){
   if(onHelix())return
-  if(walkable(a,b)){x=a;y=b;draw()}
+  if(footprint(a,b)){x=a;y=b;draw()}
   return
  }
  if(view===ADMIN){
@@ -3526,7 +3583,7 @@ function inspect(event){
  if(!view){
   if(inside(a,b,diningRoom)){visitFromHere(diningRoom);return}
   if(selected)return
-  if(inside(a,b,shelter)){if(walkable(a,b)){x=a;y=b;draw()}return}
+  if(inside(a,b,shelter)){if(footprint(a,b)){x=a;y=b;draw()}return}
   if(inside(a,b,[287,30,263,270])){change(ADMIN);return}
   if(inside(a,b,[850,240,96,79])||inside(a,b,[990,55,740,392])){
    change(1)
@@ -3563,7 +3620,7 @@ canvas.onpointermove=e=>{
  dx=e.clientX-drag[0]
  dy=e.clientY-drag[1]
 }
-function stop(){walkAmount=0;walking.clear();look=null;drag=null;dx=dy=0;keys.clear()}
+function stop(){drive=spin=walkAmount=0;walking.clear();look=null;drag=null;dx=dy=0;keys.clear()}
 canvas.onpointerup=e=>{
  if(drag&&Math.hypot(dx,dy)<6)inspect(e)
  stop()
@@ -3609,14 +3666,15 @@ function animate(now){
   }else draw()
  }else if((first||onHelix())&&!flight)moveEyes(seconds)
  else if(length&&!flight){
-  const step=distance/length
-  facing=Math.atan2(vy,vx);walkAmount=reduced.matches?0:1;stride+=seconds*6
-  const steps=Math.max(1,Math.ceil(distance/2))
-  for(let i=0;i<steps;i++){
-   if(throughDoor(step*vx/steps,step*vy/steps))break
-   if(walkable(x+step*vx/steps,y))x+=step*vx/steps
-   if(walkable(x,y+step*vy/steps))y+=step*vy/steps
-   crossShelter()
+  drive=approach(drive,1,16,seconds)
+  const step=distance*drive/length
+  const beforeX=x,beforeY=y
+  const rotation=Math.atan2(vy,vx)-facing
+  facing+=Math.atan2(Math.sin(rotation),Math.cos(rotation))*approach(0,1,24,seconds)
+  if(!advanceBy(step*vx,step*vy)){
+   const moved=Math.hypot(x-beforeX,y-beforeY)
+   walkAmount=!reduced.matches&&moved>.001?1:0
+   stride+=moved*(view===ADMIN?.094:view?.047:.024)
   }
   draw()
  }
@@ -3628,7 +3686,10 @@ function animate(now){
   deputyFrame(Math.min(.075,(now-deputy.last)/1000));deputy.last=now
   if(!length&&!deputy.portrait)draw()
  }
- if(first&&!view&&!selected&&!reduced.matches&&!directory.open&&now-lastFlags>55&&Math.hypot(x-840,y-350)<290&&!walkAmount){lastFlags=now;draw()}
+ if(first&&!directory.open&&!reduced.matches&&!length&&!walkAmount&&now-lastFlags>70&&
+  (selected?.[4]==='Surveillants'||view===ADMIN&&Math.hypot(x-329,y-313)<87)){lastFlags=now;draw()}
+ if(first&&!view&&!selected&&!reduced.matches&&!directory.open&&now-lastFlags>75&&(Math.hypot(x-840,y-350)<290||x>950&&y>430)&&!walkAmount&&!length){lastFlags=now;draw()}
+ if(!first&&!length)drive=0
  if(!first&&!length&&walkAmount){walkAmount=0;draw()}
  requestAnimationFrame(animate)
 }
