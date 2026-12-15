@@ -213,8 +213,50 @@ function leafPoints(t){
  return [[-4.9,-2],[-4.3,-3],[4.3,-3],[4.9,-2],[2,3.1],[.9,3.6],[-.9,3.6],[-2,3.1]].map(([u,v])=>[x+l/2+u*Math.cos(o)-v*Math.sin(o),y+d/2+u*Math.sin(o)+v*Math.cos(o)])
 }
 const askaX=ulis[0]+32,askaY=ulis[1]+22
+const aska={x:askaX,y:askaY,a:-Math.PI/4,rise:0,step:0,gait:0,wait:4,goal:1,dir:1,sniff:0}
+const askaPath=[[0,0],[12,0],[12,12],[8,15],[0,18]].map(([u,v])=>[askaX+u,askaY+v])
+function askaTick(dt){
+ const d=aska
+ const ease=(v,t,s)=>v+Math.max(-s,Math.min(s,t-v))
+ const turn=t=>{
+  const diff=Math.atan2(Math.sin(t-d.a),Math.cos(t-d.a))
+  d.a+=ease(0,diff,dt*2.35)
+  return Math.abs(diff)
+ }
+ d.gait=ease(d.gait,0,dt*4)
+ d.sniff=ease(d.sniff,d.wait>.45&&d.goal===3&&d.rise===1?1:0,dt*2)
+ if(d.wait>0){d.wait-=dt;return}
+ if(d.goal===0&&Math.hypot(d.x-askaX,d.y-askaY)<.01){
+  d.x=askaX;d.y=askaY
+  const pivot=turn(-Math.PI/4)
+  if(pivot>.01){d.step+=Math.min(pivot,dt*2.35)*2;d.gait=Math.min(.65,d.gait+dt*9);return}
+  d.rise=ease(d.rise,0,dt*1.1)
+  if(!d.rise){d.wait=8;d.dir=1;d.goal=1}
+  return
+ }
+ if(d.rise<1){d.rise=ease(d.rise,1,dt*1.2);return}
+
+ const [u,v]=askaPath[d.goal],dx=u-d.x,dy=v-d.y,L=Math.hypot(dx,dy)
+ if(L<.01){
+  d.x=u;d.y=v
+  if(!d.goal)return
+  if(d.goal===askaPath.length-1){d.wait=2.4;d.dir=-1}
+  else if(d.goal===2&&d.dir>0)d.wait=1.5
+  d.goal+=d.dir
+  return
+ }
+ const angle=turn(Math.atan2(dy,dx))
+ const travel=Math.min(L,dt*4.9*Math.max(0,1-angle*1.6))
+ const X=d.x+dx/L*travel,Y=d.y+dy/L*travel
+ if(Math.hypot(X-x,Y-y)<6.15&&Math.hypot(X-x,Y-y)<Math.hypot(d.x-x,d.y-y)){
+  if(d.dir>0){d.dir=-1;d.goal--;d.wait=.9}
+  return
+ }
+ d.x=X;d.y=Y;d.step+=travel*1.74+Math.min(angle,dt*2.35)*2
+ d.gait=Math.min(1,d.gait+dt*9)
+}
 function hitsUlis(x,y){
- if(Math.hypot(x-askaX,y-askaY)<3.9)return true
+ if(Math.hypot(x-aska.x,y-aska.y)<3.9)return true
  return furnished.get(ulis).items.some(t=>{
   if(t.k!=='leaf')return inside(x,y,[t.x,t.y,t.l,t.d])
   const p=leafPoints(t)
@@ -296,7 +338,7 @@ for(const [n,starts] of Object.entries(like16)){
  })
 }
 function furniturePlan(r){
- if(r===ulis){oval(askaX,askaY,4,4,'#272c37');oval(askaX+1,askaY-1,1.6,1.6,'#fff1d2');rect(...nook,'#719396');rect(nook[0]+1,nook[1]+1,19,19,'#f8dda0');for(const t of furnished.get(r).items){if(t.k==='leaf')polygon(leafPoints(t),'#bd8448');else rect(t.x,t.y,t.l,t.d,'#8a6e53')}return}
+ if(r===ulis){oval(aska.x,aska.y,4,4,'#272c37');oval(aska.x+1,aska.y-1,1.6,1.6,'#fff1d2');rect(...nook,'#719396');rect(nook[0]+1,nook[1]+1,19,19,'#f8dda0');for(const t of furnished.get(r).items){if(t.k==='leaf')polygon(leafPoints(t),'#bd8448');else rect(t.x,t.y,t.l,t.d,'#8a6e53')}return}
  for(const {x,y,l,d,c,k} of furnished.get(r).items){
  rect(x,y,l,d,'#425864')
  rect(x+.45,y+.45,l-.9,d-.9,'#'+c.toString(16).padStart(6,'0'))
@@ -674,7 +716,7 @@ function volume(a,b,w,h,z,levels){
      rect(x0,line,3,46,'#eee9df')
      rect(x0+3,z-16,bw-3,1,'#dbe1e3')
      if(k===2)glass(x0+bw/2,z-39,bw/2,9)
-     if(k>2){rect(x0+5,z-38,bw-7,22,'#cbd1ce');rect(x0+6,z-36,bw*(k===3?.4:.19),19,k===3?'#818893':'#263345')}
+     if(k>2)glass(x0+5,z-38,bw-7,22)
      rect(x0+3,z-7,bw-3,2,'#966445')
      rect(x0+bw/2,z-5,2,5,'#ece8db')
     }
@@ -683,8 +725,8 @@ function volume(a,b,w,h,z,levels){
    }
    if(a===858||a===1538){
     rect(0,0,w,z,'#aebdc5')
-    if(a===858){glass(26,z-33,23,21);rect(74,z-33,25,21,'#cbd5da')}
-    else rect(22,z-33,120,21,'#cbd5da')
+    if(a===858){glass(26,z-33,23,21);glass(74,z-33,25,21)}
+    else for(let j=0;j<4;j++)glass(22+j*30,z-33,30,21)
     continue
    }
    if(a===990){
@@ -1162,6 +1204,8 @@ function paintScene(uniform,visible,exterior){
   gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
  }
  gl.uniform1f(uniform('styleB'),golden?1:0)
+ gl.uniform4f(uniform('dog'),aska.x,aska.y,aska.a,aska.rise)
+ gl.uniform4f(uniform('paws'),aska.step,aska.gait,aska.sniff,0)
  gl.uniform1f(uniform('breeze'),reduced.matches?0:performance.now()*.0034)
  gl.uniform2f(uniform('resolution'),w,h)
  gl.uniform1i(uniform('painted'),3);gl.uniform1i(uniform('shadeMap'),4)
@@ -1196,7 +1240,7 @@ function initCamera(){
  attribute vec2 uv;
  uniform vec3 camera, body;
  uniform vec4 deputy, deputyUV;
- uniform vec4 axes, motion;
+ uniform vec4 axes, motion, dog, paws;
  uniform float pass, styleB, breeze;
  uniform vec2 spriteSize;
  uniform vec2 focal;
@@ -1220,19 +1264,39 @@ function initCamera(){
    float wave=.81*sin(breeze+point.x*.035+point.y*.019)+.22*sin(1.7*breeze+point.z*.1);
    world.x+=wave*smoothstep(21.,84.,point.z);
   }
-  if(uv.x== -1. && uv.y>=61. && uv.y<=63. && breeze>0.){
-   vec2 pivot=vec2(614.,284.);
-   float a=0.;
-   if(uv.y==61.){
-    vec2 delta=camera.xy-pivot;
-    a=.64*sin(atan(delta.y,delta.x)+.785398);
-    a+=.048*sin(breeze*.65);
-    world.z+=.08*sin(breeze*.87);
-   }else if(uv.y==62.){
-    pivot+=vec2(-1.7,1.7);
-    a=.26*sin(breeze*2.7);
-   }else world.z+=.08*sin(breeze*.87);
-   world.xy=pivot+mat2(cos(a),sin(a),-sin(a),cos(a))*(world.xy-pivot);
+  if(uv.x== -1. && uv.y>=61. && uv.y<=70.){
+   float k=uv.y,stand=smoothstep(0.,1.,dog.w),beat=paws.x,gait=paws.y;
+   float bob=.13*gait*sin(beat*2.)+.07*sin(breeze*.87);
+   vec3 q=point;
+   vec2 f=vec2(cos(dog.z),sin(dog.z)),r=vec2(-f.y,f.x);
+   if(k==61.||k==70.){
+    if(k==70.)q.z=mix(q.z,10.18,.91*smoothstep(.972,1.,sin(breeze*.52)));
+    vec2 delta=camera.xy-dog.xy;
+    float look=.59*dot(delta,r)/max(1.,length(delta))*(1.-gait)+.04*sin(breeze*.7);
+    float nod=-.046+.48*paws.z+.039*gait*sin(beat*2.);
+    q.yz=vec2(.65,8.)+mat2(cos(nod),-sin(nod),sin(nod),cos(nod))*(q.yz-vec2(.65,8.));
+    q.xy=vec2(0.,.65)+mat2(cos(look),-sin(look),sin(look),cos(look))*(q.xy-vec2(0.,.65));
+    q.y+=stand*1.22;
+    q.z+=bob-stand*1.29;
+   }else if(k==62.){
+    float a=.31*sin(breeze*1.69)+stand*.7;
+    q.xy=mat2(cos(a),-sin(a),sin(a),cos(a))*(q.xy+vec2(0.,2.36))-vec2(0.,2.36+stand*1.3);
+    q.z+=stand*(3.52+.44*sin(breeze*1.1))+bob;
+   }else if(k==63.){
+    q.y+=stand*.64;
+    q.z+=bob-stand*.88*(q.z-4.)/4.;
+   }else if(k==64.){
+    q.y-=stand*.69;
+    q.z+=stand*(1.16-.37*(q.z-3.8))+bob;
+   }else if(k<69.){
+    float rear=k<67.?1.:0.;
+    float phase=beat+((k==65.||k==68.)?3.141593:0.)+rear*1.04;
+    float foot=1.-smoothstep(.85,5.4,q.z);
+    q.x*=1.-rear*stand*.35;
+    q.y+=stand*mix(.52,-1.23-1.6*foot,rear)+foot*gait*.88*cos(phase);
+    q.z+=stand*rear*(1.-foot)*1.61+foot*gait*.77*max(0.,-sin(phase));
+   }else q.y*=1.+.31*stand;
+   world=vec3(dog.xy+r*q.x+f*q.y,q.z);
   }
   if(uv.y < -9.){
    float t=-uv.y-10.;
@@ -1620,10 +1684,9 @@ function buildScene(isStair){
     if(i===2&&z===11)continue
     const a=293+i*52
     box(a,291,43,1, z,24,0xf2f2eb)
-    const closed=z===56||i===0||i===4
-    box(a+2,292,39,1,z+2,20,closed?0xd4d8d6:0x527684)
-    if(closed)for(let k=0;k<8;k++)box(a+2,293,39,.2,z+2+k*2.5,.28,0xb4bdc4)
-    else box(a+21,293,1,1,z+1,22,0xe4e9e9)
+    box(a+2,292,39,1,z+2,20,0x478093)
+    box(a+2,293,39,.5,z+22,1,0xd4d8d6)
+    box(a+21,293,1,1,z+1,22,0xe4e9e9)
    }
   }
   for(const a of [344,492])box(a,293,2,2,0,90,0x4989af)
@@ -1686,13 +1749,13 @@ function buildScene(isStair){
     const offset=i*length/2+1
     box(a+(vertical?-.2:offset),b+(vertical?offset:-.2),vertical?1.4:w/2-2,vertical?h/2-2:1.4,12,22,0xaccdd9)
    }
-   box(a-.4,b-.4,w+.8,h+.8,31,4,0xe5e4d7)
+   box(a-.4,b-.4,w+.8,h+.8,34,1,0xe5e4d7)
   }
   windowBay(305,348.6,58,false)
 
   windowBay(498,348.6,69,false)
   windowBay(580,348.6,71,false)
-  for(let i=0;i<13;i++)box(582+i*5,348.1,1.3,.28,13,18,0xdedbc8)
+  box(580,348.1,1,.28,12,22,0xdedbc8)
 
   tile(646,219,14,27,.16,0x44434a)
   box(659.6,218,1,29,0,35,0xc0caca)
@@ -1747,7 +1810,7 @@ function buildScene(isStair){
    box(a,b,2,2,12,2.4,0x377c80)
    for(let j=0;j<3;j++)box(a+.28+j*.55,b+.5,.3,.3,14,1.5+j*.35,[0xf1ac4b,0x33394c,0xcc5155][j])
   }
-  for(let i=0;i<9;i++)box(305+i*3.1,347,2.55,.45,13,19,0xf4edde)
+  box(305,347,1,.45,12,22,0xf4edde)
   for(let j=0;j<6;j++)box(327+j*3,258,2,5,20,5+j%3,[0x4a7483,0xba5444,0x56527c][j%3])
   box(655,293,2,6,12,4,0x303847)
   box(650,296,3,10,12,.45,metal)
@@ -1761,7 +1824,7 @@ function buildScene(isStair){
 
   windowBay(659.3,91,36,true)
   box(658.8,90,1,38,10.6,.6,0xfffcf0)
-  for(let i=0;i<5;i++)box(658.3-i%2*.5,91+i*1.1,.65,1.3,11,23,0xffefcf)
+  box(658.3,91,.65,1,11,23,0xffefcf)
   box(628,131.2,22,.6,17,13,0xb48054)
   box(659,68,.65,21,17,14,0xb08053)
   for(let i=0;i<4;i++)box(658.7,69+i*4,.35,3.8,22+i%2,6,[0xffedde,0x93d8bb,0xf5c367,0xe8edfe][i])
@@ -2149,33 +2212,42 @@ function buildScene(isStair){
 // Aska, portrait illustré de l'ULIS. Axe local +v vers la porte.
  function askaModel(){
   const fur=0x202534,shine=0x30374a,black=0x10121a,tan=0xd28842,snow=0xfff8e9
-  const p=(u,v,z)=>[askaX+.7071*(u+v),askaY+.7071*(u-v),z]
   let part=0
   function tuft(u,v,z,w,d,h,c,tilt=0){
    const start=vertices.length
    ellipsoid(vertices,0,0,0,w,d,h,c,10,7)
    for(let i=start;i<vertices.length;i+=8){
     const l=vertices[i],r=vertices[i+1],s=vertices[i+2]
-    const pt=p(u+l*Math.cos(tilt)-s*Math.sin(tilt),v+r,z+s*Math.cos(tilt)+.19*r)
-    for(let k=0;k<3;k++)vertices[i+k]=pt[k]
+    vertices[i]=u+l*Math.cos(tilt)-s*Math.sin(tilt)
+    vertices[i+1]=v+r
+    vertices[i+2]=z+s*Math.cos(tilt)+l*Math.sin(tilt)
     if(part)vertices[i+7]=part
    }
   }
-  ellipsoid(vertices,askaX,askaY,.13,4.7,4.5,.075,0xa8733d,16,4)
+  // Le tapis reste au sol. L'ombre suit les appuis.
+  ellipsoid(vertices,askaX,askaY,.09,4.5,4.35,.055,0x33797d,24,4)
+  ellipsoid(vertices,askaX,askaY,.15,4.14,4,.038,0x78b5ad,24,4)
+  part=69
+  tuft(0,0,.225,3.35,3.5,.025,0x997044)
   part=62
-  for(let i=0;i<6;i++)tuft(-i*.65,-2.5-i*.36,1.3+.06*i,1.13-.08*i,.99,.78,i===5?shine:fur)
-  part=0
-  tuft(0,-1.2,3.8,2.52,2.45,3.32,fur)
-  tuft(0,.35,5.55,2.35,2.12,3.3,fur)
+  for(let i=0;i<8;i++)tuft(-i*.5,-2.36-i*.36,1.26+.021*i*i,.89-i*.05,.87-i*.048,.76-i*.041,i===7?shine:fur)
+  part=64
+  tuft(0,-1.23,3.8,2.31,2.42,3.24,fur)
+  part=63
+  tuft(0,.35,5.55,2.22,2.11,3.12,fur)
   for(const s of [-1,1]){
-   tuft(2*s,-1,2.36,1.1,1.8,1.83,shine)
-   tuft(2.3*s,.05,1.44,.78,1.25,1.09,tan)
-   tuft(2.38*s,.75,.67,.67,.98,.46,snow)
-   tuft(1.14*s,1.28,3.7,.74,.75,2.56,tan)
-   tuft(1.14*s,1.24,5.35,.86,.88,1.37,fur)
-   tuft(1.16*s,1.63,.88,.79,1.09,.7,snow)
-   tuft(1.16*s,1.41,1.56,.68,.67,.83,snow)
-   tuft(2*s,.9,5.6,.45,.82,1.43,tan,.13*s)
+   part=s<0?65:66
+   tuft(1.86*s,-1.26,2.69,1.11,1.72,2.03,fur)
+   tuft(2.12*s,-.22,1.54,.79,1.18,1.14,tan)
+   tuft(2.14*s,.56,.74,.72,1.02,.52,snow)
+   part=s<0?67:68
+   tuft(1.13*s,1.34,3.63,.66,.72,2.55,tan)
+   tuft(1.14*s,1.24,5.35,.85,.85,1.57,fur)
+   tuft(1.16*s,1.7,.83,.76,1.02,.6,snow)
+   tuft(1.16*s,1.42,1.5,.66,.66,.88,snow)
+   for(let j=-1;j<2;j++)tuft(1.16*s+.42*j,2.38-.12*j*j,.61,.29,.45,.34,0xfffcf4)
+   part=63
+   tuft(1.85*s,.91,5.64,.45,.82,1.42,tan,.13*s)
   }
   part=63
   tuft(0,1.9,5.61,1.51,.85,2.38,snow)
@@ -2184,23 +2256,27 @@ function buildScene(isStair){
   tuft(0,2.78,7.18,.45,.18,.51,0xffbb37)
   part=61
   tuft(0,.93,9.73,2.88,2.16,2.61,fur)
+  tuft(0,2.02,10.07,2.31,1.08,1.88,fur)
   for(const s of [-1,1]){
    tuft(2.15*s,1,9.31,.86,1.23,1.37,fur,s*.28)
-   tuft(2.39*s,.67,11.44,1.32,1.14,.86,shine,-s*.3)
-   tuft(2.98*s,1.03,10.94,.97,.99,1.26,fur,s*.48)
-   tuft(1.61*s,2.48,9.24,.75,.47,1.06,tan,-s*.16)
-   tuft(1.04*s,2.79,10.83,.5,.21,.27,0xe39c51,s*.17)
-   tuft(1.05*s,2.93,10.18,.42,.25,.44,black)
-   tuft(1.05*s,3.12,10.18,.30,.15,.32,0x895127)
-   tuft(1.05*s,3.24,10.21,.19,.09,.24,black)
-   tuft(1.05*s-.09,3.31,10.34,.09,.055,.10,0xffffff)
+   tuft(2.29*s,.71,11.34,1.12,1.21,.86,shine,-s*.42)
+   tuft(2.97*s,1.21,10.12,.76,1.16,1.69,fur,s*.21)
+   tuft(1.55*s,2.39,9.13,.91,.59,.9,tan,-s*.16)
+   tuft(1.04*s,2.69,10.95,.55,.34,.29,0xe39c51,s*.17)
+   part=70
+   tuft(1.05*s,2.92,10.18,.51,.29,.53,black)
+   tuft(1.05*s,3.12,10.18,.39,.2,.4,0xb36a30)
+   tuft(1.05*s,3.26,10.22,.27,.11,.31,black)
+   tuft(1.05*s-.09,3.37,10.38,.115,.065,.12,0xffffff)
+   part=61
   }
-  tuft(0,2.99,9.97,.16,.19,.68,0xe9e5d9)
+  tuft(0,3.01,10.15,.18,.17,.81,0xe9e5d9)
+  tuft(0,2.86,11.06,.12,.18,.54,snow)
   tuft(0,3.04,8.48,1.12,.73,.58,black)
-  tuft(0,3.64,8.16,.46,.24,.63,0xe97887)
-  for(const s of [-1,1])tuft(.43*s,3.32,9.03,.72,.69,.65,0x282731)
-  tuft(0,3.92,9.35,.64,.41,.42,black)
-  tuft(-.14,4.21,9.52,.23,.08,.07,0x6a6771)
+  tuft(0,3.67,8.18,.39,.24,.53,0xe97887)
+  for(const s of [-1,1])tuft(.43*s,3.38,9.03,.77,.77,.65,0x48424a)
+  tuft(0,4.02,9.39,.66,.44,.43,black)
+  tuft(-.14,4.4,9.55,.23,.08,.07,0x6a6771)
  }
  function ulisRoom(){
   askaModel()
@@ -2227,8 +2303,8 @@ function buildScene(isStair){
   B(1,77.9,55,1,13,25,metal)
   for(let i=0;i<6;i++){
    const x=1.6+9.1*i
-   B(x,77.6,8.5,.4,14,23,0x8a9da6)
-   for(let j=0;j<20;j++)B(x,77.47,8.5,.18,15+j*1.1,.17,0xbac2be)
+   B(x,77.6,8.5,.4,14,23,0xaccdd9)
+   B(x,77.18,8.5,.54,37,1,0xe2e1d8)
    B(x-.45,77.2,.5,.5,13,25,0xe2e1d8)
   }
   for(const x of [3,34])for(let i=0;i<14;i++)B(x+i,76,.88,2,2,9,0xf6f0dc)
@@ -2601,7 +2677,7 @@ function buildScene(isStair){
   sign(a+25.5,b+.8,19,12,4,'Sortie')
   block(0,60,12,1,10,25,cream);block(1,59.7,10,.4,11,23,0xaccdd9)
   block(0,53,.5,7,10,25,cream);block(.5,54,.25,5.8,11,23,0xaccdd9)
-  for(let i=0;i<11;i++)block(1,59.4,10,.3,23+i,.87,0x87919b)
+  block(1,59.4,10,.3,34,1,0xc0c8cc)
   block(13,59,20,2,1,9,cream)
   for(let i=0;i<16;i++)block(14+i*1.14,58.8,.46,.3,2,7,0xd4d3ca)
   block(13,60,20,1,15,14,0xb48454)
@@ -2670,7 +2746,7 @@ function buildScene(isStair){
    block(x,59.7,10.5,.4,11,22,0xaccdd9)
    block(x,59.4,10.5,.3,11,4,0x90b567)
   }
-  block(2,59.2,24,.5,32,3,0xaab0b5)
+  block(2,59.2,24,.5,33,2,0xaab0b5)
   block(4,59,20,2,1,8,white)
   for(let i=0;i<16;i++)block(5+i*1.14,58.8,.46,.3,2,6,0xc6caca)
   for(const [x,y,r,t,k] of officeItems(room)){
@@ -3016,9 +3092,7 @@ function buildScene(isStair){
      box(u,445,w,1,z,13,0x28688a)
      for(const dz of [11,23])box(u,446,w,.7,z+dz,1,0xe2e1d8)
     }else if(i<=4){
-     const down=floor===1?22:[0,14,20,7,3][i]
-     box(u,446,w,.6,z+36-down,down,0x969fa7)
-     for(let j=2;j<down;j+=3)box(u,446.6,w,.3,z+36-j,.36,0x757e89)
+     box(u,446,w,.6,z+36,1.4,0xbcc6cd)
     }
    }
   }
@@ -3036,7 +3110,7 @@ function buildScene(isStair){
     box(u+w*.75,433,1,.8,30,9,0xe2e4dd)
    }else{
     box(u+4,432,w-5,1,16,22,0xcbd1ce)
-    box(u+6,433,kind===3?w*.4:w*.19,.8,17,19,kind===3?0x818893:0x263345)
+    box(u+6,433,w-9,.8,17,19,0x28688a);box(u+w*.5,433.8,1,.6,17,19,0xebece5)
     box(u+5,434,w-6,.5,16,1,0xebebe0)
    }
    box(u+3,432,w-3,7,5.4,1.3,0x926649)
@@ -3046,11 +3120,12 @@ function buildScene(isStair){
    box(u,428,w,16,0,43,metalCourt)
    for(let z=1;z<42;z+=2.2)box(u,444,w,.5,z,.45,0x778490)
   }
-  for(const [u,w,col] of [[884,23,0x28688a],[932,25,0xcad3dc],[1560,120,0xaabccb]]){
+  for(const [u,w] of [[884,23],[932,25],[1560,120]]){
    box(u-1,444,w+2,1.5,11,23,0x687385)
-   box(u,445.5,w,1,12,21,col)
-   if(u===884)box(u+11,446.5,1,1,12,21,0xf2eee3)
-   if(u===1560)for(let z=13;z<33;z+=2)box(u,446.5,w,.4,z,.32,0x95a3b2)
+   box(u,445.5,w,1,12,21,0x28688a)
+   box(u,446.5,w,.5,33,1,0xe3e6e2)
+   const panes=u===1560?8:2
+   for(let j=1;j<panes;j++)box(u+w*j/panes-.5,446.5,1,1,12,21,0xf2eee3)
   }
   box(1535,431,3,13,0,42,0xe0ded4)
   for(const u of courtGrid)box(u,445,3,2.4,53,82,0xffeac8)
@@ -3082,7 +3157,7 @@ function buildScene(isStair){
    box(u,165,3,4,0,135,0xe2dfd8)
    for(let j=0;j<3;j++){
     box(u+4,167,43,2,11+45*j,26,0xe6e1d7)
-    for(let k=0;k<3;k++)box(u+5+k*14,166,13,1.5,12+45*j,23,0x597686)
+    for(let k=0;k<3;k++)box(u+5+k*14,166,13,1.5,12+45*j,23,0x478093)
    }
   }
   for(const u of [830,855]){
@@ -4313,6 +4388,7 @@ function animate(now){
  const seconds=Math.min(.05,(now-previous)/1000)
  const distance=seconds*(view===ADMIN?68:view?145:300)
  previous=now
+ if(selected===ulis&&!directory.open&&!reduced.matches)askaTick(seconds)
  const moving=Math.hypot(dx,dy)>6
  const vx=moving?dx:keys.has('ArrowRight')-keys.has('ArrowLeft')
  const vy=moving?dy:keys.has('ArrowDown')-keys.has('ArrowUp')
@@ -4346,8 +4422,9 @@ function animate(now){
   deputyFrame(Math.min(.075,(now-deputy.last)/1000));deputy.last=now
   if(!length&&!deputy.portrait)draw()
  }
+ if(selected===ulis&&!directory.open&&!reduced.matches&&!length&&now-lastFlags>31){lastFlags=now;draw()}
  if(first&&!directory.open&&!reduced.matches&&!length&&!walkAmount&&now-lastFlags>70&&
-  (selected===ulis||selected?.[4]==='Surveillants'||view===ADMIN&&Math.hypot(x-329,y-313)<87)){lastFlags=now;draw()}
+  (selected?.[4]==='Surveillants'||view===ADMIN&&Math.hypot(x-329,y-313)<87)){lastFlags=now;draw()}
  if(first&&!view&&!selected&&!reduced.matches&&!directory.open&&now-lastFlags>75&&(Math.hypot(x-840,y-350)<290||x>950&&y>430)&&!walkAmount&&!length){lastFlags=now;draw()}
  if(!first&&!length)drive=0
  if(!first&&!length&&walkAmount){walkAmount=0;draw()}
