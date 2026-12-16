@@ -2083,6 +2083,54 @@ function drawFaded(firstVertex,size,opacity){
 }
 // Figurants attachés au mobilier existant. Les identités de la journée restent réservées aux guides.
 const figurant=(id,x,y,facing,activity,color)=>({...pupil(id,x,y,x,y,0,0,facing),activity,color})
+// Promenades de récréation. Le troisième nombre indique la pause au prochain repère.
+function promenade(id,color,speed,points,start=0){
+ const [a,b]=points[start],next=(start+1)%points.length,[u,v]=points[next]
+ return {...pupil(id,a,b,u,v,speed,0,Math.atan2(v-b,u-a)),color,activity:'walk',points,next}
+}
+function tourRotonde(r,sens){
+ return Array.from({length:24},(_,i)=>{
+  const t=sens*i*Math.PI/12
+  return [1559+r*Math.cos(t),952+r*Math.sin(t),i%12===6?1.8:0]
+ })
+}
+const insideTour=tourRotonde(108,1),outsideTour=tourRotonde(124,-1)
+// Contourner les buissons au nord du muret.
+insideTour.splice(17,5,[1526,819],[1540,775],[1582,773],[1614,783],[1627,829],[1642,864])
+outsideTour.splice(3,5,[1661,857],[1634,808],[1596,775],[1591,745],[1567,735],[1528,751],[1510,817])
+const walkers=[
+ promenade(1,0xef7453,20,insideTour,16),promenade(4,0x217f9a,20,insideTour,2),
+ promenade(3,0xe29b2e,17,outsideTour,14),promenade(2,0x7160ad,17,outsideTour,22),
+ promenade(0,0x0e9680,19,[[1460,640],[1484,575,2],[1470,715],[1430,797,3],[1390,730]]),
+ promenade(3,0xbf485a,21,[[1660,632],[1705,548,2],[1680,607],[1670,660],[1622,677,3],[1604,704],[1602,620]]),
+ promenade(2,0xdc7541,18,[[1360,820],[1386,917],[1350,996,3],[1300,940],[1280,812],[1320,755,2]]),
+ promenade(4,0x677e37,17,[[1114,868],[1090,930,2],[1040,984],[1032,914],[1050,802],[1110,819]]),
+ promenade(1,0x438ab1,20,[[1210,980],[1202,870],[1186,834,2],[1170,912],[1120,956],[1182,1012],[1238,1032,3]]),
+ promenade(0,0xc65867,22,[[1250,1170],[1212,1102],[1340,1060,2],[1430,1130],[1540,1180],[1480,1230,3],[1340,1220]]),
+ promenade(3,0x268678,18,[[1660,1160],[1720,1090],[1740,1190,2],[1690,1280],[1570,1290],[1580,1210,3]]),
+ promenade(2,0x8767ba,20,[[1070,1170],[1114,1100,2],[1030,1065],[932,1137],[974,1215],[1032,1240]]),
+ promenade(4,0xd38730,19,[[700,1140],[792,1124,3],[915,1160],[883,1240],[775,1280],[641,1220,2],[596,1155]]),
+ promenade(1,0x329679,20,[[1002,513],[1090,473,2],[1240,485],[1302,531],[1170,535],[1064,528]]),
+ promenade(2,0xc15a64,18,[[1070,654],[1043,583],[971,554],[919,545,2],[968,580],[1020,623],[1030,717,3]])
+]
+function walkYard(n,dt){
+ const [u,v,pause]=n.points[n.next],dx=u-n.x,dy=v-n.y,len=Math.hypot(dx,dy)
+ const rx=x-n.x,ry=y-n.y,dist=Math.hypot(rx,ry)
+ const waiting=dist<20&&dx*rx+dy*ry>0&&Math.abs(dx*ry-dy*rx)<12*len
+ n.delay=Math.max(0,n.delay-dt)
+ const angle=waiting?Math.atan2(ry,rx):Math.atan2(dy,dx)
+ const turn=Math.atan2(Math.sin(angle-n.facing),Math.cos(angle-n.facing))
+ n.facing+=Math.max(-4*dt,Math.min(4*dt,turn))
+ const pace=waiting||n.delay>0||Math.abs(turn)>.7?0:Math.min(1,.2+len/(pause?10:4))
+ n.walk=approach(n.walk,pace,12,dt)
+ if(waiting||n.delay>0||len===0)return
+ const step=Math.min(len,n.speed*n.walk*dt)
+ n.x+=dx*step/len;n.y+=dy*step/len;n.phase+=step*.42
+ if(step===len){
+  n.next=(n.next+1)%n.points.length
+  n.delay=pause||0
+ }
+}
 const yardLife=[
  figurant(0,1264,689,Math.PI,'basket',0xf17743),
  figurant(3,1439,436,1.57,'read',0x375d94),
@@ -2128,7 +2176,7 @@ function extras15(){
  if(view||selected)return null
  const t=dayClock16%38
  const f=reduced.matches?0:easeStep(Math.min(1,Math.max(0,(t-9)/6),Math.max(0,(32-t)/6)))
- return yardLife.map((n,i)=>{
+ const court=yardLife.map((n,i)=>{
   if(i<3||!f)return n
   const dir=i===3?-1:1,back=t>=26
   const moving=t<15||back
@@ -2136,6 +2184,7 @@ function extras15(){
    walk:moving?Math.sin(Math.PI*f)**.5:0,phase:dayClock16*5,
    facing:moving?Math.atan2(43,dir*60)+(back?Math.PI:0):n.facing}
  })
+ return court.concat(walkers)
 }
 function drawClass(eye,raster){
  const seats=seatedClass(selected),others=extras15(),visitors=seats.length?[...(others||[]),...seats]:others,base=classHere()
@@ -7846,7 +7895,8 @@ function animate(now){
  if(first&&!directory.open&&!guide.open&&!reduced.matches&&classHere()){
   schoolFriend()
   for(const n of classHere())schoolStep(n,seconds)
-  if(now-kidsLast>(pref15.light15?100:55)&&!keys.size&&!joyX&&!joyY&&Math.hypot(dx,dy)<6&&classHere().some(n=>Math.hypot(x-n.x,y-n.y)<(view?245:520))){kidsLast=now;draw()}
+  if(!view)for(const n of walkers)walkYard(n,seconds)
+  if(now-kidsLast>(pref15.light15?100:55)&&!keys.size&&!joyX&&!joyY&&Math.hypot(dx,dy)<6&&(!view||classHere().some(n=>Math.hypot(x-n.x,y-n.y)<245))){kidsLast=now;draw()}
  }
  if(first&&selected&&(schoolVisible||selected===musicRoom)&&!guide.open&&!directory.open&&!reduced.matches&&now-kidsLast>(pref15.light15?110:66)&&(selected===diningRoom||selected===musicRoom||lessonTeacher()||classSeats.get(selected)?.length||selected[4]==='CDI')&&!keys.size&&!joyX&&!joyY){kidsLast=now;draw()}
  const moving=Math.hypot(dx,dy)>6
