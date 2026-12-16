@@ -3110,7 +3110,7 @@ function prepareDoor(a,b,heading){
  for(const d of movingLeaves){
   if(!d.last)continue
   const f=(d.a-a)*d.n+(d.b-b)*d.m
-  if(f<.5)continue
+  if(f<=0)continue
   const distance=Math.hypot(d.a-x,d.b-y)
   if(distance>=score)continue
   const to=otherSide(d)
@@ -3164,6 +3164,7 @@ function animateLeaves(){
  let nearest=null,metric=Infinity
  for(const d of movingLeaves){
   const front=(d.a-x)*d.n+(d.b-y)*d.m,side=Math.abs((d.a-x)*d.m-(d.b-y)*d.n)
+  if(gateCamera?.back&&d.a===gateCamera.d.a&&d.b===gateCamera.d.b){nearest=d;break}
   if(front<0||front>=29||side>=d.span+10)continue
   const score=front+side*1.35
   if(score<metric){nearest=d;metric=score}
@@ -3171,7 +3172,7 @@ function animateLeaves(){
  for(const leaf of movingLeaves){
   const {a,b,n,m,span,offset,rest,buf,hinge,dir}=leaf
   const side=Math.abs((x-a)*m-(y-b)*n),dist=Math.abs((x-a)*n+(y-b)*m)
-  const open=nearest?.a===a&&nearest.b===b?easeStep(Math.min(1,Math.max(0,(29-dist)/17)))*easeStep(Math.min(1,Math.max(0,(span+10-side)/10))):0
+  const open=nearest?.a===a&&nearest.b===b?gateCamera?.back?1:easeStep(Math.min(1,Math.max(0,(29-dist)/17)))*easeStep(Math.min(1,Math.max(0,(span+10-side)/10))):0
   if(open===leaf.last)continue
   leaf.last=open
   const arc=open*1.54,cs=Math.cos(arc),sn=Math.sin(arc)
@@ -3185,8 +3186,9 @@ function animateLeaves(){
   else{meshLite.set(buf,offset);cacheLite=null}
  }
 }
+let warmRoom=null
 function buildScene(isStair,capture=false){
- const vertices=[]
+ let vertices=[]
  const ink=atlas.getContext('2d')
  let row=0
  function quad(a,b,c,d,hex,shade=1,slot=-1){
@@ -4850,7 +4852,13 @@ function buildScene(isStair,capture=false){
    }
   }
  }
- if(isStair){
+ // Réutiliser la géométrie déjà calculée pour la vue à travers la porte.
+ if(!capture&&!isStair&&warmRoom&&warmRoom.view===view&&warmRoom.selected===selected&&warmRoom.golden===golden){
+  vertices=warmRoom.vertices;row=warmRoom.row
+  ink.clearRect(0,0,atlas.width,atlas.height)
+  ink.drawImage(doorAtlas,0,0)
+  warmRoom=null
+ }else if(isStair){
   tile(-30,-30,180,120,0,0xe2dcca)
   for(const b of [-25,52]){
    box(-30,b,180,2,0,110,0xffe6ce)
@@ -5517,6 +5525,7 @@ function buildScene(isStair,capture=false){
   }
  }
  if(preview){
+  warmRoom={view,selected,golden,row,vertices:vertices.slice()}
   for(const d of ports){
    const {a,b,n,m,span:s,z,color}=d
    if(Math.hypot(a-x,b-y)<13)continue
@@ -5564,15 +5573,40 @@ function buildScene(isStair,capture=false){
  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas)
 }
 
+// Déterminer le côté où se trouve l'objectif indépendamment du côté de Jeanne.
+let gateCamera=null
 function renderEyes(){
+ const g=nearGate()
+ gateCamera=null
+ if(g&&!welcome.open){
+  const {d,p,q,span}=g,co=Math.cos(yaw),si=Math.sin(yaw)
+  const dot=co*d.n+si*d.m,side=co*d.m-si*d.n
+  const arm=follow?26:0
+  const dist=Math.abs(p),cross=dot<-.001?dist/-dot:0
+  const edge=Math.abs(q-side*Math.min(arm,cross))
+  const blend=(follow?easeStep(Math.max(0,Math.min(1,(Math.abs(dot)-.3)/.45))):1)*easeStep(Math.min(1,Math.max(0,(50-dist)/20)))*easeStep(Math.min(1,Math.max(0,(span+8-Math.abs(q))/8)))
+  if(blend>0){
+   const back=dot<0&&p-arm*dot>1.15&&edge<span-.45
+   gateCamera={d,blend,arm,back:false,depth:p}
+   if(back&&follow){
+    const saved=[view,selected,x,y,yaw,facing]
+    try{
+     view=g.level;selected=g.room;[x,y]=mapGate(g,p,q)
+     yaw+=g.rot;facing+=g.rot
+     gateCamera={d:{a:g.a,b:g.b,n:-g.n,m:-g.m,z:g.to[6]||0},blend,arm,back:true,depth:-p}
+     return renderFromEye()
+    }finally{[view,selected,x,y,yaw,facing]=saved}
+   }
+  }
+ }
+ return renderFromEye()
+}
+function renderFromEye(){
  const isStair=!!(crossing||flight)
  const key=isStair?'stairs':view+'-'+(selected?.[4]||'')
  if(key!==sceneKey){
-  armTime=0;armMoving=false
+  if(!gateCamera){armTime=0;armMoving=false}
   buildScene(isStair)
-  if(sceneKey&&!reduced.matches&&lens.animate){
-   lens.animate([{opacity:.42,transform:'scale(1.015)'},{opacity:1,transform:'scale(1)'}],{duration:225,easing:'ease-out'})
-  }
   sceneKey=key
  }
  animateLeaves()
@@ -5590,7 +5624,7 @@ function renderEyes(){
  const uniform=name=>gl.getUniformLocation(program,name)
  const onSteps=!view&&!selected&&inside(x,y,[891,673,118,38])
  const sideSteps=!view&&!selected&&inside(x,y,[894,866,68,26])
- const elevation=onHelix()?-2.3*spiralStep:(view||selected?0:alleyGrade(x))+(view||selected?0:inside(x,y,jtcPath[0])?jtcGrade(y):sideSteps?Math.min(23,(962-x)*23/44):onSteps?Math.min(23,Math.max(0,(1009-x)*23/66)):
+ const elevation=gateCamera?.back?(gateCamera.d.z||0)+(!view&&!selected?alleyGrade(gateCamera.d.a):0):onHelix()?-2.3*spiralStep:(view||selected?0:alleyGrade(x))+(view||selected?0:inside(x,y,jtcPath[0])?jtcGrade(y):sideSteps?Math.min(23,(962-x)*23/44):onSteps?Math.min(23,Math.max(0,(1009-x)*23/66)):
   inside(x,y,[579,598,316,24])?rise(x):x>=895&&x<947&&y>=598&&y<794?23:0)
  const baseZ=isStair?z-19:elevation
  z+=elevation
@@ -5619,7 +5653,7 @@ function renderEyes(){
  }
  heroAlpha=1
  const corridor=view>=1&&view<=3&&!isStair&&!selected
- const hallMix=corridor?easeStep(Math.max(0,Math.min(1,(34-Math.abs(y-240))/12))):0
+ const hallMix=corridor?(1-(gateCamera?.blend||0))*easeStep(Math.max(0,Math.min(1,(34-Math.abs(y-240))/12))):0
  if(gl)gl.uniform1f(uniform('aisle'),.08*hallMix)
  let visible=!welcome.open&&follow&&claraReady&&!onHelix()
  let focal=officeItems(selected)||view===ADMIN?Math.max(width*.455,height*.54):Math.max(width*.53,height*.61)
@@ -5701,6 +5735,20 @@ function renderEyes(){
   tilt+=(middle+.075+Math.max(-.12,Math.min(.12,pitch*.36))-tilt)*heroAlpha
   focal+=(Math.min(focal,height*(width<height?.18:.20)/Math.tan((head-feet)*.5))-focal)*heroAlpha
  }
+ if(gateCamera){
+  const {d,blend,arm,back}=gateCamera
+  const floor=(d.z||0)+(!view&&!selected?alleyGrade(d.a):0)
+  const mix=(s,t)=>s+(t-s)*blend
+  if(follow){
+   a=mix(a,x-arm*Math.cos(yaw));b=mix(b,y-arm*Math.sin(yaw))
+   z=mix(z,floor+21)
+   tilt=mix(tilt,-.31+pitch*.45)
+   heroAlpha=mix(visible?heroAlpha:0,1)
+   visible=claraReady&&heroAlpha>.005
+   armLength=mix(armLength,arm)
+  }else z=mix(z,floor+18)
+  focal=mix(focal,follow?height*.56:Math.min(height*.76,Math.max(width*.53,height*.61)))
+ }
  prepareDoor(a,b,heading)
  if(!gl){
   windowScene(a,b,z,heading,tilt,focal,isStair)
@@ -5732,85 +5780,54 @@ function aim(angle=0){
 }
 const adminDoors=[[302,229,-1,0],[522,91,1,0],[359,110,-1,0],[559,146,1,0],[445,242,1,0]]
 const wcBays=[[1064,390,26,24,'Toilettes · Préau gauche'],[1287,390,26,24,'Toilettes · Préau droite'],[490,220,34,32,'WC · Administration'],[530,220,34,32,'WC · Administration']]
-function throughDoor(dx,dy){
- const dist=Math.hypot(dx,dy)
- if(!dist||flight||crossing)return false
- const toward=(a,b,n,m,span=9,gap=6)=>{
-  const d=(a-x)*n+(b-y)*m
-  return d>=-1&&d<=gap+dist&&Math.abs((a-x)*m-(b-y)*n)<=span&&(dx*n+dy*m)>.6*dist
+// Repère local d'une porte : profondeur signée et décalage parallèle au seuil.
+function nearGate(u=x,v=y,limit=60){
+ if(crossing||flight||onHelix())return null
+ let best=null,score=Infinity
+ for(const d of doorwayList()){
+  const p=(u-d.a)*d.n+(v-d.b)*d.m,q=(u-d.a)*d.m-(v-d.b)*d.n
+  if(p>0.001||p< -limit||Math.abs(q)>d.span+limit*.48)continue
+  const cost=Math.hypot(p,1.5*q)
+  if(cost>=score)continue
+  const to=otherSide(d)
+  if(!to)continue
+  const [level,room,a,b,n,m]=to
+  const rot=Math.atan2(d.n*m-d.m*n,d.n*n+d.m*m)
+  const span=Math.min(d.span,room&&level===ADMIN?9:room&&officeItems(room)?7.4:wcBays.includes(room)||wcBays.includes(selected)?8:99)
+  best={d,p,q,to,level,room,a,b,n,m,rot,span};score=cost
  }
- function land(level,a,b,angle){
-  selected=null;returnSpot=null;view=level;x=a;y=b;aim(angle);zoom=1;posed=false;look=null;markLevel();draw();return true
+ return best
+}
+function mapGate(g,p,q){
+ return [g.a+g.n*p+g.m*q,g.b+g.m*p-g.n*q]
+}
+function walkPace(){
+ const speed=(v,r)=>r||v===ADMIN?40:v?77:155
+ const g=nearGate(x,y,56),normal=speed(view,selected)
+ if(!g)return normal
+ const ease=easeStep(Math.max(0,1-Math.hypot(g.p,Math.max(0,Math.abs(g.q)-g.span)*2)/56))
+ return normal+(Math.min(54,normal,speed(g.level,g.room))-normal)*ease
+}
+let walked=0
+function passGate(g,p,q){
+ const {d,rot,level,room}=g
+ if(room&&room!==selected){
+  returnSpot={x:d.a-10*d.n,y:d.b-10*d.m,yaw:Math.atan2(d.m,d.n),pitch:0,room,viaDoor:true}
+  if(room[4]==='CPE')resetCpe()
+ }else returnSpot=null
+ view=level;selected=room
+ ;[x,y]=mapGate(g,p,q)
+ yaw+=rot;facing+=rot
+ posed=false;spiralStep=null;markLevel()
+}
+function canStand(u,v,g){
+ if(g){
+  const {d,span}=g
+  const p=(u-d.a)*d.n+(v-d.b)*d.m,q=(u-d.a)*d.m-(v-d.b)*d.n
+  if(p>0)return false
+  if(p>=-7.5&&Math.abs(q)<=span-2.4)return true
  }
- function visit(r,a,b,n,m){
-  returnSpot={x:a-n*10,y:b-m*10,yaw:Math.atan2(m,n),pitch:0,room:r}
-  if(!footprint(returnSpot.x,returnSpot.y)){returnSpot.x=x;returnSpot.y=y}
-  returnSpot.viaDoor=true;enterRoom(r)
-  if(view>=1&&view<=3&&!separate(r)&&plaques(r).length>1&&footprint(a+n*9,b+m*9)){
-   x=a+n*9;y=b+m*9;aim(Math.atan2(m,n));pitch=-.08
-  }
-  look=null;draw();return true
- }
- if(selected){
-  const r=selected,[a,b,w,h]=r
-  if(view===1&&((r[4]===tech&&toward(807,279,0,1,7))||(r[4]==='08'&&toward(807,280,0,-1,7)))){
-   const into08=r[4]===tech
-   selected=rooms[1].find(room=>room[4]===(into08?'08':tech))
-   x=807;y=into08?291:268;aim(into08?Math.PI/2:-Math.PI/2)
-   returnSpot=null;look=null;draw();return true
-  }
-  if(special(r)){
-   if(r===diningRoom){
-    if(toward(817,1014,0,1,7))return land(0,817,1027,Math.PI/2)
-    for(const v of mealExits)if(toward(894,v,1,0,10))return land(0,911,v,0)
-    return false
-   }
-   if(toward(549,1248,1,0,10))return land(0,562,1248,0)
-   if(!toward(402,1185,0,-1,9))return false
-   return land(0,402,1172,-Math.PI/2)
-  }
-  if(separate(r)||view===ADMIN){
-   if(!toward(a+w/2,b+h,0,1,Math.min(w/2,11)))return false
-   const dest=returnSpot
-   if(dest&&dest.room===r)return land(view,dest.x,dest.y,dest.yaw+Math.PI)
-   return false
-  }
-  const lower=b>=262
-  for(const [u,v] of plaques(r)){
-   const center=r[4]==='CPE'?a+25:u
-   if(toward(center,v,0,lower?-1:1,9,officeItems(r)?2.9:6))return land(view,u,v+(lower?-12:12),lower?-Math.PI/2:Math.PI/2)
-  }
-  return false
- }
- if(atLift()&&toward(liftX[view],220,0,-1,8,2)){liftMenu();return true}
- if(!view){
-  if(toward(549,1248,-1,0,10)){visit(pavilion,549,1248,-1,0);x=536;y=1248;aim(Math.PI);draw();return true}
-  if(toward(402,1185,0,1,9))return visit(pavilion,402,1185,0,1)
-  if(toward(817,1014,0,-1,7)){
-   visit(diningRoom,817,1014,0,-1);x=817;y=1002;aim(-Math.PI/2);draw();return true
-  }
-  if(toward(418,296,0,-1,18))return land(ADMIN,447,337,-Math.PI/2)
-  if(toward(850,286,1,0,15))return land(1,133,240,0)
-  for(const v of mealExits)if(toward(897,v,-1,0,10)){
-   visit(diningRoom,897,v,-1,0);x=882;y=v;aim(Math.PI);draw();return true
-  }
-  for(const i of [0,1])if(toward(i?1280:1097,402,i?1:-1,0,8))return visit(wcBays[i],i?1280:1097,402,i?1:-1,0)
-  return false
- }
- if(view===ADMIN){
-  if(toward(448,349,0,1,17))return land(0,418,310,Math.PI/2)
-  for(const [i,d] of adminDoors.entries())if(i!==3&&!reserved(adminPreviews[i])&&toward(...d,10))return visit(adminPreviews[i],...d)
-  return false
- }
- if(view===1&&toward(120,240,-1,0,17))return land(0,835,286,Math.PI)
- for(const r of rooms[view]){
-  if(separate(r))continue
-  for(const [u,v] of plaques(r)){
-   const m=r[1]>=262?1:-1
-   if(toward(u,v,0,m))return visit(r,u,v,0,m)
-  }
- }
- return false
+ return footprint(u,v)
 }
 let heroAlpha=1
 let drive=0,spin=0,armLength=0,armTime=0,armMoving=false
@@ -5824,15 +5841,30 @@ function footprint(u,v){
   &&walkable(u-d,v-d)&&walkable(u+d,v-d)&&walkable(u-d,v+d)&&walkable(u+d,v+d)
 }
 function advanceBy(mx,my){
- const n=Math.max(1,Math.ceil(Math.hypot(mx,my)/.95)),du=mx/n,dv=my/n
+ const n=Math.max(1,Math.ceil(Math.hypot(mx,my)/.95))
+ let du=mx/n,dv=my/n
+ walked=0
  for(let k=0;k<n;k++){
-  if(throughDoor(du,dv))return true
-  if(footprint(x+du,y+dv)){x+=du;y+=dv}
+  if(!selected&&atLift()&&dv<-.6*Math.hypot(du,dv)&&y>=219&&y<=222-dv&&Math.abs(x-liftX[view])<=8){liftMenu();return true}
+  const g=nearGate(x,y,11),oldX=x,oldY=y
+  if(g){
+   const {d,span}=g
+   const forward=du*d.n+dv*d.m,p=g.p+forward,q=g.q+du*d.m-dv*d.n
+   if(forward>0&&p>=0&&Math.abs(q)<=span-2.4){
+    passGate(g,p,q)
+    const c=Math.cos(g.rot),s=Math.sin(g.rot)
+    ;[du,dv]=[du*c-dv*s,du*s+dv*c]
+    walked+=Math.hypot(du,dv)
+    continue
+   }
+  }
+  if(canStand(x+du,y+dv,g)){x+=du;y+=dv}
   else if(Math.abs(du)>=Math.abs(dv)){
-   if(du&&footprint(x+du,y))x+=du
-   else if(dv&&footprint(x,y+dv))y+=dv
-  }else if(dv&&footprint(x,y+dv))y+=dv
-  else if(du&&footprint(x+du,y))x+=du
+   if(du&&canStand(x+du,y,g))x+=du
+   else if(dv&&canStand(x,y+dv,g))y+=dv
+  }else if(dv&&canStand(x,y+dv,g))y+=dv
+  else if(du&&canStand(x+du,y,g))x+=du
+  walked+=Math.hypot(x-oldX,y-oldY)
   const level=view
   crossShelter()
   if(level!==view){draw();return true}
@@ -5856,7 +5888,7 @@ function moveEyes(seconds){
  }
  yaw+=spin*seconds*1.72
  if(steering&&spin&&!forward&&!side)facing+=spin*seconds*1.72
- const speed=drive*seconds*(selected||view===ADMIN?40:view?77:155)/Math.max(1,Math.hypot(forward,side))
+ const speed=drive*seconds*walkPace()/Math.max(1,Math.hypot(forward,side))
  const a=x+speed*(forward*Math.cos(yaw)-side*Math.sin(yaw))
  const b=y+speed*(forward*Math.sin(yaw)+side*Math.cos(yaw))
  posed=false
@@ -5874,11 +5906,11 @@ function moveEyes(seconds){
  const oldX=x,oldY=y
  if(forward>0&&Math.abs(turn)<.32&&b>=258&&stairArrow(1))return
  if(advanceBy(a-x,b-y))return
- const travel=Math.hypot(x-oldX,y-oldY)
+ const travel=walked
  if(travel>.001){
   const delta=yaw+Math.atan2(side,forward)-facing
   facing+=Math.atan2(Math.sin(delta),Math.cos(delta))*approach(0,1,steering?14:22,seconds)
-  stride+=travel*(selected||view===ADMIN?.18:view?.095:.048)
+  stride+=travel*7.3/walkPace()
  }
  crossShelter()
  walkAmount=travel>.001&&!reduced.matches?1:0
@@ -7284,7 +7316,7 @@ function animate(now){
   atmosphere?.tick()
  }
  if(selected!==ulis)aska.welcome16=false
- const distance=seconds*(view===ADMIN?68:view?145:300)
+ const distance=seconds*walkPace()*1.8
  previous=now
  if(!directory.open&&!guide.open&&!reduced.matches)officeTick(seconds)
  if(selected===ulis&&!directory.open&&!reduced.matches)askaTick(seconds)
@@ -7313,7 +7345,7 @@ function animate(now){
   const rotation=Math.atan2(vy,vx)-facing
   facing+=Math.atan2(Math.sin(rotation),Math.cos(rotation))*approach(0,1,finger!==null?14:24,seconds)
   if(!advanceBy(step*vx,step*vy)){
-   const moved=Math.hypot(x-beforeX,y-beforeY)
+   const moved=walked
    walkAmount=!reduced.matches&&moved>.001?1:0
    stride+=moved*(view===ADMIN?.094:view?.047:.024)
   }
