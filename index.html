@@ -127,7 +127,7 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 @media(max-height:400px){#pad.touch{bottom:7px}#pad.touch #stick{width:112px}}
 #locator{position:absolute;bottom:12px;right:calc(12px + env(safe-area-inset-right,0px));width:136px;padding:2px;overflow:hidden;border:2px solid #fff3ca;border-radius:15px;background:#153754;color:#fff4d2;box-shadow:0 3px 8px #13233455;font-size:12px;line-height:21px}
 #locator canvas{height:auto;aspect-ratio:11/6;border-radius:11px 11px 4px 4px;pointer-events:none}
-#guide{width:min(390px,92vw);box-sizing:border-box;max-height:86dvh;overflow:auto;touch-action:pan-y;background:#fff7df;color:#19354b;border:3px solid #173551;border-radius:20px;padding:18px}
+#guide{width:min(440px,92vw);box-sizing:border-box;max-height:86dvh;overflow:auto;touch-action:pan-y;background:#fff7df;color:#19354b;border:3px solid #173551;border-radius:20px;padding:18px}
 #guide::backdrop{background:#10233ab0}
 #guide .guideTop{display:flex;align-items:center;justify-content:space-between;font-size:12px;letter-spacing:1.6px;color:#09685f}
 #guide h2{margin:12px 0 6px;font-size:21px}
@@ -158,6 +158,84 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
  #guide #shortcuts{clear:both}
  #guide #whereNext{font-size:12px}
 }
+#speak{position:absolute;z-index:5;left:50%;transform:translateX(-50%);top:9px;min-height:44px;background:#ffe083;color:#173451;border-radius:22px;padding:5px 16px;white-space:nowrap;max-width:97%}
+#speak:before{content:'•••';background:#183955;color:#fff4d8;border-radius:10px;padding:0 6px;margin-right:8px}
+#chat{box-sizing:border-box;width:min(464px,94vw);max-height:90dvh;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;color:#183955;background:#fff7df;border:3px solid #183955;border-radius:21px;padding:16px;box-shadow:0 6px #183955}
+#chat::backdrop{background:#10203988}
+.chatTop{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#speaker{font-size:18px}
+#speech{font:500 16px/1.43 system-ui;background:white;border-radius:4px 16px 16px 16px;padding:13px;border-left:5px solid #177d79;margin:14px 0}
+#choices{display:grid;gap:8px}
+#chat button,#forget{touch-action:pan-y;min-height:44px;white-space:normal;height:auto;padding:6px 11px;font-size:14px}
+#choices button{text-align:left;background:#ffdf88}
+#choices button:hover,#choices button:focus-visible,#bye{color:white;background:#126367}
+#guide #routeCard{background:#ffdf88;border-radius:12px;padding:10px;margin:8px 0}
+#routeCard p{margin:4px 0}
+@media(max-height:470px){#chat{width:min(620px,96vw);padding:10px;max-height:94dvh}#speech{margin:7px 0;padding:7px;font-size:14px}#choices{grid-template-columns:1fr 1fr;gap:6px}#speak{top:3px}}
+@media(max-width:370px){#speak{font-size:12px;padding:3px 8px}#chat{padding:10px}#speaker{font-size:15px}}
+#welcome,#cabin{color:#16334b;border:0;padding:0;box-sizing:border-box;touch-action:pan-y}
+#welcome{margin:auto;width:100vw;height:100dvh;max-width:none;max-height:none;overflow:auto;background:linear-gradient(100deg,#12344dfa 0%,#153551cc 36%,#15355122 82%),linear-gradient(transparent 65%,#102d4ea8);color:#fff8df;text-align:left;border-radius:0}
+#welcome::backdrop{background:transparent}
+#welcome[open]{display:flex;align-items:center}
+.poster{position:relative;z-index:1;margin:auto 0;padding:5vh 0 5vh 8vw;width:60%}
+.tag{font:850 clamp(11px,1.4vw,18px) system-ui;letter-spacing:.13em;color:#ffdd85}
+#gameName{font:1000 clamp(58px,min(10vw,15vh),148px)/.93 system-ui;letter-spacing:-.07em;margin:.2em 0;transform:rotate(-3deg);transform-origin:left;text-shadow:0 .055em #193656,0 .085em #11243e}
+#gameName em{font-size:.77em;color:#ffcf56}
+.poster p{font:700 clamp(16px,2.4vw,30px) system-ui;margin:1.6em 0 1em}
+#welcome button,#cabin button,#routePick,#prefs button,#shortcut{min-height:44px;height:auto;touch-action:pan-y;padding:7px 12px;white-space:normal}
+#welcome button{border:2px solid #142c47;background:#fff6df;box-shadow:0 4px #142c47;border-radius:15px;color:#153453;font-weight:800}
+#welcome button[aria-pressed=true]{background:#106f71;color:white}
+#welcome #begin{background:#ffcb54;font-size:clamp(16px,2vw,24px);padding:13px 20px}
+#begin span{padding-left:12px}
+.options{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+#introHint,#fullHint{font-size:13px;max-width:320px;margin-top:8px}
+#portrait{position:absolute;inset:auto 6vw 3vh auto;width:36vw;height:80vh;filter:drop-shadow(7px 10px 0 #15284560);pointer-events:none}
+#cabin{width:min(390px,94vw);max-height:94dvh;padding:14px;border:3px solid #153453;border-radius:18px;background:#fff5da;overflow:auto;text-align:center}
+#cabin::backdrop{background:#10203988}
+.car{height:clamp(75px,23vh,180px);background:linear-gradient(100deg,#759093,#cedddb 18%,#f4e3be 18%,#f4e3be 82%,#cedddb 82%,#759093);border:5px solid #27455a;border-radius:9px;position:relative;overflow:hidden}
+.rail{position:absolute;left:8%;width:84%;bottom:18%;height:6px;background:white;border:2px solid #516677;border-radius:6px}
+#floorDisplay{position:relative;z-index:2;display:inline-block;background:#16334b;border-radius:9px;margin:9px;padding:7px 12px;color:#ffdc79;font:bold 17px system-ui}
+.car:before,.car:after{content:"";position:absolute;top:0;bottom:0;width:50%;background:linear-gradient(90deg,#7a969e,#dfe8e7,#76919e);box-shadow:inset 0 0 0 2px #344c60;transition:transform .36s;z-index:1}
+.car:before{left:0;transform:translateX(-96%)}.car:after{right:0;transform:translateX(96%)}
+#cabin.travel .car:before,#cabin.travel .car:after{transform:none}
+#liftTitle{font-size:18px;margin:9px}
+#floors{display:grid;gap:6px;margin-bottom:10px}
+#floors button{text-align:left}
+#floors b{display:inline-block;border-radius:50%;width:26px;line-height:26px;background:#193956;color:white;margin-right:8px;text-align:center}
+#floors [aria-current=true]{background:#ffda78;opacity:1}
+#callLift,#arrival{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:#ffda78;color:#14324e;z-index:5;white-space:nowrap;min-height:44px}
+#arrival{pointer-events:none;min-height:0;padding:8px 14px;border-radius:14px;top:22%;font:bold 14px system-ui;box-shadow:0 3px #153451}
+#routePick{width:100%;font:bold 16px system-ui;background:white;border:2px solid #14324e;color:#14324e;border-radius:10px;margin:5px 0 8px}
+#prefs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#prefs button{flex:auto}
+#prefs input{width:100%;touch-action:pan-x}
+#prefs label{width:100%;font-weight:700}
+body.cinema header,body.cinema footer{display:none}
+body.cinema #locator{display:block}
+@media(max-aspect-ratio:4/5){
+ #welcome{background:linear-gradient(#153452ef,#17324b33 44%,#153452ed 87%)}
+ .poster{width:100%;padding:5dvh 0;min-height:86dvh;box-sizing:border-box;text-align:center;display:flex;align-items:center;flex-direction:column}
+ #gameName{font-size:min(19vw,10dvh);transform-origin:center}
+ .poster p{margin:auto 0 9px}.options{justify-content:center}
+ #portrait{width:64vw;height:38dvh;right:18vw;bottom:31dvh}
+}
+@media(max-height:500px){.poster{padding:10px 0 10px 5vw}#gameName{font-size:14vh}.poster p{margin:8px 0}.options{margin-top:10px}
+ #cabin{width:94vw}#floors{display:flex}#floors button{flex:1;font-size:12px;padding:3px}.car{height:62px}#liftTitle{margin:4px}}
+@media(prefers-reduced-motion:reduce){.car:before,.car:after{transition:none}}
+
+body:has(#welcome[open]) :is(header,footer),main:has(#welcome[open])>:not(canvas,#welcome){display:none!important}
+#portrait{height:77dvh}
+#gameName{letter-spacing:-.043em;font-weight:900}
+@media(max-aspect-ratio:4/5){#portrait{height:36dvh;bottom:32dvh}.poster{min-height:84dvh}#gameName{font-size:min(18vw,10dvh)}}
+@media(max-height:370px){#cabin{padding:7px}.car{height:54px}.rail{display:none}#floors button{line-height:1.15}#floors{margin:4px}#liftTitle{font-size:15px}}
+#guide label input{width:18px;height:18px;vertical-align:middle}
+#guide #loud{width:100%;height:24px}
+#guide select{touch-action:manipulation}
+#guide button{touch-action:pan-y}
+
+@media(max-aspect-ratio:4/5) and (max-height:680px){#portrait{height:28dvh;bottom:40dvh}.poster{min-height:91dvh}#gameName{font-size:9dvh}}
+#guide .guideTop{position:sticky;top:0;background:#fff7df;z-index:3;padding:4px 0}
+#arrival{font-size:clamp(11px,3vw,14px);max-width:90%;overflow:hidden;text-overflow:ellipsis}
 </style>
 <header><div><strong>Collège Jean Jaurès</strong> <small>Gençay · La rentrée de Jeanne</small></div>
 <nav aria-label="Vues"></nav><div id="switch"><button id="visitRooms" aria-haspopup="dialog">Pièces</button><button id="cameraButton">Caméra</button><button id="eyes">Jeanne</button><button id="mode">Plan</button></div></header>
@@ -169,8 +247,27 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 <button data-key="ArrowLeft" aria-label="Tourner à gauche">↶</button>
 <button data-key="ArrowDown" aria-label="Reculer">↓</button>
 <button data-key="ArrowRight" aria-label="Tourner à droite">↷</button>
-</div><div id="landmarks" hidden><button data-spot="#administration">Administration</button><button data-spot="#vie-scolaire">Vie scolaire</button><button data-spot="#cour">Cour</button><button data-spot="#refectoire">Réfectoire</button></div><aside><button id="plus" aria-label="Agrandir">+</button><button id="minus" aria-label="Réduire">−</button><button id="fit" aria-label="Vue entière">⤢</button></aside><button id="locator" aria-label="Ouvrir mes repères" aria-haspopup="dialog"><canvas id="radar" width="264" height="144" aria-hidden="true"></canvas><span>Mes repères</span></button>
-<dialog id="guide" aria-labelledby="guideTitle"><div class="guideTop"><b>MES REPÈRES</b><button id="resume">Continuer</button></div><h2 id="guideTitle"></h2><canvas id="detailMap" width="528" height="288" aria-label="Plan de ta position"></canvas><p id="whereNext"></p><div id="shortcuts"><button id="leaveRoom">Revenir au couloir</button><button id="centerView">Recentrer la vue</button><button id="openPlan">Voir le plan</button><button id="homeGate">Retour au portail</button></div><p id="howTo"></p></dialog></main>
+</div><div id="landmarks" hidden><button data-spot="#administration">Administration</button><button data-spot="#vie-scolaire">Vie scolaire</button><button data-spot="#cour">Cour</button><button data-spot="#refectoire">Réfectoire</button></div><aside><button id="plus" aria-label="Agrandir">+</button><button id="minus" aria-label="Réduire">−</button><button id="fit" aria-label="Vue entière">⤢</button></aside><button hidden id="callLift" aria-haspopup="dialog">↕ Ascenseur</button>
+<dialog id="cabin" aria-labelledby="liftTitle">
+<div class="car"><div id="floorDisplay" aria-live="polite"></div><div class="rail"></div></div>
+<h2 id="liftTitle">À quel étage vas-tu ?</h2>
+<div id="floors"><button data-floor="3"><b>2</b> Sciences · salles 20 à 26</button><button data-floor="2"><b>1</b> CDI · salles 10 à 18</button><button data-floor="1"><b>0</b> Vie scolaire · cour</button></div>
+<button id="stepOut">Sortir ici</button></dialog>
+<dialog id="welcome" aria-labelledby="gameName"><div class="poster">
+<div class="tag">COLLÈGE JEAN JAURÈS · GENÇAY</div>
+<h1 id="gameName">Jeanne<br><em>au collège</em></h1>
+<p>Ta rentrée en 6<sup>e</sup></p>
+<button id="begin">Commencer la visite <span>➜</span></button>
+<div class="options"><button id="theme" aria-pressed="false">♫ Musique</button><button id="wide">⛶ Plein écran</button></div>
+<div id="introHint" aria-live="polite"></div></div><canvas id="portrait" aria-hidden="true"></canvas></dialog>
+<div id="arrival" hidden role="status"></div>
+<button id="speak" hidden aria-haspopup="dialog"></button>
+<dialog id="chat" aria-labelledby="speaker">
+<div class="chatTop"><strong id="speaker"></strong><button id="bye">Merci, à bientôt !</button></div>
+<p id="speech" aria-live="polite"></p>
+<div id="choices"></div>
+</dialog><button id="locator" aria-label="Ouvrir mes repères" aria-haspopup="dialog"><canvas id="radar" width="264" height="144" aria-hidden="true"></canvas><span>Mes repères</span></button>
+<dialog id="guide" aria-labelledby="guideTitle"><div class="guideTop"><b>MES REPÈRES</b><button id="resume">Continuer</button></div><h2 id="guideTitle"></h2><canvas id="detailMap" width="528" height="288" aria-label="Plan de ta position"></canvas><label for="routePick"><b>Où veux-tu aller ?</b></label><select id="routePick"><option value="">Choisir un lieu…</option><option>Cour</option></select><label style="display:block;padding:7px"><input type="checkbox" id="useLift"> Passer par l’ascenseur</label><div id="routeCard" hidden><strong id="routeTitle"></strong><p id="routeStep"></p><button id="shortcut" hidden>Accès direct</button> <button id="forget">Effacer le trajet</button></div><p id="whereNext"></p><div id="shortcuts"><button id="leaveRoom">Revenir au couloir</button><button id="centerView">Recentrer la vue</button><button id="openPlan">Voir le plan</button><button id="schoolButton" aria-pressed="true">Masquer les élèves</button><button id="soundSwitch" aria-pressed="false">Son coupé</button><button id="homeGate">Retour au portail</button></div><div id="prefs"><button id="music" aria-pressed="false">♫ Musique coupée</button><button id="full">⛶ Plein écran</button><label>Volume <input type="range" min="0" max="100" value="60" id="loud"></label><button id="intro">Écran d’accueil</button></div><div id="fullHint" role="status"></div><p id="howTo"></p></dialog></main>
 <footer><button id="action" hidden></button><div id="stairs" hidden><button id="down"></button> <button id="up"></button></div><div><div id="place"></div><div id="note"></div></div>
 <div id="art" role="group" aria-label="Ambiance graphique"><button data-style="C" title="C · Bande dessinée" aria-label="C · Bande dessinée"><i></i>C · BD</button><button data-style="B" title="B · Lumière dorée" aria-label="B · Lumière dorée"><i></i>B · Doré</button></div><div><small id="help">Flèches ou glisser · Entrée pour passer · M monter, D descendre</small></div></footer>
 <dialog id="roomsDialog" aria-labelledby="roomsTitle"><div class="top"><h2 id="roomsTitle">Visiter une pièce</h2><button id="closeRooms">Fermer</button></div><p>Choisis un lieu pour y aller directement. Les lieux marqués d’une étoile ont un accès à confirmer. Pour revenir au départ, ouvre Mes repères puis Retour au portail.</p><div id="roomList"></div></dialog>
@@ -448,7 +545,7 @@ function traceWing(room){
   path(351,530,386,530)
   path(308,603,355,603,355,580);path(355,603,402,603,402,580)
   path(233,624,267,624);path(260,624,260,643)
-
+  
   for(let i=0;i<12;i++){
    const curve=j=>[430-28*Math.cos(j*Math.PI/24),495-25*Math.sin(j*Math.PI/24)]
    path(...curve(i),...curve(i+1))
@@ -621,7 +718,7 @@ function adminPlan(){
  if(touring)ground(paint)
  else paint()
  for(const [u,v,name,w] of [[444,307,'Accueil',60],[349,280,'Secrétariat',78],[573,301,'Direction|Principale et|principal adjoint',120],[353,216,'Reprographie',80],[446,80,'Galerie',64],[531,190,'Sanitaires|Café',57],[524,138,'Mini-attente',68],[260,275,'Salle de|réunion',73],[259,178,'Archives',64],[287,109,'Gestion|Secrétaire Général',126],[507,238,'WC',29],[547,238,'WC',29],[585,238,'?',22],[628,99,'PsyEN',58],[611,162,'Assistante|sociale',84],[446,134,'Escalier',61],[467,246,'Rgt',30]]){
-
+  
   const color='#215058'
   if(name.includes('|')){
    const lines=name.split('|')
@@ -654,7 +751,7 @@ function adminPlan(){
  }
 }
 function adminFits(a,b){
- if(Math.hypot(a-deputy.x,b-deputy.y)<8.7||inside(a,b,[621,215,7,26]))return false
+ if(Math.hypot(a-deputy.x,b-deputy.y)<(Math.abs(deputy.x-488)<13?5.8:8.7)||inside(a,b,[621,215,7,26]))return false
  const gap=3.5
  return adminClear(a,b)&&adminClear(a-gap,b)&&adminClear(a+gap,b)&&
   adminClear(a,b-gap)&&adminClear(a,b+gap)&&[-2.45,2.45].every(i=>adminClear(a+i,b-2.45)&&adminClear(a+i,b+2.45))
@@ -1097,31 +1194,74 @@ const deputy={x:534,y:279,angle:0,phase:0,pace:0,clock:0,last:0}
 
 const cpe={x:144,y:347.25,angle:Math.PI,phase:0,pace:0,clock:0,last:0,portrait:false}
 function resetCpe(portrait=false){
- Object.assign(cpe,{x:144,angle:Math.PI,phase:0,pace:0,clock:0,last:0,portrait})
+ Object.assign(cpe,{x:144,angle:Math.PI,phase:0,pace:0,clock:0,last:0,nod:0,portrait})
 }
-function advanceCpe(dt){
- const n=cpe
- if(Math.hypot(x-145,y-328)>3)n.portrait=false
- if(n.portrait||reduced.matches)return
 
- if(x>=142&&y>=333&&y<357){
-  if(n.x<=133){n.pace=0;n.angle=Math.atan2(n.x-x,y-n.y);return}
-  const step=Math.min(n.x-133,dt*11)
-  n.x-=step;n.phase+=step*Math.PI/5.5;n.angle=Math.PI*.5;n.pace=1
-  n.clock=2+(144-n.x)*1.6/11
+
+const rounds=[
+ [[534,279,1.57,3.8],[534,313.5,0,1.1],[544,313.5,-1.57,4.2],[534,318,1.57,.3],[465,318,1.57,3.6],[534,318,3.14,.35]],
+ [[144,347.25,3.14,4.1],[133,347.25,2.85,3.2]]
+]
+function staffTick(n,dt){
+ const small=n===cpe,route=rounds[+small],distance=Math.hypot(n.x-x,n.y-y)
+ if(Math.hypot(x-(small?145:534),y-(small?328:298))>3)n.portrait=false
+ if(n.portrait||reduced.matches)return
+ if(!n.clock)Object.assign(n,{station:0,waiting:route[0][3],hello:0,nod:0,greeted:false,speed:0})
+ n.clock+=dt
+ const turn=angle=>{
+  const delta=Math.atan2(Math.sin(angle-n.angle),Math.cos(angle-n.angle))
+  n.angle+=Math.sign(delta)*Math.min(Math.abs(delta),dt*4.3,Math.abs(delta)*dt*10)
+  return Math.abs(delta)<.34
+ }
+ const face=()=>turn(Math.atan2(n.x-x,y-n.y))
+ const pause=()=>{n.speed=0;n.pace=0}
+ const nearby=small?distance<31:distance<48&&x>488&&y>256&&y<350
+ if(distance>(small?39:60))n.greeted=false
+ if(nearby&&!n.greeted&&n.clock>.22&&(small||Math.abs(n.x-488)>16)){
+  n.greeted=true;n.hello=2.55
+ }
+ n.nod=0
+ const yieldSpace=small&&x>=142&&y>=333&&y<357
+ if(yieldSpace&&n.x<=133.01){pause();face();return}
+ if(yieldSpace){n.waiting=0;n.station=0;n.hello=0}
+ if(n.hello>0){
+  pause();face();n.hello=Math.max(0,n.hello-dt)
+  const t=(1.87-n.hello)/.62
+  if(t>0&&t<1)n.nod=Math.sin(Math.PI*t)**2
   return
  }
- const t=(n.clock+dt)%9
- const dist=Math.min(1,Math.max(0,Math.min(t-2,7-t)/1.6))
- const target=144-11*easeStep(dist)
- const near=Math.hypot(target-x,n.y-y)<8
- if(near&&Math.abs(target-x)<Math.abs(n.x-x)){
-  n.pace=0;n.angle=Math.atan2(n.x-x,y-n.y);return
+ if(n.waiting>0){
+  pause();turn(route[n.station][2]);n.waiting-=dt
+  return
  }
- const step=Math.abs(target-n.x)
- n.clock=t;n.x=target;n.phase+=step*Math.PI/5.5;n.pace=step>.001?1:0
- const ease=u=>{u=Math.min(1,Math.max(0,u));return u*u*(3-2*u)}
- n.angle=Math.PI*(1-.5*ease((t-1.42)/.58)+.5*ease((t-3.6)/.58)+.5*ease((t-4.82)/.58)-.5*ease((t-7)/.58))
+ const next=(n.station+1)%route.length,[u,v,,rest]=route[next]
+ const dx=u-n.x,dy=v-n.y,len=Math.hypot(dx,dy)
+ if(len<.001){pause();n.station=next;n.waiting=rest;return}
+ const speed=small?8:12
+ if(distance<(small?9:14)&&dx*(x-n.x)+dy*(y-n.y)>0){
+  if(!small&&Math.abs(n.x-488)<16&&Math.abs(dx)>1){
+   n.station=n.station===3?4:3
+  }
+  pause();face();return
+ }
+ if(!turn(Math.atan2(-dx,dy))){pause();return}
+ n.speed=Math.min(speed,n.speed+dt*32,Math.sqrt(54*len))
+ const step=Math.min(len,n.speed*dt)
+ n.x+=dx*step/len;n.y+=dy*step/len
+ n.phase+=step*Math.PI/(small?5.5:8.625);n.pace=n.speed/speed
+}
+function advanceCpe(dt){staffTick(cpe,dt)}
+function deputyFrame(dt){staffTick(deputy,dt)}
+
+const officeMotion={look:0,time:0,dip:0}
+function officeTick(dt){
+ const school=selected?.[4]==='Surveillants'
+ const d=school?Math.hypot(x-168,y-332.5):Math.hypot(x-329,y-313)
+ const active=school?d<31:view===ADMIN&&!selected&&x<403&&x>310&&y>253&&y<350&&d<72
+ const m=officeMotion
+ m.time=active?m.time+dt:0
+ m.look+=((active&&m.time<3.6?1:0)-m.look)*(1-Math.exp(-dt*5))
+ m.dip=m.time>.42&&m.time<1.12?Math.sin((m.time-.42)*Math.PI/.7)**2:0
 }
 
 function seatedFace(out,x,y,z,row){
@@ -1130,23 +1270,6 @@ function seatedFace(out,x,y,z,row){
 function staffQuad(out){
  for(const [u,v] of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]])out.push(u,0,v,1,1,1,-4,0)
 }
-function deputyFrame(dt){
- const a=deputy
- if(Math.hypot(x-534,y-298)>3)a.portrait=false
- if(a.portrait||reduced.matches)return
- const next=(a.clock+dt)%12
- const t=Math.min(12,next)
- const ny=279+34.5*easeStep(Math.max(0,Math.min(3,t-2,10-t))/3)
- const near=Math.hypot(a.x-x,ny-y)<13
- if(near&&Math.abs(ny-y)<Math.abs(a.y-y)){a.pace=0;return}
- a.clock=t
- const step=Math.abs(ny-a.y)
- a.y=ny;a.phase+=step*Math.PI/8.625
- a.pace=Math.min(1,step/Math.max(.001,dt*11),step===0?0:Math.min(1,(ny-279)/2,(313.5-ny)/2))
- const ease=v=>{v=Math.max(0,Math.min(v,1));return v*v*(3-2*v)}
- a.angle=Math.PI*(ease(t-6)+ease(t-10.6))
-}
-
 let worldVertices=0
 const cameraButton=document.getElementById('cameraButton')
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
@@ -1225,7 +1348,7 @@ async function loadClara(){
    poses.push([x,y,x1-x0+1,y1-y0+1])
   }
  }
- claraReady=true;uploadClara();draw()
+ claraReady=true;uploadClara();draw();if(ui('welcome').open)drawPortrait()
 }
 function poseClara(angle,moving){
  const front=Math.cos(angle),side=Math.sin(angle)
@@ -1282,7 +1405,233 @@ function surface(w,h,linear){
  gl.bindTexture(gl.TEXTURE_2D,null);gl.activeTexture(gl.TEXTURE0)
  return {tex,fb,depth,w,h}
 }
-function paintScene(uniform,visible,exterior){
+
+
+const uniformsKids=[
+ [0x108a91,0x293853,0x41232b,0xbd7046,0xf5ab39],
+ [0xda5154,0x345381,0x6a3821,0xf6b581,0x226976],
+ [0x7363bf,0x243b57,0x291e29,0x965333,0xd95654],
+ [0x3672bd,0x644337,0xac5d26,0xf5af78,0x324265],
+ [0x77a343,0x303443,0x291e25,0xe29b63,0xac4561]
+]
+function pupil(id,a,b,u,v,speed,delay,angle){
+ return {id,a,b,u,v,speed,delay,angle,x:a,y:b,facing:angle,phase:0,walk:0,dir:1,offset:0}
+}
+const classmates=[
+ [pupil(0,1159,567,1050,567,19,3,0),pupil(1,1183,567,1280,567,17,4,Math.PI),
+ pupil(2,1365,681,1365,555,20,0,-1.57),pupil(3,1090,753,1290,753,22,1,0),pupil(4,1104,777,1304,777,22,1,0)],
+ [pupil(2,172,236,215,236,13,1,0),pupil(0,610,241,548,241,14,0,Math.PI)],
+ [pupil(1,327,236,446,236,17,0,0),pupil(4,589,244,517,244,14,1,Math.PI)],
+ [pupil(3,452,243,310,243,15,0,Math.PI),pupil(2,548,237,615,237,16,1,0)]
+]
+let schoolVisible=true
+const schoolButton=document.getElementById('schoolButton')
+schoolButton.onclick=()=>{
+ schoolVisible=!schoolVisible
+ schoolButton.setAttribute('aria-pressed',String(schoolVisible))
+ schoolButton.textContent=schoolVisible?'Masquer les élèves':'Afficher les élèves'
+ draw()
+}
+const classHere=()=>schoolVisible&&!selected&&!flight&&!crossing&&classmates[view]
+let kidsBuffer=null,kidsLast=0
+function schoolStep(n,dt){
+ const len=Math.hypot(n.u-n.a,n.v-n.b),dx=(n.u-n.a)/len,dy=(n.v-n.b)/len
+ const rx=x-n.x,ry=y-n.y,d=Math.hypot(rx,ry),ahead=(dx*rx+dy*ry)*n.dir
+ const turn=ang=>{
+  const delta=Math.atan2(Math.sin(ang-n.facing),Math.cos(ang-n.facing))
+  n.facing+=Math.sign(delta)*Math.min(Math.abs(delta),dt*4.2)
+  return Math.abs(delta)<.45
+ }
+ const cross=dx*ry-dy*rx
+ const avoid=d<48&&ahead> -13&&Math.abs(cross+n.offset)<14
+ if(avoid&&!n.offset)n.side=cross>0?-1:1
+ let side=avoid?(view?9:16)*n.side:0
+ if(view&&n.a===172)side=Math.max(-8,Math.min(side,6))
+ const shift=Math.max(-dt*23,Math.min(dt*23,side-n.offset))
+ const ox=n.x-shift*dy,oy=n.y+shift*dx
+ if(footprint(ox,oy)){n.x=ox;n.y=oy;n.offset+=shift}
+ const paused=n.delay>0
+ n.delay=Math.max(0,n.delay-dt)
+ const ang=paused?(d<31?Math.atan2(ry,rx):n.angle):Math.atan2(dy*n.dir,dx*n.dir)
+ const ready=turn(ang)
+ const left=n.dir>0?dx*(n.u-n.x)+dy*(n.v-n.y):dx*(n.x-n.a)+dy*(n.y-n.b)
+ const speed=paused||!ready||d<18&&ahead>0&&Math.abs(cross)<8?0:Math.min(1,left/7+.12)
+ n.walk+=(speed-n.walk)*Math.min(1,dt*10)
+ const step=Math.min(left,dt*n.speed*n.walk)
+ const a=n.x+dx*n.dir*step,b=n.y+dy*n.dir*step
+ if(footprint(a,b)){n.x=a;n.y=b;n.phase+=step*.42}
+ if(left<.01){n.dir*=-1;n.delay=2.7+n.id*.47}
+}
+
+function schoolModel(out,n,time){
+ const [shirt,jeans,hair,skin,bag]=uniformsKids[n.id],scale=[.99,1.025,.96,1,.97][n.id]
+ const start=out.length,beat=Math.sin(n.phase)*n.walk
+ const bounce=.38*Math.abs(beat)+.09*Math.sin(time*2.7+n.id)
+ function oval(a,b,z,w,d,h,c,s=6,k=4){ellipsoid(out,a,b,z,w,d,h,c,s,k)}
+ function block(a,b,z,w,d,h,c){
+  const pts=Array.from({length:8},(_,i)=>[a+(i&1?w:-w),b+(i&2?d:-d),z+(i&4?h:-h)])
+  for(const [i,j,k,l,f] of [[0,1,3,2,.61],[4,5,7,6,1.09],[0,2,6,4,.78],[1,3,7,5,.97],[0,1,5,4,.9],[2,3,7,6,.83]]){
+   const rgb=[16,8,0].map(t=>((c>>t)&255)*f/255)
+   for(const p of [i,j,k,i,k,l])out.push(...pts[p],...rgb,-1,0)
+  }
+ }
+ function limb(a,b,z,u,v,h,r,c){
+  const from=out.length,angle=Math.atan2(u-a,z-h)
+  block(0,(b+v)*.5,0,r,r,Math.hypot(u-a,h-z)*.5+.23,c)
+  for(let i=from;i<out.length;i+=8){
+   const X=out[i],Z=out[i+2]
+   out[i]=(a+u)/2+X*Math.cos(angle)-Z*Math.sin(angle)
+   out[i+2]=(z+h)/2+X*Math.sin(angle)+Z*Math.cos(angle)
+  }
+ }
+ oval(0,0,.15,4.4,5.3,.09,view?0xa89885:0x937f72,8,2)
+ const z=15+bounce
+ block(0,0,z,2.1,3.55,3.65,shirt)
+ block(0,0,z-3.5,2.15,3.6,.33,jeans)
+ block(-3.23,0,z,1.25,3.17,3.85,bag)
+ block(-4.52,0,z-1,.37,2.6,1.7,bag)
+ block(-4.92,0,z-.21,.08,2.4,.15,0xffdb94)
+ for(const s of [-1,1]){
+  const swing=beat*s,lift=Math.max(0,-s*Math.cos(n.phase))*n.walk*1.65
+  const foot=3.55*swing,knee=foot*.48+lift*.95
+  limb(0,s*1.93,z-3,knee,s*1.93,6.6+lift*.35,1.62,jeans)
+  limb(knee,s*1.93,6.6+lift*.35,foot,s*1.93,2.2+lift,1.48,jeans)
+  block(foot+.72,s*1.93,1.38+lift,2.24,1.51,.91,shirt)
+  block(foot+.72,s*1.93,.48+lift,2.32,1.55,.37,0xfff2d6)
+  block(2.16,s*2.72,z+.97,.23,.44,2.83,bag)
+  limb(0,s*4.3,z+2,-1.6*swing,s*4.3,z-1.6,1.12,shirt)
+  limb(-1.6*swing,s*4.3,z-1.6,1-3*swing,s*4.3,z-4.9, .91,skin)
+  oval(1-3*swing,s*4.3,z-5,1.19,1.14,1.34,skin)
+ }
+ const head=out.length
+ oval(.2,0,z+7,4.1,4.35,4.68,skin,10,7)
+ oval(-.68,0,z+9,4.66,4.81,4.21,hair,9,5)
+ oval(-2,0,z+6.6,3.06,4.35,3.74,hair)
+ for(const s of [-1,1]){
+  oval(.12,s*4.12,z+6.5,.87,.82,1.2,skin)
+  block(3.96,s*1.66,z+6.77,.25,.44,.79,0x2a1c24)
+  block(4.23,s*1.66-.08,z+7.13,.08,.15,.17,0xfff9dd)
+  block(3.85,s*1.63,z+8.13,.24,.8,.16,hair)
+  block(3.91,s*.42,z+5.13,.18,.44,.155,0x712e2a)
+  block(3.88,s*1.03,z+5.34,.14,.23,.17,0x712e2a)
+  block(3.77,s*1.32,z+5.56,.14,.13,.16,0x712e2a)
+  oval(3.4,s*2.15,z+5.83,.24,.49,.21,n.id===2||n.id===0?0xb55a45:0xf38b69,5,3)
+  if(n.id===1||n.id===2)oval(-1,s*3.62,z+6,2.64,1.5,4.48,hair)
+ }
+ for(let j=-2;j<=2;j++)oval(2.55-Math.abs(j)*.42,j*1.72,z+10.66-j*.28,1.95,1.73,1.7,hair)
+ if(n.id===2)oval(-2,0,z+13,2.55,2.8,2.55,hair)
+ if(n.id===4){oval(0,0,z+11,4.85,5,2.7,bag);block(4,0,z+9.47,2.65,3.65,.34,bag)}
+ const delta=Math.atan2(y-n.y,x-n.x)-n.facing
+ const glance=Math.hypot(y-n.y,x-n.x)<43&&Math.cos(delta)>-.25?Math.max(-.72,Math.min(.72,Math.atan2(Math.sin(delta),Math.cos(delta)))):.1*Math.sin(time+n.id)
+ const c=Math.cos(n.facing)*scale,s=Math.sin(n.facing)*scale,C=Math.cos(n.facing+glance)*scale,S=Math.sin(n.facing+glance)*scale
+ for(let i=start;i<out.length;i+=8){
+  const a=out[i],b=out[i+1],u=i<head?c:C,v=i<head?s:S
+  out[i]=n.x+a*u-b*v;out[i+1]=n.y+a*v+b*u;out[i+2]*=scale
+  out[i+7]=82
+ }
+}
+function drawClass(eye){
+ const group=classHere()
+ if(!group)return
+ const verts=[],time=reduced.matches?0:performance.now()/1000
+ for(const n of group){
+  const a=n.x-eye[0],b=n.y-eye[1]
+  const depth=a*Math.cos(eye[3])+b*Math.sin(eye[3])
+  if(Math.hypot(a,b)<10||depth<3||Math.abs(b*Math.cos(eye[3])-a*Math.sin(eye[3]))>depth*width/(2*eye[5])+14)continue
+  schoolModel(verts,n,time)
+ }
+ if(!verts.length)return
+ if(!kidsBuffer)kidsBuffer=gl.createBuffer()
+ bindMesh(kidsBuffer)
+ gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.DYNAMIC_DRAW)
+ gl.drawArrays(gl.TRIANGLES,0,verts.length/8)
+ bindMesh(roomMesh)
+}
+
+let campusMesh=null,roomMesh=null,viewTarget=null,windowKey='',lightWall=null
+function bindMesh(buffer){
+ gl.bindBuffer(gl.ARRAY_BUFFER,buffer)
+ for(const [name,size,offset] of [['point',3,0],['tint',3,12],['uv',2,24]]){
+  const i=gl.getAttribLocation(program,name)
+  gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,size,gl.FLOAT,false,32,offset)
+ }
+}
+function campusForGlass(){
+ if(campusMesh)return
+ const oldView=view,oldRoom=selected,oldAtlas=atlas
+ try{
+  view=0;selected=null;atlas=document.createElement('canvas');atlas.width=512;atlas.height=4096
+  buildScene(false,true)
+ }finally{view=oldView;selected=oldRoom;atlas=oldAtlas}
+}
+function windowScene(a,b,z,heading,tilt,focal,isStair){
+ lightWall=null
+ if(isStair||onHelix()||!view&&!selected||selected===pavilion||wcBays.includes(selected))return null
+ const plane=(nx,ny,edge,u,v,d,cut,along,span,pitch)=>{
+  lightWall=[nx,ny,edge,along,span,pitch]
+  const facing=nx*Math.cos(heading)+ny*Math.sin(heading)
+  if(facing< -Math.sin(Math.atan(width/(2*focal))+.16))return null
+  return [u,v,d,nx,ny,cut]
+ }
+ if(view===ADMIN&&!selected){
+  const u=287+(a-220)*.598,v=104+(b-65)*.66
+  if(a>559&&b<195)return plane(1,0,660,u,v,z*.72,552,90,92,18)
+  if(b<151)return plane(0,-1,-65,u,v,z*.72,-102,363,90,16)
+  return plane(0,1,349,u,v,z*.72,294,300,355,32)
+ }
+ if(!selected){
+  const [start,,span]=passages[view][0],end=start+span
+  if(a>end-165&&Math.cos(heading)>.1)return plane(1,0,end,1715+a-end,290+b-240,z+(view-1)*45,1715,221,38,19)
+  if(a<start+165&&Math.cos(heading)<-.1){
+   if(view===1)return plane(-1,0,-121,853+a-121,286+b-240,z,-850,220,40,20)
+   if(view===3)return plane(-1,0,-start,779+a-start,245+b-240,z+90,-778,221,38,19)
+  }
+  return null
+ }
+ if(selected===diningRoom)return plane(1,0,892,a,b,z+23,950,750,250,27)
+ if(selected===workshop)return plane(-1,0,-56,780+a-56,140+b-97,z,-775,105,109,26)
+ if(separate(selected)||view===ADMIN)return null
+ const [u,v,w,h]=selected,front=v>=262,side=front?1:-1,far=front?v+h:v
+ const rear=u<220?125:160
+ const floorZ=(view-1)*45
+ const start=selected===ulis?u+1:u+3,span=selected===ulis?55:w-6
+ return plane(0,side,side*far,a+766,(front?449:rear)+b-far,z+floorZ,front?449:-rear,start,span,selected===ulis?9.1:span/Math.max(1,Math.round(w/30)))
+}
+function renderWindow(uniform,info,eye,w,h,use,start){
+ gl.uniform1i(uniform('garden'),7)
+ gl.uniform1f(uniform('livePane'),info?1:0)
+ const wall=lightWall||[0,0,0,0,0,1]
+ gl.uniform3f(uniform('wallPlane'),...wall.slice(0,3))
+ gl.uniform3f(uniform('bay'),...wall.slice(3))
+ if(!info)return
+ campusForGlass()
+ const scale=Math.min(.68,720/Math.max(w,h)),W=Math.max(2,Math.round(w*scale)),H=Math.max(2,Math.round(h*scale))
+ if(!viewTarget||viewTarget.w!==W||viewTarget.h!==H){
+  if(viewTarget){gl.deleteTexture(viewTarget.tex);gl.deleteFramebuffer(viewTarget.fb);gl.deleteRenderbuffer(viewTarget.depth)}
+  viewTarget=surface(W,H,true);windowKey=''
+ }
+ const key=[...info,...eye,w,h,golden,reduced.matches?0:Math.floor(performance.now()/220)].join('/')
+ if(key!==windowKey){
+  bindMesh(campusMesh.buffer)
+  gl.uniform3f(uniform('camera'),...info.slice(0,3))
+  gl.uniform3f(uniform('cutPlane'),...info.slice(3))
+  gl.uniform1f(uniform('outside'),1)
+  gl.uniform1f(uniform('showHero'),0)
+  if(!solarTarget)solarTarget=surface(2048,2048,false)
+  if(solarTarget.mode!==golden){
+   use(4,null);start(2,solarTarget.fb,2048,2048)
+   gl.drawArrays(gl.TRIANGLES,0,campusMesh.count);solarTarget.mode=golden
+  }
+  use(4,solarTarget.tex);use(7,null)
+  start(-1,viewTarget.fb,W,H)
+  gl.drawArrays(gl.TRIANGLES,0,campusMesh.count)
+  bindMesh(roomMesh);gl.uniform3f(uniform('camera'),...eye.slice(0,3))
+  gl.uniform1f(uniform('outside'),0)
+  windowKey=key
+ }
+ use(7,viewTarget.tex)
+}
+function paintScene(uniform,visible,exterior,info,eye){
  const w=lens.width,h=lens.height
  if(!screenTarget||screenTarget.w!==w||screenTarget.h!==h){
   if(screenTarget){gl.deleteTexture(screenTarget.tex);gl.deleteFramebuffer(screenTarget.fb);gl.deleteRenderbuffer(screenTarget.depth)}
@@ -1301,6 +1650,8 @@ function paintScene(uniform,visible,exterior){
  gl.uniform2f(uniform('resolution'),w,h)
  gl.uniform1i(uniform('painted'),3);gl.uniform1i(uniform('shadeMap'),4)
  use(3,null)
+ renderWindow(uniform,info,eye,w,h,use,start)
+ gl.uniform1f(uniform('showHero'),visible?1:0)
  if(exterior){
   if(!solarTarget)solarTarget=surface(2048,2048,false)
   if(solarTarget.mode!==golden){
@@ -1312,13 +1663,14 @@ function paintScene(uniform,visible,exterior){
  }
  start(0,screenTarget.fb,w,h)
  gl.drawArrays(gl.TRIANGLES,0,visible?count:worldVertices)
+ drawClass(eye)
  start(1,null,w,h)
  use(3,screenTarget.tex)
  gl.drawArrays(gl.TRIANGLES,count,3)
 }
 function initCamera(){
- screenTarget=solarTarget=null
- program=gl.createProgram()
+ screenTarget=solarTarget=viewTarget=campusMesh=null;windowKey=''
+ kidsBuffer=null;program=gl.createProgram()
  function attach(type,source){
   const shader=gl.createShader(type)
   gl.shaderSource(shader,source)
@@ -1331,6 +1683,8 @@ function initCamera(){
  attribute vec2 uv;
  uniform vec3 camera, body;
  uniform vec4 deputy, deputyUV;
+ uniform vec4 office;
+ uniform float greeting,liftDoor;
  uniform vec4 axes, motion, dog, paws;
  uniform float pass, styleB, breeze;
  uniform vec2 spriteSize;
@@ -1349,9 +1703,27 @@ function initCamera(){
   }else if(uv.x < -1.5){
    world=body+vec3(vec2(-axes.y,axes.x)*(point.x-.5)*spriteSize.x,point.z*spriteSize.y);
   }
+  float attention=office.x;
+  if(uv.x== -1.&&uv.y==81.&&breeze>0.){
+   bool sec=point.x>250.;
+   float beat=breeze*(sec?3.2:2.4);
+   float hand=sec?point.x-329.:168.-point.x;
+   float reach=smoothstep(1.,6.,hand)*smoothstep(8.,11.,point.z)*(1.-attention);
+   float arm=sec?point.y-313.:point.y-332.5;
+   float write=.5+.5*sin(beat+(arm>0.?0.:3.14));
+   world.z+=reach*write*(sec?.34:.24);
+   world.y+=reach*(sec?.16:.52)*sin(.43*beat);
+   world.x+=reach*.24*sin(beat*.35);
+  }
+  if(uv.x< -4.5){
+   vec2 toVisitor=office.zw-tint.xy;
+   world.xy+=attention*.43*toVisitor/max(1.,length(toVisitor));
+   world.z+=.28*attention-.55*office.y;
+  }
+  if(uv.x== -4.)world.z-=greeting*smoothstep(.57,1.,point.z)*.68;
 
-  if(uv.x== -1.&&point.z>21.&&breeze>0.&&tint.g>tint.r*1.075&&tint.g>tint.b*1.12&&
-    point.x>900.&&point.y>445.&&uv.y> -1.5){
+  if(uv.x== -1.&&uv.y!=82.&&point.z>21.&&breeze>0.&&tint.g>tint.r*1.075&&tint.g>tint.b*1.12&&
+    point.x>775.&&(point.y>445.||point.y<100.)&&uv.y> -1.5){
    float wave=.81*sin(breeze+point.x*.035+point.y*.019)+.22*sin(1.7*breeze+point.z*.1);
    world.x+=wave*smoothstep(21.,84.,point.z);
   }
@@ -1405,6 +1777,7 @@ function initCamera(){
    vec2 r=point.xy-vec2(x0,hinge);
    world.xy=vec2(x0,hinge)+mat2(cos(angle),sin(angle),-sin(angle),cos(angle))*r;
   }
+  if(uv.x== -1.&&(uv.y==83.||uv.y==84.))world.x+=(uv.y==83.?-8.8:8.8)*liftDoor;
   vec3 p=world-camera;
   float front=dot(p.xy,axes.xy);
   float right=dot(p.xy,vec2(-axes.y,axes.x));
@@ -1416,6 +1789,9 @@ function initCamera(){
   if(uv.x< -4.5){
    vec2 f=uv.y<.5?vec2(1.,0.):vec2(-.371,-.929);
    vec2 eye=(camera.xy-tint.xy)/max(.001,length(camera.xy-tint.xy));
+   vec2 toJeanne=office.zw-tint.xy;
+   float arc=clamp(atan(f.x*toJeanne.y-f.y*toJeanne.x,dot(f,toJeanne)+.001),-1.08,1.08)*attention;
+   f=mat2(cos(arc),sin(arc),-sin(arc),cos(arc))*f;
    float cosA=dot(f,eye);
    float col=cosA>.94?0.:cosA>.45?1.:cosA>-.51?2.:3.;
    float u=(f.x*eye.y-f.y*eye.x<0.&&col>0.&&col<3.)?1.-point.x:point.x;
@@ -1441,7 +1817,9 @@ function initCamera(){
   return fract((p.x+p.y)*p.z);
  }
 uniform float styleB,pass;
- uniform sampler2D painted,shadeMap;
+ uniform sampler2D painted,shadeMap,garden;
+ uniform vec3 wallPlane,cutPlane,bay;
+ uniform float livePane;
  uniform vec2 resolution,focal;
  uniform vec4 axes;
  uniform vec3 camera;
@@ -1534,6 +1912,11 @@ uniform float styleB,pass;
    gl_FragColor=vec4(floor(z)/255.,fract(z),0.,1.);return;
   }
   if(pass>.5){gl_FragColor=vec4(finishScene(gl_FragCoord.xy/resolution),1.);return;}
+  if(pass<-.5){
+   if(dot(cutPlane.xy,cutPlane.xy)>.5){if(dot(world.xy,cutPlane.xy)<cutPlane.z)discard;}
+   else if(world.x>283.&&world.x<555.&&world.y>100.&&world.y<296.)discard;
+   if(tex.x>-.5)discard;
+  }
   float depth=.17+.068*log2(1.+dist);
   if(tex.x< -1.2&&tex.x> -1.4){
    vec2 f=fract(vec2(world.x+world.y,world.z)/vec2(2.4,3.8));
@@ -1624,13 +2007,45 @@ uniform float styleB,pass;
     c=c*vec3(1.04,1.01,.94)*ao+vec3(.012,.018,.036);
    }else{
     float beam=smoothstep(.56,.61,fract((world.x+.6*world.y+.72*world.z)/53.));
-    float glow=.34*beam*(1.-smoothstep(1.,23.,world.z));
+    float glow=(bay.y>0.?0.:.34)*beam*(1.-smoothstep(1.,23.,world.z));
     c=(c*vec3(1.02,.8,.71)+vec3(.062,.014,.1))*(ao+detail*.45)+vec3(1.,.58,.22)*glow;
    }
-   float windowLight=smoothstep(.13,.83,abs(fract((world.x+.54*world.y+.41*world.z)/42.)-.5)*2.);
-   c+=vec3(.058,.041,.013)*windowLight*(1.-smoothstep(.1,26.,world.z));
+   if(bay.y>0.){
+    float facingWall=dot(world.xy,wallPlane.xy);
+    float inward=wallPlane.z-facingWall;
+    float along=dot(world.xy,abs(wallPlane.yx))-bay.x;
+    float stretch=mix(.92,1.67,styleB);
+    float heightAtPane=world.z+inward/stretch;
+    float projected=along-inward*mix(.32,.54,styleB);
+    float grid=abs(fract(projected/bay.z)-.5)*bay.z;
+    float beam=smoothstep(12.,14.,heightAtPane)*(1.-smoothstep(33.,36.,heightAtPane));
+    beam*=smoothstep(.0,1.5,projected)*(1.-smoothstep(bay.y-1.6,bay.y,projected));
+    beam*=smoothstep(.25,1.3,grid)*(1.-smoothstep(bay.z*.5-1.35,bay.z*.5,grid));
+    float glow=exp(-max(0.,inward)*.039);
+    c*=vec3(.94,.955,.99)+glow*.095;
+    c+=mix(vec3(.18,.139,.062),vec3(.29,.145,.044),styleB)*beam*(.78+.22*glow);
+    c+=vec3(.035,.044,.048)*glow;
+    if(tex.y> -1.5&&c.r>c.b*1.23&&c.g<c.r*.91&&world.z>1.){
+     float wood=sin(world.x*.67+world.y*3.1+world.z*4.8+2.6*mottling);
+     c*=1.+grainFade*(.031*wood+.046*grain);
+    }
+   }else{
+    float windowLight=smoothstep(.13,.83,abs(fract((world.x+.54*world.y+.41*world.z)/42.)-.5)*2.);
+    c+=vec3(.058,.041,.013)*windowLight*(1.-smoothstep(.1,26.,world.z));
+   }
    c*=mix(vec3(.82,.87,.94),vec3(1.),smoothstep(0.,3.6,world.z)+floorBand);
-   if(tex.y< -1.5)c=glass(world)*.78+.17;
+   if(tex.y< -1.5){
+    c=glass(world)*.78+.17;
+    if(tex.y< -2.5&&livePane>.5){
+     vec2 st=gl_FragCoord.xy/resolution;
+     vec4 pane=texture2D(garden,st);
+     vec3 vista=pane.a<.1?backdrop(st):pane.rgb;
+     float glint=fract((world.x+world.y-world.z*.59)*.031);
+     float skyTint=.055+.052*step(.91,glint);
+     c=mix(vista,c,skyTint)+vec3(.034,.033,.021);
+     paper*=.28;
+    }
+   }
   }
   if(deputy.w>0.&&abs(world.z)<.4){
    vec2 offset=world.xy-deputy.xy;
@@ -1652,7 +2067,7 @@ uniform float styleB,pass;
  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program))
  gl.useProgram(program)
  loadGrain()
- gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer())
+ roomMesh=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,roomMesh)
  for(const [name,size,offset] of [['point',3,0],['tint',3,12],['uv',2,24]]){
   const index=gl.getAttribLocation(program,name)
   gl.enableVertexAttribArray(index)
@@ -1721,7 +2136,7 @@ if(gl)initCamera()
 loadClara().catch(error=>console.error('Clara',error))
 lens.onwebglcontextlost=e=>{e.preventDefault();first=false;draw()}
 lens.onwebglcontextrestored=()=>{initCamera();uploadClara();uploadAdjoint();uploadAdjoint(cpeImage);uploadFaces();draw()}
-function buildScene(isStair){
+function buildScene(isStair,capture=false){
  const vertices=[]
  const ink=atlas.getContext('2d')
  let row=0
@@ -1729,7 +2144,8 @@ function buildScene(isStair){
   const rgb=[16,8,0].map(shift=>((hex>>shift)&255)*shade/255)
   const pane=slot<0&&[0x28688a,0x83bcbf,0x7094a8,0x478093,0x91b3c1,0x547b89,0x9caead,0x697f82,0x91bdcb,0xaccdd9,0x88afba,0x9acadd,0x91b3c1,0xaac7cc,0x536e7c].includes(hex)
   const u=slot<0?-1:.002,v=slot<0?-1:.998
-  const head=pane?-2:(slot*64+1)/atlas.height,foot=pane?-2:(slot*64+63)/atlas.height
+  const windowCode=hex===0x9acadd||hex===0x83bcbf||hex===0x478093||hex===0xaccdd9||hex===0x7094a8?-3:-2
+  const head=pane?windowCode:(slot*64+1)/atlas.height,foot=pane?windowCode:(slot*64+63)/atlas.height
   const corners=[[...a,...rgb,u,foot],[...b,...rgb,v,foot],[...c,...rgb,v,head],[...d,...rgb,u,head]]
   for(const i of [0,1,2,0,2,3])vertices.push(...corners[i])
  }
@@ -1747,8 +2163,9 @@ function buildScene(isStair){
  }
  function sign(a,b,z,w,h,text,side=1,vertical=false){
   const r=row++
-  ink.fillStyle='#15485a'
+  ink.fillStyle=/Ascenseur|Escalier/.test(text)?'#243e7e':/Sortie|Accueil|Préau/.test(text)?'#126250':['#15485a','#155c69','#37477e','#904323','#155c69'][view]||'#15485a'
   ink.fillRect(0,r*64,512,64)
+  ink.fillStyle='#ffdc78';ink.fillRect(0,r*64,512,4)
   ink.textAlign='center'
   ink.textBaseline='middle'
   ink.font='bold 43px system-ui'
@@ -2119,9 +2536,11 @@ function buildScene(isStair){
   for(const d of [-1,1]){
    part(3,d*2,7,4.5,1.8,1.7,0x293d5c);part(6,d*2,4,1.45,1.5,3.5,0x293d5c)
    part(7,d*2,1,2.4,1.5,1,0x352c36)
+   const arms=vertices.length
    part(.6,d*4,13.7,1.7,1.6,3.8,cream);part(5,d*4,12.9,4.6,1.45,1.3,cream)
    part(9.8,d*4,13,1.7,1.1,.88,skin)
    part(8.7,d*4,13,1.1,1.53,1.31,0xe8cda9)
+   for(let i=arms+7;i<vertices.length;i+=8)vertices[i]=81
   }
  }
  function entrance(){
@@ -2305,7 +2724,7 @@ function buildScene(isStair){
    sign(492,1326.6,18,44,5,wingNames[1],-1)
   }
  }
-// Aska, portrait illustré de l'ULIS. Axe local +v vers la porte.
+
  function askaModel(){
   const fur=0x202534,shine=0x30374a,black=0x10121a,tan=0xd28842,snow=0xfff8e9
   let part=0
@@ -2320,7 +2739,7 @@ function buildScene(isStair){
     if(part)vertices[i+7]=part
    }
   }
-  // Le tapis reste au sol. L'ombre suit les appuis.
+
   ellipsoid(vertices,askaX,askaY,.09,4.5,4.35,.055,0x33797d,24,4)
   ellipsoid(vertices,askaX,askaY,.15,4.14,4,.038,0x78b5ad,24,4)
   part=69
@@ -2916,9 +3335,11 @@ function buildScene(isStair){
    oval3(16+d*2,36,7.3,1.85,4,1.5,0x8a8167)
    block(14.7+d*2,32,2.6,2.7,1,6.3,0x89765c)
    oval3(16+d*2,32,1,1.5,2,1,steel)
+   const arms=vertices.length
    oval3(16+d*4,38,12.3,1.45,1.7,3.8,knit)
    oval3(16+d*4,35.9,11.8,1.3,3.2,1.18,knit)
    oval3(16+d*3.5,32.9,11.65,1.1,1.4,.78,skin)
+   for(let i=arms+7;i<vertices.length;i+=8)vertices[i]=81
   }
   oval3(16,38.8,12,4.5,3,5.7,knit,16)
   oval3(16,38.9,16,3.4,2.7,1.5,0x313d54)
@@ -3382,7 +3803,7 @@ function buildScene(isStair){
    ellipsoid(vertices,a,b,79,26,26,22,0xb7b946)
    ellipsoid(vertices,a+8,b+5,-.29,44,31,.05,0x629348,12,3)
   }
-  for(const [a,b] of [[1535,618],[962,865],[1140,884],[1357,895],[1555,662],[1576,820],[1645,752],[1730,689],[1660,514],[1340,970],[880,1030],[733,88],[862,69],[1764,364]]){
+  for(const [a,b] of [[1535,618],[962,865],[1140,884],[1357,895],[1555,662],[1576,820],[1645,752],[1730,689],[1660,514],[1340,970],[880,1030],[733,88],[1764,364]]){
    box(a-3,b-3,7,7,0,50,0x794336)
    for(let k=0;k<8;k++){
     const t=k*2.39
@@ -3396,6 +3817,16 @@ function buildScene(isStair){
    ellipsoid(vertices,a,930,76,23,24,76,0x32685a,7,6)
   }
 
+
+  for(let i=0;i<13;i++){
+   const u=784+i*66,v=47+9*Math.cos(i*2.7),high=94+18*Math.sin(i*1.72)
+   box(u-2,v-2,4,4,0,35,0x806441)
+   for(let j=0;j<4;j++)ellipsoid(vertices,u+Math.sin(j*4+i)*4,v+Math.cos(i+j)*4,high*(.39+j*.15),16-j*1.7,17-j*1.9,high*(.29-j*.016),[0x285e55,0x57834a,0x91ac42,0xaec453][j],8,5)
+  }
+  for(let i=0;i<28;i++){
+   const u=300+i*63,v=-168-45*Math.cos(i*.75)
+   ellipsoid(vertices,u,v,10,56,40,43+21*Math.sin(i*2.8),i%2?0x618e69:0x387565,7,5)
+  }
 
   for(const a of [1039,1293])tile(a,522,1.4,260,.06,0xffefcd)
   for(const b of [522,781])tile(1039,b,255,1.4,.061,0xffefcd)
@@ -3597,14 +4028,19 @@ function buildScene(isStair){
   box(lift-10,217.9,20,1.3,0,34,0x476367)
   for(const d of [-1,1]){
    const u=lift+(d<0?-9:.12)
+   const firstPanel=vertices.length
    box(u,219.3,8.88,.5,0,32,0x5abbb7)
    box(u+.24,219.83,.24,.15,1,30,0x96dad1)
+   for(let i=firstPanel+7;i<vertices.length;i+=8)vertices[i]=d<0?83:84
   }
   box(lift+10.2,219,2.2,.9,12,5,0x3f515e)
   for(const z of [13,15])box(lift+10.8,219.9,1,.25,z,.85,0xf5c359)
   box(lift-2,219.3,4,.5,32,2.4,0x283349)
   sign(lift,220.1,34,23,4.4,'Ascenseur',1)
   sign(lift,220,32,3.8,2.2,String(view-1),1)
+  box(293.2,219,1,42,34.8,7,0x243b51)
+  sign(293,240,35,41,6,['','← Vie scolaire    Préau →','← CDI    Salles 15 à 18 →','← Ascenseur    Sciences →'][view],1,true)
+  sign(294.4,240,35,41,6,['','Préau    •    Cour','Salles 10 à 18','Salles 20 à 26'][view],-1,true)
   for(const [a,b] of maintenance[view]){
    const side=b===218?1:-1
    box(a-7.5,b-1,15,2,0,32,0x627177)
@@ -3638,6 +4074,14 @@ function buildScene(isStair){
  }
 
  if(!view&&!selected&&!isStair)for(let k=0;k<vertices.length;k+=8)vertices[k+2]+=alleyGrade(vertices[k])
+ if(capture||(!view&&!selected&&!isStair&&!campusMesh)){
+  const buffer=gl.createBuffer()
+  gl.bindBuffer(gl.ARRAY_BUFFER,buffer)
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STATIC_DRAW)
+  campusMesh={buffer,count:vertices.length/8}
+  gl.bindBuffer(gl.ARRAY_BUFFER,roomMesh)
+  if(capture)return
+ }
  worldVertices=vertices.length/8
  claraQuad(vertices)
  count=vertices.length/8
@@ -3694,13 +4138,13 @@ function renderEyes(){
  gl.uniform4f(uniform('material'),1+(r-mean)/500,1+(g-mean)/500,1+(blue-mean)/500,view===ADMIN ? .028 : contrast*.012)
  gl.uniform1f(uniform('layer'),isStair?7:[2,5,8,9,5][view])
  gl.uniform1f(uniform('outside'),!view&&!selected&&!isStair?1:0)
- let visible=follow&&claraReady&&!onHelix()
+ let visible=!welcome.open&&follow&&claraReady&&!onHelix()
  let focal=officeItems(selected)||view===ADMIN?Math.max(width*.455,height*.54):Math.max(width*.53,height*.61)
  if(onHelix()||selected?.[4]==='CDI'&&x>=195)focal=height*.59
  if(inCpe&&!follow)focal=Math.min(focal,height*.9)
  if(view===ADMIN&&!follow&&(deputy.portrait||location.hash==='#adjoint-marche'&&Math.hypot(x-558,y-343)<5))focal=Math.min(focal,height*.87)
  if(!view&&!selected&&!isStair)focal=Math.min(focal,height*.76)
- if(follow&&!onHelix()){
+ if(follow&&!onHelix()&&!welcome.open){
   const cosine=Math.cos(heading),sine=Math.sin(heading)
   const mobileFollow=touchPad&&!isStair&&Math.min(innerWidth,innerHeight)<=600
   const normalDistance=!view&&!selected&&!isStair?Math.min(126,Math.max(43,68*focal/height)):Math.min(102,Math.max(35,47*focal/height))
@@ -3751,10 +4195,13 @@ function renderEyes(){
  const npcHeight=texture&&(inCpe||view===ADMIN&&!selected)?30.5+sway:0
  gl.uniform4f(uniform('deputy'),npc.x,npc.y,(npcHeight?30.5:0)*Math.abs(pose[2])/pose[3],npcHeight)
  gl.uniform4f(uniform('deputyUV'),...pose)
+ gl.uniform1f(uniform('liftDoor'),opening)
+ gl.uniform1f(uniform('greeting'),reduced.matches?0:npc.nod||0)
+ gl.uniform4f(uniform('office'),reduced.matches?0:officeMotion.look,reduced.matches?0:officeMotion.dip,x,y)
  gl.uniform3f(uniform('camera'),a,b,z)
  gl.uniform4f(uniform('axes'),Math.cos(heading),Math.sin(heading),Math.cos(tilt),Math.sin(tilt))
  gl.uniform2f(uniform('focal'),2*focal/width,2*focal/height)
- paintScene(uniform,visible,!view&&!selected&&!isStair)
+ paintScene(uniform,visible,!view&&!selected&&!isStair,windowScene(a,b,z,heading,tilt,focal,isStair),[a,b,z,heading,tilt,focal])
 }
 function aim(angle=0){
  yaw=facing=angle
@@ -3806,6 +4253,7 @@ function throughDoor(dx,dy){
   }
   return false
  }
+ if(atLift()&&toward(liftX[view],220,0,-1,8,2)){liftMenu();return true}
  if(!view){
   if(toward(418,296,0,-1,18))return land(ADMIN,447,337,-Math.PI/2)
   if(toward(850,286,1,0,15))return land(1,133,240,0)
@@ -3863,7 +4311,7 @@ function moveEyes(seconds){
  const forward=-joyY||held('ArrowUp')-held('ArrowDown')
  const side=held('KeyE')-held('KeyQ')
  drive=forward||side?approach(drive,1,16,seconds):0
- // Sur écran tactile, amortir les inversions sans ralentir la rotation maximale.
+
  if(steering){
   spin=approach(spin,turn,turn===0?24:10,seconds)
   if(!turn&&Math.abs(spin)<.008)spin=0
@@ -4282,8 +4730,289 @@ function campus(){
 }
 const ui=id=>document.getElementById(id)
 const radar=ui('radar').getContext('2d'),guide=ui('guide')
+
+
+const welcome=ui('welcome'),cabin=ui('cabin'),routePick=ui('routePick'),targets=new Map()
+let lastArea="",riding=false,opening=0,arriveTimer,viaLift=false
+const delay=ms=>new Promise(done=>setTimeout(done,reduced.matches?0:ms))
+function notice(msg){
+ const el=ui('arrival');el.textContent=msg;el.hidden=false
+ clearTimeout(arriveTimer);arriveTimer=setTimeout(()=>el.hidden=true,1650)
+}
+function atLift(){return touring&&!selected&&!flight&&!crossing&&view>0&&view<4&&Math.abs(x-liftX[view])<14&&y<=252}
+function liftMenu(){
+ if(!atLift()||riding||cabin.open)return
+ stop();opening=0
+ if(reduced.matches)opening=1
+ else{
+  const start=performance.now()
+  requestAnimationFrame(function doors(t){
+   if(!cabin.open||riding)return
+   opening=easeStep(Math.min(1,(t-start)/390));draw()
+   if(opening<1)requestAnimationFrame(doors)
+  })
+ }
+ ui('floorDisplay').textContent=labels[view]
+ for(const el of ui('floors').children){
+  el.disabled=+el.dataset.floor===view
+  el.setAttribute('aria-current',String(el.disabled))
+ }
+ cabin.showModal();cabin.scrollTop=0;draw()
+}
+ui('callLift').onclick=liftMenu
+ui('stepOut').onclick=()=>{if(!riding)cabin.close()}
+cabin.oncancel=e=>{if(riding)e.preventDefault()}
+cabin.onclose=()=>{opening=0;stop();draw()}
+ui('floors').onclick=async e=>{
+ const dest=Number(e.target.closest('button')?.dataset.floor)
+ if(![1,2,3].includes(dest)||dest===view||riding)return
+ riding=true;opening=0;draw();cabin.classList.add('travel')
+ for(const b of cabin.querySelectorAll('button'))b.disabled=true
+ const from=view,dir=Math.sign(dest-from)
+ await delay(380)
+ for(let i=from+dir;i!==dest+dir;i+=dir){
+  ui('floorDisplay').textContent=(dir>0?'↑  ':'↓  ')+labels[i]
+  await delay(440)
+ }
+ opening=1;view=dest;x=liftX[dest];y=234;aim(Math.PI/2);sceneKey='';markLevel();draw()
+ cabin.classList.remove('travel');ui('floorDisplay').textContent=labels[view]
+ await delay(540)
+ riding=false;ui('stepOut').disabled=false;cabin.close();notice('Ascenseur · '+labels[view])
+}
+function drawPortrait(){
+ if(!claraReady)return
+ const c=ui('portrait'),g=c.getContext('2d')
+ c.width=800;c.height=Math.max(400,Math.round(c.width*c.clientHeight/Math.max(1,c.clientWidth)))
+ const [a,b,w,h]=poses[0],s=Math.min(c.width/w,c.height/h)*.96
+ g.translate(c.width,0);g.scale(-1,1);g.drawImage(claraAtlas,a,b,w,h,(c.width-w*s)/2,c.height-h*s,w*s,h*s)
+}
+function homeScreen(){
+ stop();welcome.showModal();drawPortrait();draw()
+}
+ui('begin').onclick=()=>welcome.close()
+welcome.onclose=()=>{stop();draw()}
+window.addEventListener('resize',()=>{if(welcome.open)drawPortrait()})
+ui('intro').onclick=()=>{guide.close();ui('begin').firstChild.textContent='Reprendre la visite ';homeScreen()}
+function fullLabel(){
+ const on=!!(document.fullscreenElement||document.webkitFullscreenElement||document.body.classList.contains('cinema'))
+ for(const id of ['wide','full'])ui(id).textContent=on?'Quitter le plein écran':'⛶ Plein écran'
+}
+async function toggleFull(){
+ const root=document.documentElement
+ if(document.body.classList.contains('cinema'))document.body.classList.remove('cinema')
+ else if(document.fullscreenElement||document.webkitFullscreenElement)await (document.exitFullscreen||document.webkitExitFullscreen).call(document)
+ else try{await (root.requestFullscreen||root.webkitRequestFullscreen).call(root)}
+ catch{
+  document.body.classList.add('cinema')
+  ui('introHint').textContent=ui('fullHint').textContent='Vue agrandie. Pour rétablir les menus, ouvre Mes repères puis quitte le plein écran.'
+ }
+ fullLabel()
+}
+ui('wide').onclick=ui('full').onclick=toggleFull
+for(const name of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(name,fullLabel)
+
+let score=null,musicOn=false
+function setGameVolume(){
+ const v=+ui('loud').value/100
+ if(score)score.bus.gain.setTargetAtTime(musicOn?v:0,score.ctx.currentTime,.045)
+ if(atmosphere)atmosphere.master.gain.setTargetAtTime(v,atmosphere.ctx.currentTime,.06)
+}
+ui('loud').oninput=setGameVolume
+function startScore(){
+ const ctx=new (window.AudioContext||window.webkitAudioContext)(),bus=ctx.createGain()
+ bus.gain.value=0;bus.connect(ctx.destination)
+ const phrase=[64,67,71,74,76,0,74,71,69,72,76,79,76,0,72,0,62,66,69,74,73,69,66,0,67,71,74,78,76,74,71,0,72,76,79,83,81,0,76,72,71,74,78,81,79,0,74,71,69,72,76,74,69,66,62,0,67,71,74,79,0,0,74,0]
+ const bass=[48,45,50,43,48,47,50,43]
+ let next=0,i=0
+ function pluck(m,t,g,d){
+  const o=ctx.createOscillator(),v=ctx.createGain()
+  o.type=m<57?'triangle':'sine';o.frequency.value=440*2**((m-69)/12)
+  v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+.022);v.gain.exponentialRampToValueAtTime(.0001,t+d)
+  o.connect(v);v.connect(bus);o.start(t);o.stop(t+d+.03)
+ }
+ setInterval(()=>{
+  if(!musicOn||ctx.state!=='running'||document.hidden)return
+  next=Math.max(next,ctx.currentTime+.02)
+  while(next<ctx.currentTime+.38){
+   const j=i%64,m=phrase[j],base=bass[Math.floor(j/8)]
+   if(m)pluck(m,next,.048,1.08)
+   if(j%4===0)pluck(base+(j%8?7:0),next,.044,1.4)
+   if(j%4===2)pluck(base+12,next,.021,.9)
+   next+=.305;i++
+  }
+ },95)
+ return {ctx,bus}
+}
+ui('theme').onclick=ui('music').onclick=async()=>{
+ try{
+  if(!score)score=startScore()
+  if(musicOn)await score.ctx.suspend();else await score.ctx.resume()
+  musicOn=!musicOn;setGameVolume()
+  for(const id of ['theme','music']){
+   ui(id).setAttribute('aria-pressed',String(musicOn));ui(id).textContent=musicOn?'♫ Musique activée':'♫ Musique coupée'
+  }
+ }catch{notice('Musique indisponible sur ce navigateur')}
+}
+document.addEventListener('visibilitychange',()=>{if(musicOn&&score){if(document.hidden)score.ctx.suspend();else score.ctx.resume().catch(()=>{})}})
+
+const chat=ui('chat'),speak=ui('speak')
+const peopleTalk={
+ cpe:['Le CPE','Tu viens d’arriver en sixième ? Bienvenue, Jeanne ! Tu peux venir me voir si quelque chose te préoccupe.',
+ 'Je suis le conseiller principal d’éducation. Avec les surveillants, je veille à ce que chacun trouve sa place au collège. Tu peux aussi venir me parler en tête-à-tête.',
+ 'Et si je me sens seule à la récré ?','Viens me voir ou parle à un surveillant dans la cour. Dis-nous ce qui se passe. On pourra réfléchir ensemble à ce qui t’aiderait, par exemple te présenter à d’autres élèves.'],
+ aide:['Le surveillant','Salut Jeanne ! Tu es à la vie scolaire. Tu cherches quelqu’un ou tu as une question ?',
+ 'Je suis assistant d’éducation. Tu me croiseras dans la cour, dans les couloirs et en permanence. Si tu as besoin d’aide entre deux cours, tu peux compter sur moi.',
+ 'Je ne trouve pas ma salle…','Regardons ton emploi du temps ensemble. Quel numéro est indiqué ? Sur le plan de la visite, ouvre « Mes repères » pour voir où tu es, puis cherche ce numéro.'],
+ sec:['La secrétaire','Bonjour Jeanne ! Ici, c’est le secrétariat. Qu’aimerais-tu savoir ?',
+ 'J’accueille les élèves et les familles. Je les aide pour les inscriptions et les documents du collège. Je peux aussi te dire à qui t’adresser.',
+ 'Je dois donner un papier. À qui ?','Montre-moi le titre du document. Si c’est pour ton inscription, je peux t’aider ici. Si c’est un mot pour une absence, passe à la vie scolaire.'],
+ adj:['Le principal adjoint','Bienvenue dans le bureau de la direction, Jeanne ! Comment se passe ta découverte du collège ?',
+ 'Avec la principale, j’organise la vie du collège. Je prépare notamment les emplois du temps avec les équipes pour que chaque classe ait un professeur et une salle.',
+ 'Comment lire mon emploi du temps ?','Cherche d’abord le jour, puis l’heure. Sur la case du cours, repère la matière et le numéro de salle. Si tu hésites, montre la case à un adulte.']
+}
+function availableStaff(){
+ if(!touring||crossing||flight)return ''
+ if(selected?.[4]==='CPE')return 'cpe'
+ if(selected?.[4]==='Surveillants')return 'aide'
+ if(view!==ADMIN||selected)return ''
+ if(adminLocation()==='Secrétariat')return 'sec'
+ if((adminLocation()==='Direction'||adminLocation()==='Accueil'&&deputy.x<488)&&Math.hypot(x-deputy.x,y-deputy.y)<81)return 'adj'
+ return ''
+}
+let destination=''
+function addGoal(title,level,r,label,button){
+ if(!targets.has(title)){
+  const group=document.createElement('optgroup');group.label=title
+  routePick.append(group);targets.set(title,{group})
+ }
+ const key=r.name||r[4]
+ const item={level,r,label,button}
+ targets.set(key,item);targets.get(title).group.append(new Option(label,key))
+}
+function arrival(){return ['Tu y es ! Bonne découverte, Jeanne.']}
+function officePath(end,point){
+ const nodes=['Accueil','Dégagement','Reprographie','Secrétariat','Direction','Palier vitré','Sanitaires · Café','Mini-attente','Assistante sociale','PsyEN','Galerie']
+ const edges=[[0,1,421,272],[1,2,402,238],[0,3,402,308],[0,4,488,318],[4,5,636,255],[5,6,614,219],[6,7,523,161],[7,8,561,147],[7,9,561,124],[2,10,376,160]]
+ const from=nodes.indexOf(adminLocation().startsWith('Psychologue')?'PsyEN':adminLocation())
+ const dest=nodes.indexOf(end)
+ if(from===dest)return point
+ const seen=new Set([dest]),q=[dest]
+ for(const node of q)for(const [a,b,u,v] of edges){
+  if(node!==a&&node!==b)continue
+  const other=a===node?b:a
+  if(other===from)return ['Rejoins '+({'Accueil':'l’accueil','Direction':'la direction','Reprographie':'la reprographie','Dégagement':'le dégagement','Palier vitré':'le palier vitré','Mini-attente':'la petite salle d’attente','Sanitaires · Café':'l’espace de la cafetière','Secrétariat':'le secrétariat','Galerie':'la galerie'}[nodes[node]]||'le bureau indiqué')+'.',u,v]
+  if(!seen.has(other)){seen.add(other);q.push(other)}
+ }
+ return point
+}
+function directions(goal){
+ const target=targets.get(goal),yard=goal==='Cour',r=target?.r,level=yard?0:target?.level
+ if(!yard&&!r)return ['Choisis ta destination.']
+ if(selected&&(selected===r||selected===pavilion&&r===jtc&&inside(x,y,jtc)))return arrival()
+ if(selected===pavilion&&r===jtc)return ['Rejoins la porte du JTC à droite du hall.',434,1249]
+ if(selected){
+  if(onHelix())return ['Remonte vers le CDI.']
+  if(separate(selected)||special(selected)||view===ADMIN)return ['Utilise le bouton de retour pour poursuivre ton trajet.']
+  const [u,v]=plaque(selected)
+  return ['Ressors par la porte du côté du couloir.',selected[4]==='CPE'?145:u,v]
+ }
+ if(r===pavilion||r===jtc||r?.[4]==='Labo SVT')return ['Le passage depuis la visite reste à confirmer. Tu peux ouvrir directement ce lieu.',null,null,true]
+ if(view===ADMIN){
+  if(level!==ADMIN)return officePath('Accueil',['Sors par la porte de l’accueil vers l’allée.',448,349])
+  if(r.name){
+   if(adminLocation()===r.name||r.name==='PsyEN'&&adminLocation().startsWith('Psychologue'))return arrival()
+   return officePath(r.name,['Rejoins '+r.name+'.',r.x,r.y])
+  }
+  const i=adminPreviews.indexOf(r),[u,v]=adminDoors[i]
+  return officePath(i===2?'Galerie':'Reprographie',['Franchis la porte vers '+target.label+'.',u,v])
+ }
+ if(!view){
+  if(level===ADMIN){
+   if(x>460||y>550)return ['Reviens vers le portail par la grande allée.',420,503]
+   return ['Suis le chemin vers l’administration.',418,296]
+  }
+  if(yard&&x>1010&&x<1500&&y>465&&y<830)return arrival()
+  if(x<460&&y<475)return ['Rejoins la grande allée devant le portail.',419,502]
+  if(yard||r===diningRoom){
+   if(x<995&&y<555)return ['Suis l’allée le long de l’externat vers la cour.',1060,509]
+   if(yard)return ['Rejoins les paniers de basket.',1165,610]
+   if(x>1015&&y<635)return ['Rejoins le perron arrondi du réfectoire.',1018,690]
+   return ['Monte vers la porte du réfectoire.',897,696]
+  }
+  if(x<670)return ['Suis l’allée vers l’abri à vélos.',718,504]
+  if(x>1008&&y>365)return ['Passe sous le préau entre les poteaux et poursuis vers le couloir.',1188,366]
+  return ['Entre sous le grand auvent, côté vie scolaire.',850,286]
+ }
+ const floor=level===ADMIN||!level?1:level
+ if(y>263&&x<221&&!(floor===1&&r?.[1]===300))return ['Rejoins le couloir en longeant les bureaux.',186,241]
+ if(view!==floor){
+  if(viaLift)return ['Appelle l’ascenseur et choisis « '+labels[floor]+' ».',liftX[view],222]
+  const st=stairs.reduce((a,b)=>Math.abs(a.x-x)<Math.abs(b.x-x)?a:b)
+  return [(view<floor?'Monte':'Descends')+' par l’escalier. Destination · '+labels[floor]+'.',st.x,240]
+ }
+ if(level===ADMIN)return ['Sors par le hall de la vie scolaire, côté allée.',121,240]
+ if(yard||r===diningRoom){
+  if(x<323||x>522)return ['Prends la porte du préau.',x<323?324:521,240]
+  return ['Traverse le préau vers la cour.',420,338]
+ }
+ const [u,v]=plaque(r)
+ return ['Cherche la porte « '+target.label+' »'+(v===300?' dans le hall de la vie scolaire.':v===218?' en haut du plan.':' en bas du plan.'),u,v]
+}
+function renewRoute(){
+ radarStamp='';ui('routeCard').hidden=!destination
+ routePick.value=destination
+ if(destination){
+  const [step,u,v,direct]=directions(destination)
+  ui('routeTitle').textContent='Trajet · '+(targets.get(destination)?.label||destination)
+  ui('routeStep').textContent=step+(u==null?'':' Suis l’étoile violette sur le plan.')
+  ui('shortcut').hidden=!direct
+ }
+ updateRadar(true);draw()
+}
+routePick.onchange=()=>{destination=routePick.value;renewRoute()}
+ui('shortcut').onclick=()=>{guide.close();targets.get(destination).button.click()}
+ui('useLift').onchange=e=>{viaLift=e.target.checked;renewRoute()}
+function showTalk(text,choices){
+ ui('speech').textContent=text
+ ui('choices').replaceChildren(...choices.map(([label,action])=>{
+  const button=document.createElement('button')
+  button.textContent=label;button.onclick=action;return button
+ }))
+ chat.scrollTop=0
+ if(chat.open)ui('choices').firstElementChild?.focus({preventScroll:true})
+}
+speak.onclick=()=>{
+ const id=availableStaff()
+ if(!id||chat.open)return
+ stop()
+ const [title,hello,role,question,answer]=peopleTalk[id]
+ ui('speaker').textContent=title
+ const back=['Une autre question',()=>menu(hello)]
+ function route(goal){
+  const overview=goal==='CDI'?'Le CDI, c’est le centre de documentation et d’information. Il est au premier étage de l’externat, près de la salle 14.':goal==='Cour'?'La cour se reconnaît aux deux paniers de basket. Depuis l’externat, passe sous le préau.':'L’infirmerie est au rez-de-chaussée de l’externat, sur le même mur que les bureaux du CPE et des surveillants.'
+  const after=view===ADMIN?' Une fois dehors, suis l’allée vers '+(goal==='Cour'?'la cour.':'l’entrée de la vie scolaire.'):''
+  showTalk(overview+' '+directions(goal)[0]+after,[['Garder le trajet dans « Mes repères »',()=>{destination=goal;radarStamp='';chat.close();ui('locator').click()}],back])
+ }
+ function menu(line){
+  showTalk(line,[['Quel est votre rôle ?',()=>showTalk(role,[[question,()=>showTalk(answer,[back])],back])],[question,()=>showTalk(answer,[back])],['Pouvez-vous me guider ?',()=>showTalk('Bien sûr ! Où veux-tu aller ?',[['Au CDI',()=>route('CDI')],['À l’infirmerie',()=>route('Infirmerie')],['Dans la cour',()=>route('Cour')],back])]])
+ }
+ menu(hello);chat.showModal()
+}
+ui('bye').onclick=()=>chat.close()
+chat.onclose=()=>{stop();draw()}
+ui('forget').onclick=()=>{destination='';radarStamp='';renewRoute()}
+function refreshTalk(){
+ const id=availableStaff()
+ if(speak.dataset.person===id)return
+ speak.dataset.person=id;speak.hidden=!id
+ if(id)speak.textContent=({cpe:'Parler au CPE',aide:'Parler au surveillant',sec:'Parler à la secrétaire',adj:'Parler au principal adjoint'})[id]
+}
+
 let previousCamera=true,radarStamp=''
 function updateRadar(detail=false){
+ const pin=ui('locator').querySelector('span')
+ const pinText=destination?(directions(destination)[0].startsWith('Tu y')?'★ Arrivée':'★ Trajet'):'Mes repères'
+ if(pin.textContent!==pinText)pin.textContent=pinText
  ui('locator').hidden=!touring||!!crossing||!!flight
  if(ui('locator').hidden)return
  const angle=first?yaw:facing,key=[view,selected?.[4],Math.round(x),Math.round(y),angle.toFixed(2),!!selected].join('/')
@@ -4339,6 +5068,10 @@ function updateRadar(detail=false){
   for(const f of buildings)block(f,'#d7e7ea',true)
   spot(390,505);spot(850,286);spot(418,296);spot(1188,418);spot(897,696);caption(418,120,'Administration');caption(1260,180,'Externat');caption(1270,713,'Cour');caption(680,935,'Réfectoire');caption(350,703,'Portail')
  }
+ if(destination){
+  const [,u,v]=directions(destination)
+  if(u!=null)spot(u,v,'#7437aa','★')
+ }
  c.save();c.translate(Math.max(10,Math.min(254,X(x))),Math.max(10,Math.min(134,Y(y))));c.rotate(angle);if(detail)c.scale(.64,.64)
  c.beginPath();c.moveTo(20,0);c.lineTo(-10,-11);c.lineTo(-6,0);c.lineTo(-10,11);c.closePath()
  c.strokeStyle='#18354a';c.lineWidth=7;c.stroke();c.strokeStyle='#fff';c.lineWidth=4;c.stroke();c.fillStyle='#ed493b';c.fill();c.restore()
@@ -4356,6 +5089,13 @@ function tip(){
 }
 ui('locator').onclick=()=>{
  stop();updateRadar(true);ui('guideTitle').textContent=nearby()?labels[view]+' · '+nearby().landings[view-1]:ui('place').textContent.replace(/^Jeanne · /,'')
+ routePick.value=destination;ui('routeCard').hidden=!destination
+ if(destination){
+  const [step,u,,direct]=directions(destination)
+  ui('shortcut').hidden=!direct
+  ui('routeTitle').textContent='Trajet · '+(targets.get(destination)?.label||destination)
+  ui('routeStep').textContent=step+(u==null?'':' Suis l’étoile violette sur le plan.')
+ }
  ui('whereNext').textContent=tip()
  ui('leaveRoom').hidden=!selected
  ui('leaveRoom').textContent=selected&&(separate(selected)||view===ADMIN)?'Retour à la visite':'Retour au couloir'
@@ -4371,6 +5111,16 @@ ui('openPlan').onclick=()=>{guide.close();mode.click()}
 
 function draw(){
  if(!width)return
+ if(!welcome.open&&touring&&!flight&&!crossing){
+  const area=view+'|'+(selected?.[4]||'')
+  if(lastArea&&lastArea!==area&&!cabin.open&&!document.querySelector('dialog[open]')){
+   const name=selected?.[4]||(view===ADMIN?'Administration':view?labels[view]:'Extérieur')
+   notice(destination&&directions(destination)[0].startsWith('Tu y')?'★ Arrivée · '+name:name)
+  }
+  lastArea=area
+ }
+ refreshTalk()
+ ui('callLift').hidden=!atLift()
  updateRadar()
  document.getElementById("landmarks").hidden=!first||!!view||!!selected
  document.getElementById('visitRooms').disabled=!!crossing
@@ -4566,7 +5316,9 @@ canvas.onpointerup=e=>{
 canvas.onpointercancel=stop
 window.onblur=stop
 window.onkeydown=e=>{
- if(directory.open||guide.open)return
+ if(directory.open||guide.open||chat.open||cabin.open||welcome.open)return
+ if(atLift()&&(e.key==='Enter'||e.code==='KeyA')&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&e.target.tagName!=='BUTTON'){e.preventDefault();liftMenu();return}
+ if(e.code==='KeyP'&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&availableStaff()){e.preventDefault();speak.click();return}
  if(e.key==='Escape'&&selected){spiralStep=null;stop();go();return}
  if(first&&['KeyQ','KeyE'].includes(e.code))keys.add(e.code)
  if(e.key.startsWith('Arrow')){
@@ -4587,11 +5339,77 @@ window.onkeydown=e=>{
 }
 window.onkeyup=e=>{keys.delete(e.key);keys.delete(e.code)}
 let previous=0,lastFlags=0
+
+let atmosphere=null
+const soundSwitch=ui('soundSwitch')
+function soundscape(ctx){
+ const master=ctx.createGain(),noise=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate)
+ master.connect(ctx.destination);master.gain.value=0
+ const data=noise.getChannelData(0)
+ for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1
+ const breeze=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),bed=ctx.createGain()
+ breeze.buffer=noise;breeze.loop=true;breeze.connect(filter);filter.connect(bed);bed.connect(master);breeze.start()
+ function note(a,b,amp,duration,delay=0,hiss=false){
+  const t=ctx.currentTime+delay,voice=hiss?ctx.createBufferSource():ctx.createOscillator(),gain=ctx.createGain()
+  const tone=hiss?ctx.createBiquadFilter():voice
+  if(hiss){voice.buffer=noise;voice.connect(tone);tone.type='bandpass'}
+  tone.frequency.setValueAtTime(a,t);tone.frequency.exponentialRampToValueAtTime(b,t+duration)
+  gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(amp,t+.014)
+  gain.gain.exponentialRampToValueAtTime(.00001,t+duration)
+  tone.connect(gain);gain.connect(master);voice.start(t);voice.stop(t+duration+.01)
+ }
+ let area='',next=0,step=0,last=stride
+ return {ctx,master,tick(){
+  if(ctx.state!=='running')return
+  const t=ctx.currentTime,zone=selected===diningRoom?'repas':selected?.[4]==='CDI'?'lecture':view===ADMIN?'admin':!view&&!selected?'cour':'classe'
+  const out=zone==='cour'
+  if(area!==zone){
+   area=zone;next=t+1.5
+   filter.frequency.setTargetAtTime(out?1050:zone==='lecture'?340:530,t,.4)
+   bed.gain.setTargetAtTime(out?.115:zone==='repas'?.094:.047,t,.45)
+  }
+  if(t>next){
+   next=t+5+Math.random()*8
+   if(out){const f=1750+Math.random()*550;note(f,f*1.52,.012,.2);note(f*1.28,f,.01,.23,.22)}
+   if(zone==='lecture'||zone==='admin'){note(1050,3200,.027,.41,0,true);note(2600,900,.032,.44,.17,true)}
+   if(zone==='repas'){note(1330,1325,.012,.29);note(2050,2040,.006,.26,.09)}
+  }
+  if(stride!==last&&t>step){
+   step=t+.355;note(out?730:460,155,.085,.18,0,true);note(126,65,.029,.125)
+  }
+  last=stride
+ }}
+}
+soundSwitch.onclick=async()=>{
+ try{
+  if(!atmosphere)atmosphere=soundscape(new (window.AudioContext||window.webkitAudioContext)())
+  const {ctx,master}=atmosphere,enable=soundSwitch.getAttribute('aria-pressed')!=='true'
+  if(enable)await ctx.resume()
+  else await ctx.suspend()
+  setGameVolume()
+  soundSwitch.setAttribute('aria-pressed',String(enable))
+  soundSwitch.textContent=enable?'Son activé':'Son coupé'
+ }catch{soundSwitch.textContent='Son indisponible'}
+}
+document.addEventListener('visibilitychange',()=>{
+ if(atmosphere&&soundSwitch.getAttribute('aria-pressed')==='true'){
+  const ctx=atmosphere.ctx
+  if(document.hidden)ctx.suspend().catch(()=>{})
+  else ctx.resume().catch(()=>{})
+ }
+})
 function animate(now){
+ if(chat.open||welcome.open||cabin.open){previous=now;requestAnimationFrame(animate);return}
+ atmosphere?.tick()
  const seconds=Math.min(.05,(now-previous)/1000)
  const distance=seconds*(view===ADMIN?68:view?145:300)
  previous=now
+ if(!directory.open&&!guide.open&&!reduced.matches)officeTick(seconds)
  if(selected===ulis&&!directory.open&&!reduced.matches)askaTick(seconds)
+ if(first&&!directory.open&&!guide.open&&!reduced.matches&&classHere()){
+  for(const n of classHere())schoolStep(n,seconds)
+  if(now-kidsLast>55&&!keys.size&&!joyX&&!joyY&&Math.hypot(dx,dy)<6&&classHere().some(n=>Math.hypot(x-n.x,y-n.y)<(view?245:520))){kidsLast=now;draw()}
+ }
  const moving=Math.hypot(dx,dy)>6
  const vx=moving?dx:joyX||keys.has('ArrowRight')-keys.has('ArrowLeft')
  const vy=moving?dy:joyY||keys.has('ArrowDown')-keys.has('ArrowUp')
@@ -4617,17 +5435,18 @@ function animate(now){
   }
   draw()
  }
- if((first||touring)&&selected?.[4]==='CPE'&&!directory.open&&now-cpe.last>32&&!reduced.matches){
+ if((first||touring)&&selected?.[4]==='CPE'&&!guide.open&&!directory.open&&now-cpe.last>32&&!reduced.matches){
   advanceCpe(Math.min(.075,(now-cpe.last)/1000));cpe.last=now
-  if(!length&&!cpe.portrait)draw()
+  if(!length&&(!cpe.portrait||cpe.clock))draw()
  }
- if((first||touring)&&view===ADMIN&&!selected&&x>475&&y>245&&!directory.open&&now-deputy.last>32&&!reduced.matches){
+ if((first||touring)&&view===ADMIN&&!selected&&x>400&&y>245&&!guide.open&&!directory.open&&now-deputy.last>32&&!reduced.matches){
   deputyFrame(Math.min(.075,(now-deputy.last)/1000));deputy.last=now
   if(!length&&!deputy.portrait)draw()
  }
  if(selected===ulis&&!directory.open&&!reduced.matches&&!length&&now-lastFlags>31){lastFlags=now;draw()}
  if(first&&!directory.open&&!reduced.matches&&!length&&!walkAmount&&now-lastFlags>70&&
   (selected?.[4]==='Surveillants'||view===ADMIN&&Math.hypot(x-329,y-313)<87)){lastFlags=now;draw()}
+ if(first&&lightWall&&!directory.open&&!guide.open&&!reduced.matches&&!length&&now-lastFlags>210){lastFlags=now;draw()}
  if(first&&!view&&!selected&&!reduced.matches&&!directory.open&&now-lastFlags>75&&(Math.hypot(x-840,y-350)<290||x>950&&y>430)&&!walkAmount&&!length){lastFlags=now;draw()}
  if(!first&&!length)drive=0
  if(!first&&!length&&walkAmount){walkAmount=0;draw()}
@@ -4718,12 +5537,17 @@ for(const [title,level,items] of [
   btn.dataset.room=id
   btn.append(icon,label+((separate(r)||level===ADMIN&&!r.name&&r!==adminPreviews[3])?' *':''))
   btn.onclick=()=>{const keep=follow;directory.close();jumpRoom(level,r);follow=keep;draw();document.activeElement?.blur()}
-  group.append(btn)
+  addGoal(title,level,r,label,btn);group.append(btn)
  }
 }
 document.getElementById('visitRooms').onclick=()=>{stop();directory.showModal();directory.scrollTop=0}
 document.getElementById('closeRooms').onclick=()=>directory.close()
 function openViewpoint(hash){
+ if(hash==='#vue-cour'||hash==='#vue-cdi'){
+  const cdi=hash==='#vue-cdi'
+  jumpRoom(2,cdi?namedRoom('CDI'):namedRoom('16'))
+  x=cdi?103:430;y=cdi?94:317;aim(cdi?-Math.PI/2+.07:Math.PI/2);pitch=-.11;draw();return
+ }
  if(hash==='#jtc'){jumpRoom(0,jtc);return}
  if(hash==='#aska'){jumpRoom(1,ulis);x=625;y=273;aim(2.356);pitch=-.66;draw();return}
  if(hash==='#ulis-fenetres'||hash==='#ulis-bureau'){
@@ -4839,7 +5663,7 @@ function openViewpoint(hash){
   first=!!gl;follow=hash==='#jeanne-admin';change(ADMIN)
   const [u,v,t,k]={'#psy':[595,123,-.52,-.08],'#psy-fenetre':[653,118,-2.57,-.16],
    '#adjoint':[534,298,-1.571,-.03],'#adjoint-marche':[558,343,-2.10,-.112],'#jeanne-admin':[431,299,-1.57,0]}[hash]
-  if(hash.startsWith('#adjoint')){Object.assign(deputy,{portrait:hash==='#adjoint',clock:0,phase:0,angle:0,y:279,pace:0})}
+  if(hash.startsWith('#adjoint')){Object.assign(deputy,{portrait:hash==='#adjoint',clock:0,phase:0,angle:0,x:534,y:279,pace:0,nod:0})}
   x=u;y=v;aim(t);facing=t;pitch=k;draw();return
  }
  if(hash==='#gestion'){first=!!gl;follow=false;change(ADMIN);x=386;y=110;aim(Math.PI);draw();return}
@@ -4871,5 +5695,6 @@ document.getElementById('landmarks').onclick=e=>{
  if(e.target.dataset.spot)openViewpoint(e.target.dataset.spot)
 }
 openViewpoint(window.location.hash)
+if(!location.hash)homeScreen()
 requestAnimationFrame(animate)
 </script></html>
