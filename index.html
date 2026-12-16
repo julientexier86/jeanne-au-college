@@ -125,6 +125,39 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 #stick i{display:block;width:40%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 22%,#fff5b4,#ffc44d 60%,#df8725);box-shadow:0 3px 0 #16364c,0 5px 9px #0e233780,inset 0 0 0 2px #fff6cf;pointer-events:none}
 #stick.active{outline:2px solid #ffc44d}
 @media(max-height:400px){#pad.touch{bottom:7px}#pad.touch #stick{width:112px}}
+#locator{position:absolute;bottom:12px;right:calc(12px + env(safe-area-inset-right,0px));width:136px;padding:2px;overflow:hidden;border:2px solid #fff3ca;border-radius:15px;background:#153754;color:#fff4d2;box-shadow:0 3px 8px #13233455;font-size:12px;line-height:21px}
+#locator canvas{height:auto;aspect-ratio:11/6;border-radius:11px 11px 4px 4px;pointer-events:none}
+#guide{width:min(390px,92vw);box-sizing:border-box;max-height:86dvh;overflow:auto;touch-action:pan-y;background:#fff7df;color:#19354b;border:3px solid #173551;border-radius:20px;padding:18px}
+#guide::backdrop{background:#10233ab0}
+#guide .guideTop{display:flex;align-items:center;justify-content:space-between;font-size:12px;letter-spacing:1.6px;color:#09685f}
+#guide h2{margin:12px 0 6px;font-size:21px}
+#guide p{font-size:15px;line-height:1.45;margin:6px 0 14px}
+#guide #howTo{font-size:13px;margin:14px 0 0;border-top:1px solid #d5ccab;padding-top:10px}
+#guide button{background:#fefcf3;color:#19354b;border:1.5px solid #173551;padding:6px 9px;min-height:40px;font-size:13px;touch-action:manipulation}
+#guide #resume{background:#ffcf53}
+#guide #leaveRoom{background:#13736d;color:white}
+#shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#shortcuts button:last-child:nth-child(odd){grid-column:span 2}
+@media(max-width:600px),(max-height:500px){#locator{width:102px;bottom:9px;right:calc(8px + env(safe-area-inset-right,0px));font-size:11px;line-height:18px}}
+@media(max-width:370px){#locator{width:86px}#switch{gap:3px}}
+@media(max-height:460px){#guide{width:min(590px,94vw);padding:11px 15px}#guide h2{margin:4px 0}#guide p{font-size:13px;margin:3px 0 8px}#shortcuts{display:flex;flex-wrap:wrap}#guide #howTo{margin-top:7px}}
+
+#detailMap{width:100%;height:auto;max-height:190px;object-fit:contain;background:#e4eedf;border-radius:12px}
+#guide #guideTitle{line-height:1.2}
+#stairs button{background:#ffcf53;color:#173554}
+#stairs button:active{background:#ffa943}
+@media(max-width:620px),(max-height:490px){
+ footer:has(#stairs:not([hidden])) #art,footer:has(#action:not([hidden])) #art{display:none}
+ footer:has(#stairs:not([hidden])) #note{display:none}
+ #stairs button{font-size:12px;min-height:40px;padding-inline:8px}
+ #stairs{white-space:nowrap}
+ #guide #detailMap{max-height:145px}
+}
+@media(max-height:460px){
+ #guide #detailMap{float:left;width:32%;margin-right:12px}
+ #guide #shortcuts{clear:both}
+ #guide #whereNext{font-size:12px}
+}
 </style>
 <header><div><strong>Collège Jean Jaurès</strong> <small>Gençay · La rentrée de Jeanne</small></div>
 <nav aria-label="Vues"></nav><div id="switch"><button id="visitRooms" aria-haspopup="dialog">Pièces</button><button id="cameraButton">Caméra</button><button id="eyes">Jeanne</button><button id="mode">Plan</button></div></header>
@@ -136,10 +169,11 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 <button data-key="ArrowLeft" aria-label="Tourner à gauche">↶</button>
 <button data-key="ArrowDown" aria-label="Reculer">↓</button>
 <button data-key="ArrowRight" aria-label="Tourner à droite">↷</button>
-</div><div id="landmarks" hidden><button data-spot="#administration">Administration</button><button data-spot="#vie-scolaire">Vie scolaire</button><button data-spot="#cour">Cour</button><button data-spot="#refectoire">Réfectoire</button></div><aside><button id="plus" aria-label="Agrandir">+</button><button id="minus" aria-label="Réduire">−</button><button id="fit" aria-label="Vue entière">⤢</button></aside></main>
+</div><div id="landmarks" hidden><button data-spot="#administration">Administration</button><button data-spot="#vie-scolaire">Vie scolaire</button><button data-spot="#cour">Cour</button><button data-spot="#refectoire">Réfectoire</button></div><aside><button id="plus" aria-label="Agrandir">+</button><button id="minus" aria-label="Réduire">−</button><button id="fit" aria-label="Vue entière">⤢</button></aside><button id="locator" aria-label="Ouvrir mes repères" aria-haspopup="dialog"><canvas id="radar" width="264" height="144" aria-hidden="true"></canvas><span>Mes repères</span></button>
+<dialog id="guide" aria-labelledby="guideTitle"><div class="guideTop"><b>MES REPÈRES</b><button id="resume">Continuer</button></div><h2 id="guideTitle"></h2><canvas id="detailMap" width="528" height="288" aria-label="Plan de ta position"></canvas><p id="whereNext"></p><div id="shortcuts"><button id="leaveRoom">Revenir au couloir</button><button id="centerView">Recentrer la vue</button><button id="openPlan">Voir le plan</button><button id="homeGate">Retour au portail</button></div><p id="howTo"></p></dialog></main>
 <footer><button id="action" hidden></button><div id="stairs" hidden><button id="down"></button> <button id="up"></button></div><div><div id="place"></div><div id="note"></div></div>
 <div id="art" role="group" aria-label="Ambiance graphique"><button data-style="C" title="C · Bande dessinée" aria-label="C · Bande dessinée"><i></i>C · BD</button><button data-style="B" title="B · Lumière dorée" aria-label="B · Lumière dorée"><i></i>B · Doré</button></div><div><small id="help">Flèches ou glisser · Entrée pour passer · M monter, D descendre</small></div></footer>
-<dialog id="roomsDialog" aria-labelledby="roomsTitle"><div class="top"><h2 id="roomsTitle">Visiter une pièce</h2><button id="closeRooms">Fermer</button></div><p>Les rectangles indiquent les proportions relatives des pièces sur chaque plan. Les volumes sont estimés. Un astérisque indique une visite séparée, sans liaison confirmée.</p><div id="roomList"></div></dialog>
+<dialog id="roomsDialog" aria-labelledby="roomsTitle"><div class="top"><h2 id="roomsTitle">Visiter une pièce</h2><button id="closeRooms">Fermer</button></div><p>Choisis un lieu pour y aller directement. Les lieux marqués d’une étoile ont un accès à confirmer. Pour revenir au départ, ouvre Mes repères puis Retour au portail.</p><div id="roomList"></div></dialog>
 <script type="module">
 'use strict'
 let golden=new URLSearchParams(location.search).get('style')==='B'
@@ -373,9 +407,17 @@ function roomContains(room,u,v){
  return inside(u,v,room)
 }
 const diningRoom=[620,638,274,376,'Réfectoire']
-const pavilion=[251,1185,298,143,'Annexe · Deux salles']
+const pavilion=[251,1185,298,143,'Annexe · Ateliers et JTC']
 const special=r=>r===diningRoom||r===pavilion
-const wingNames=['Salle côté rue','Salle côté jardin']
+const wingNames=['Ateliers','JTC']
+const jtc=[427,1185,122,87,'JTC']
+const musicRoom=namedRoom('14')
+const referenceMusic=furnished.get(musicRoom)
+const jtcFurniture=referenceMusic.items.map(t=>({...t,x:t.x-musicRoom[0]+436,y:t.y-musicRoom[1]+1189}))
+const reserved=r=>r?.[4]==='Stockage'||r?.[4]==='Rangement'
+function jtcPlan(paint){
+ for(const t of jtcFurniture)paint([t.x,t.y,t.l,t.d],t.k==='chair'?'#f0ab28':t.k==='piano'?'#242b3d':'#925532')
+}
 function traceWing(room){
  const meal=room===diningRoom
  const walls=[],floors=[],doors=[],labels=[],windows=[]
@@ -417,7 +459,7 @@ function traceWing(room){
 
   for(const [a,b] of [[217,313],[355,402]])walls.push([...pt(a,496),...pt(b,496),12])
   windows.push(bounds(235,383,349,383),bounds(379,383,493,383))
-  label(337,433,'Salle à manger');label(280,555,'Cuisine');label(366,556,'Laverie');label(195,534,'Réserve')
+  label(337,433,'Salle à manger');label(280,555,'Cuisine');label(366,556,'Laverie');label(195,534,'Réserve · fermée')
  }else{
   floor(58,76,1090,536);path(58,76,1090,76,1090,536,58,536,58,76)
   door(547,76,617,76,'exit');door(58,235,58,320,'check');door(1090,235,1090,320,'check')
@@ -430,7 +472,8 @@ function traceWing(room){
   door(665,355,714,355);path(714,355,815,355,815,536)
   label(255,230,wingNames[0]);label(868,230,wingNames[1])
  }
- const clear=(x,y)=>floors.some(r=>inside(x,y,r))&&!walls.some(([a,b,c,d,h])=>{
+ const reserve=meal?bounds(171,496,217,560):null
+ const clear=(x,y)=>!(meal?inside(x,y,reserve):jtcFurniture.some(t=>x>=t.x-.12&&x<=t.x+t.l+.12&&y>=t.y-.12&&y<=t.y+t.d+.12))&&floors.some(r=>inside(x,y,r))&&!walls.some(([a,b,c,d,h])=>{
   const u=c-a,v=d-b,t=Math.max(0,Math.min(1,((x-a)*u+(y-b)*v)/(u*u+v*v)))
   return Math.hypot(x-a-u*t,y-b-v*t)<(h?2.4:1.05)
  })
@@ -483,6 +526,7 @@ function inPassage(a,b){
  return passages[view].some(zone=>inside(a,b,zone))
 }
 function backToCorridor(){
+ if(selected&&!separate(selected)&&view!==ADMIN){const [u,v]=plaque(selected);const m=selected[1]>=262?1:-1;selected=null;x=u;y=v-12*m;aim(-m*Math.PI/2);return}
  selected=null
  const [start,,span]=passages[view][0]
  x=Math.max(start,Math.min(start+span,x))
@@ -645,7 +689,7 @@ const buildings=[
  [287,104,263,186,66,'Administration'],[595,172,65,257,35,''],
  [780,132,203,130,85,''],[858,262,132,169,38,''],[990,169,548,274,92,'Externat'],[1538,170,174,258,37,''],
  [620,638,274,146,65,'Réfectoire'],[658,784,236,230,65,''],
- [251,1185,298,143,38,'Annexe · Deux salles']]
+ [251,1185,298,143,38,'Annexe · Ateliers et JTC']]
 let view=0,x=361,y=512,zoom=1,selected=null,scale,left,top,width,height
 const keys=new Set()
 let drag=null,dx=0,dy=0
@@ -2252,6 +2296,11 @@ function buildScene(isStair){
    sign(776.5,712,18,26,4,'← Salle à manger',-1,true)
    sign(804,990,18,32,4,'Salle à manger',-1,true)
   }else{
+   classroom(jtc)
+   sign(402,1259,23,22,4,'← JTC    Ateliers →',-1)
+   sign(425.8,1249.5,26,17,5,'JTC',-1,true)
+   sign(378.8,1250.4,26,17,5,'Ateliers',1,true)
+   sign(490,1186.2,26,35,6,'JTC',1)
    sign(312,1326.6,18,44,5,wingNames[0],-1)
    sign(492,1326.6,18,44,5,wingNames[1],-1)
   }
@@ -2439,12 +2488,12 @@ function buildScene(isStair){
   }
  }
  function classroom(r){
-  const [a,b,w,h]=r,{items,id,floor}=furnished.get(r)
+  const [a,b,w,h]=r,{items,id,floor}=r===jtc?{...referenceMusic,items:jtcFurniture}:furnished.get(r)
   const steel=0x344c66,cream=0xfff6df,oak=0xcf9354,white=0xfaf8eb
   const colors=[0xd95443,0x457b91,0xf4bc39,0x538964,0xef8753,0x595278,0xb4ccc5]
   const ball=(x,y,z,u,v,t,c)=>ellipsoid(vertices,x,y,z,u,v,t,c,9,6)
   const low=r[1]>=262&&!separate(r),side=low?1:-1
-  const wall=b+(low?1.4:h-1.6)
+  const wall=r===jtc?b+1.4:b+(low?1.4:h-1.6)
   if(!['arts','cdi','collections'].includes(id)){
    const mid=a+(id==='ulis'?24:w*.5),len=Math.min(w-8,43)
    if(like16[id]||['ulis','22','svt','sciences','26','12','16'].includes(id)){
@@ -2454,8 +2503,9 @@ function buildScene(isStair){
     box(u-1,v-18,2.3,36,13,1,steel)
     for(let i=0;i<4;i++)box(u-.28,v-14+i*6,1.1,4,14,.5,colors[i])
    }else{
-    box(a+w-2,b+21,.7,36,12,20,steel);box(a+w-2.2,b+22,.3,34,13,18,white)
-    for(const y of [10,h-14]){box(a+w-4,b+y,3,5,26,8,0x242439);ball(a+w-4,b+y+2.5,30,.6,1.8,1.8,0x505568)}
+    const boardY=b+(r===jtc?10:21)
+    box(a+w-2,boardY,.7,36,12,20,steel);box(a+w-2.2,boardY+1,.3,34,13,18,white)
+    for(const y of (r===jtc?[3,h-14]:[10,h-14])){box(a+w-4,b+y,3,5,26,8,0x242439);ball(a+w-4,b+y+2.5,30,.6,1.8,1.8,0x505568)}
    }
    box(mid-1,b+h/2,2,2,37,7,steel);box(mid-3,b+h/2-2,6,6,34,3,cream)
    for(const end of [0,1]){
@@ -3583,7 +3633,7 @@ function buildScene(isStair){
     box(u-.1,249,1.2,9,16,14,0x94b7c1)
    }
    for(let j=0;j<7;j++)box(stair.x-15,260.6,30,.5,3+j*3,1.25,0xb8cdda)
-   sign(stair.x,260,30,32,7,view===1?'↑ Monter':view===2?'↑ Monter   ↓ Descendre':'↓ Descendre',-1)
+   sign(stair.x,260,25,17,4.6,view===1?'↑ 1er étage':view===2?'↑ 2e   ↓ RDC':'↓ 1er étage',-1)
   }
  }
 
@@ -3726,7 +3776,7 @@ function throughDoor(dx,dy){
  }
  function visit(r,a,b,n,m){
   returnSpot={x:a-n*10,y:b-m*10,yaw:Math.atan2(m,n),pitch:0,room:r}
-  if(!walkable(returnSpot.x,returnSpot.y)){returnSpot.x=x;returnSpot.y=y}
+  if(!footprint(returnSpot.x,returnSpot.y)){returnSpot.x=x;returnSpot.y=y}
   returnSpot.viaDoor=true;enterRoom(r);look=null;draw();return true
  }
  if(selected){
@@ -3752,7 +3802,7 @@ function throughDoor(dx,dy){
   const lower=b>=262
   for(const [u,v] of plaques(r)){
    const center=r[4]==='CPE'?a+25:u
-   if(toward(center,v,0,lower?-1:1,9))return land(view,u,v+(lower?-12:12),lower?-Math.PI/2:Math.PI/2)
+   if(toward(center,v,0,lower?-1:1,9,officeItems(r)?2.9:6))return land(view,u,v+(lower?-12:12),lower?-Math.PI/2:Math.PI/2)
   }
   return false
  }
@@ -3765,7 +3815,7 @@ function throughDoor(dx,dy){
  }
  if(view===ADMIN){
   if(toward(448,349,0,1,17))return land(0,418,310,Math.PI/2)
-  for(const [i,d] of adminDoors.entries())if(i!==3&&toward(...d,i===3?7:10))return visit(adminPreviews[i],...d)
+  for(const [i,d] of adminDoors.entries())if(i!==3&&!reserved(adminPreviews[i])&&toward(...d,10))return visit(adminPreviews[i],...d)
 
   return false
  }
@@ -3944,6 +3994,7 @@ const serviceOffices={
 }
 function officeItems(room){return room&&serviceOffices[room[4]]}
 function enterRoom(room){
+ if(reserved(room))return
  spiralStep=null
  selected=room
  const [a,b,w,h]=room
@@ -4047,7 +4098,8 @@ function go(){
 action.onclick=go
 mode.onclick=()=>{
  if(crossing)return
- first=false
+ if(touring)previousCamera=first
+ first=!touring&&previousCamera&&!!gl
  stop()
  touring=!touring
  zoom=1
@@ -4228,8 +4280,98 @@ function campus(){
  tag('Abri vélos',619,184,'#16494b',211)
  tag('Vie scolaire',900,298,'#16494b',240)
 }
+const ui=id=>document.getElementById(id)
+const radar=ui('radar').getContext('2d'),guide=ui('guide')
+let previousCamera=true,radarStamp=''
+function updateRadar(detail=false){
+ ui('locator').hidden=!touring||!!crossing||!!flight
+ if(ui('locator').hidden)return
+ const angle=first?yaw:facing,key=[view,selected?.[4],Math.round(x),Math.round(y),angle.toFixed(2),!!selected].join('/')
+ if(!detail&&key===radarStamp)return
+ if(!detail)radarStamp=key
+ const c=detail?ui('detailMap').getContext('2d'):radar
+ c.setTransform(detail?2:1,0,0,detail?2:1,0,0)
+ const indoor=!!selected,admin=view===ADMIN
+ const [a,b,w,h]=indoor?(selected===ulis?[563,262,76,79]:selected?.[4]===tech?[681,118,167,162]:selected):admin?[218,63,445,289]:view?[40,60,820,310]:[230,72,1510,1270]
+ const s=Math.min(236/w,120/h),X=u=>132+(u-a-w/2)*s,Y=v=>72+(v-b-h/2)*s
+ c.fillStyle=view||indoor?'#acc6c8':'#78ad82';c.fillRect(0,0,264,144)
+ function block([u,v,l,d],color,line=false){
+  c.fillStyle=color;c.fillRect(X(u),Y(v),l*s,d*s)
+  if(line){c.lineWidth=1.6;c.strokeStyle='#344e63';c.strokeRect(X(u),Y(v),l*s,d*s)}
+ }
+ function caption(u,v,t){
+  if(!detail)return
+  c.textAlign='center';c.font='bold 10px system-ui';c.fillStyle='#153754'
+  const w=c.measureText(t).width+8,mid=Math.max(w/2,Math.min(264-w/2,X(u))),line=Math.min(136,Math.max(10,Y(v)))
+  c.fillRect(mid-w/2,line-8,w,14);c.fillStyle='white';c.fillText(t,mid,line+2)
+ }
+ function spot(u,v,col='#067676',icon=''){
+  c.beginPath();c.arc(X(u),Y(v),detail&&!icon?5:9,0,Math.PI*2);c.fillStyle=col;c.fill();c.strokeStyle='#fffbea';c.lineWidth=2;c.stroke()
+  if(icon){c.fillStyle='white';c.font='bold 16px system-ui';c.textAlign='center';c.fillText(icon,X(u),Y(v)+5)}
+ }
+ if(indoor){
+  if(special(selected)){
+   for(const f of wing(selected).floors)block(f,'#fff3d4')
+   if(selected===pavilion){jtcPlan(block);caption(485,1289,'JTC');caption(307,1248,'Ateliers')}
+   for(const [u,v,l,d] of wing(selected).walls){c.beginPath();c.moveTo(X(u),Y(v));c.lineTo(X(l),Y(d));c.lineWidth=2;c.strokeStyle='#435565';c.stroke()}
+   spot(...(selected===pavilion?[402,1185]:[894,696]))
+  }else{
+   block(selected,'#fff7dd',true)
+   if(selected===ulis)block(nook,'#fff7dd')
+   if(selected[4]==='CDI')for(const f of cdiStores)block(f,'#fff7dd')
+   if(selected[4]===tech)for(const f of annexe06)block(f,'#fff7dd')
+   for(const t of furnished.get(selected)?.items||[])block([t.x,t.y,t.l,t.d],'#ae9474')
+   for(const [u,v,l,d] of officeItems(selected)||[])block([a+u,b+v,l,d],'#ae9474')
+   if(admin||separate(selected))spot(a+w/2,b+h)
+   else for(const [u,v] of plaques(selected))spot(selected[4]==='CPE'?a+25:u,v)
+  }
+ }else if(admin){
+  for(const z of adminZones)block(z,z[4]==='À vérifier'?'#9aaab0':'#fff4d4',true)
+  spot(448,349);caption(368,308,'Secrétariat');caption(555,300,'Direction');caption(494,340,'Sortie')
+ }else if(view){
+  for(const f of passages[view])block(f,'#fff7d9')
+  for(const f of rooms[view])block(f,'#e1ac68',true)
+  for(const stair of stairs)spot(stair.x,240,'#153e67','↕')
+  if(view===1){spot(121,240);spot(420,340);caption(422,364,'Préau');caption(152,365,'Vie scolaire')}
+  for(const f of rooms[view])if(f[1]<300&&!separate(f))caption(f[0]+f[2]/2-(f[4]==='Profs'?17:0),f[1]<218?f[1]-24:f[1]+f[3]+30,f[4].startsWith('Salle Germain')?'G. Brillant':f[4].split(' ')[0])
+ }else{
+  for(const f of paths)block(f,'#f9ebce')
+  for(const f of buildings)block(f,'#d7e7ea',true)
+  spot(390,505);spot(850,286);spot(418,296);spot(1188,418);spot(897,696);caption(418,120,'Administration');caption(1260,180,'Externat');caption(1270,713,'Cour');caption(680,935,'Réfectoire');caption(350,703,'Portail')
+ }
+ c.save();c.translate(Math.max(10,Math.min(254,X(x))),Math.max(10,Math.min(134,Y(y))));c.rotate(angle);if(detail)c.scale(.64,.64)
+ c.beginPath();c.moveTo(20,0);c.lineTo(-10,-11);c.lineTo(-6,0);c.lineTo(-10,11);c.closePath()
+ c.strokeStyle='#18354a';c.lineWidth=7;c.stroke();c.strokeStyle='#fff';c.lineWidth=4;c.stroke();c.fillStyle='#ed493b';c.fill();c.restore()
+}
+function tip(){
+ if(onHelix())return 'Recule pour remonter au CDI.'
+ if(selected===pavilion)return 'Sur le plan, le JTC est à droite du hall et les ateliers à gauche. Reviens au point vert pour sortir de l’annexe.'
+ if(selected===diningRoom)return 'La sortie se trouve au point vert, près du perron. La réserve est fermée à la visite.'
+ if(selected)return separate(selected)||view===ADMIN?'Pour quitter cet espace, utilise le retour à la visite.':'Le point vert indique une porte de sortie. Avance vers elle pour rejoindre le couloir.'
+ if(view===ADMIN)return 'Le point vert marque la sortie de l’accueil vers l’allée. Le secrétariat et la direction donnent sur l’accueil.'
+ if(nearby())return 'Face aux marches, avance pour monter ou recule pour descendre. Tu peux aussi choisir un étage avec les boutons en bas de l’écran.'
+ if(view===1)return 'Le hall de la vie scolaire est à gauche du plan. Le préau, au centre, donne sur la cour. Les deux points bleus marquent les escaliers.'
+ if(view)return 'Rejoins un point bleu pour changer d’étage. Face à l’escalier, avance pour monter ou recule pour descendre. Tu peux aussi toucher le bouton de l’étage proposé.'
+ return 'Le portail est à gauche du plan. Suis l’allée vers la cour. Les points verts indiquent les passages. Avance vers les portes pour entrer.'
+}
+ui('locator').onclick=()=>{
+ stop();updateRadar(true);ui('guideTitle').textContent=nearby()?labels[view]+' · '+nearby().landings[view-1]:ui('place').textContent.replace(/^Jeanne · /,'')
+ ui('whereNext').textContent=tip()
+ ui('leaveRoom').hidden=!selected
+ ui('leaveRoom').textContent=selected&&(separate(selected)||view===ADMIN)?'Retour à la visite':'Retour au couloir'
+ ui('centerView').hidden=!gl||onHelix()
+ ui('howTo').textContent='La flèche rouge indique ta position et ta direction. '+(touchPad?'Déplace le joystick à gauche. Glisse le doigt sur le décor pour regarder autour de toi.':'Utilise les flèches pour marcher et tourner. Fais glisser la souris pour regarder autour de toi.')
+ guide.showModal();guide.scrollTop=0
+}
+ui('resume').onclick=()=>guide.close()
+ui('homeGate').onclick=()=>{guide.close();first=!!gl;follow=true;touring=true;change(0)}
+ui('centerView').onclick=()=>{guide.close();stop();first=true;follow=true;touring=true;aim(facing);draw()}
+ui('leaveRoom').onclick=()=>{guide.close();spiralStep=null;stop();go()}
+ui('openPlan').onclick=()=>{guide.close();mode.click()}
+
 function draw(){
  if(!width)return
+ updateRadar()
  document.getElementById("landmarks").hidden=!first||!!view||!!selected
  document.getElementById('visitRooms').disabled=!!crossing
  lens.hidden=!first
@@ -4241,9 +4383,9 @@ function draw(){
  pad.hidden=!(first||touchPad&&touring)||!!crossing
  document.getElementById('help').textContent=touchPad&&!pad.hidden?(first?'Joystick pour marcher et tourner · Glisser pour regarder':'Joystick pour se déplacer'):view===ADMIN?
   (first?'↑ ↓ Marcher · ← → Tourner · Glisser pour regarder':'Toucher un espace libre pour y placer Jeanne'):first?'↑ ↓ Marcher · ← → Tourner · Glisser pour regarder · Avancer pour franchir les portes':'Flèches ou glisser · Toucher une salle · M monter, D descendre'
- mode.textContent=touring?'Plan':'Visite'
+ mode.textContent=touring?'Plan':'Reprendre'
  mode.disabled=!!crossing
- const container=document.querySelector(view===ADMIN?'main':'footer')
+ const container=document.querySelector('footer')
  if(action.parentElement!==container)container.append(action)
  const current=selected&&!returnSpot?.viaDoor&&(separate(selected)||view===ADMIN)?contextAction():''
  action.hidden=!current
@@ -4288,7 +4430,7 @@ function draw(){
  const landing=stairStatus()
  const location=onHelix()?'Colimaçon · '+(spiralStep===20?'Arrivée à vérifier · ↓ Remonter':'↑ Descendre · ↓ Remonter'):selected===pavilion?'Annexe · '+(x<377?(y>1261&&x>346?'Petit local':wingNames[0]):x>426?(y>1272&&x<470?'Petit local':wingNames[1]):'Espace central'):selected===diningRoom?(y<737?'Réfectoire · Entrée':x<775||x<802&&y>942?'Restauration · Locaux annexes':'Réfectoire · Salle à manger'):selected===ulis?'09 · ULIS · Aska, chienne de médiation':selected?'Visite · '+(selected===workshop?'01 · Arts plastiques':selected[4]==='14'?'14 · Musique':selected[4]==='Labo SVT'?'Collections de biologie':selected[4]):view===ADMIN?'Administration · '+adminLocation():underCover()?'Préau':view===1&&x<220?'Hall · Vie scolaire':view?labels[view]+' · Couloir':inside(x,y,[893,673,117,38])?'Perron du réfectoire':inside(x,y,[665,262,193,194])?'Entrée vie scolaire':x<405?'Portillon':x>1000?'Cour': 'Allée'
  document.getElementById('place').textContent=(first?'Jeanne · ':'')+(crossing?'Escalier':landing||location)
- document.getElementById('note').textContent=selected===pavilion?'Noms et accès extérieurs à vérifier':selected===diningRoom?'Répartition estimée · Locaux annexes à vérifier':selected?(wcBays.includes(selected)?'Seuil indicatif · Intérieur à vérifier':selected===adminPreviews[3]?'Volume estimé · Retour à la mini-attente':selected[4]===tech?'Renfoncement de technologie · Machines indicatives':selected[4]==='Salle Germain Brillant'?'Anciennes salles 04 et 05 · Accès à vérifier':officeItems(selected)?'Mobilier et proportions estimés':separate(selected)||view===ADMIN?'Volume estimé · Liaison à vérifier':'Proportions du plan · Porte indicative'):underCover()?'Toilettes entre les étagères · Portes vitrées vers les couloirs':view===ADMIN?(adminLocation().startsWith('WC ')?'Intérieur à vérifier':adminLocation()==='Palier vitré'?'Direction · Sanitaires · Mini-attente':adminLocation().startsWith('Sanitaires')?'WC · Cafetière · Porte ouverte vers la mini-attente':adminLocation()==='Mini-attente'?'Assistante sociale et PsyEN':adminLocation().startsWith('Psychologue')?'Mobilier estimé · Retour par l’attente':adminLocation()==='Direction'?'Principale et principal adjoint':inside(x,y,[357,90,45,43])?'Gestion · Secrétaire Général':y<233?'Accès aux pièces fermées à vérifier':adminLocation()==='Accueil'?'Secrétariat à gauche · Direction à droite':'Dimensions estimées'):crossing?"Volée en cours":landing?(flight?'↑ Monter · ↓ Descendre':'Face à l’escalier, ↑ pour monter ou ↓ pour descendre'):!view&&inside(x,y,[893,673,117,38])?'Intérieur à vérifier':officeItems(selected)?'Mobilier et proportions estimés':selected?'Position de la porte à vérifier':first&&view?'Avance vers une porte pour la franchir':notes[view]
+ document.getElementById('note').textContent=touring&&!landing&&!crossing&&!onHelix()?(selected?separate(selected)||view===ADMIN?'Accès à confirmer · Mes repères pour sortir':'Point vert sur le mini-plan · Sortie':underCover()?'Vers les escaliers par les portes latérales':view===ADMIN?'Point vert · Sortie vers l’allée':view?'↕ Escaliers · Avance vers les portes':x<405?(touchPad?'Pousse le joystick vers le haut pour avancer':'Appuie sur ↑ pour avancer'):'Mes repères pour retrouver le portail'):selected===pavilion?'Noms et accès extérieurs à vérifier':selected===diningRoom?'Répartition estimée · Locaux annexes à vérifier':selected?(wcBays.includes(selected)?'Seuil indicatif · Intérieur à vérifier':selected===adminPreviews[3]?'Volume estimé · Retour à la mini-attente':selected[4]===tech?'Renfoncement de technologie · Machines indicatives':selected[4]==='Salle Germain Brillant'?'Anciennes salles 04 et 05 · Accès à vérifier':officeItems(selected)?'Mobilier et proportions estimés':separate(selected)||view===ADMIN?'Volume estimé · Liaison à vérifier':'Proportions du plan · Porte indicative'):underCover()?'Toilettes entre les étagères · Portes vitrées vers les couloirs':view===ADMIN?(adminLocation().startsWith('WC ')?'Intérieur à vérifier':adminLocation()==='Palier vitré'?'Direction · Sanitaires · Mini-attente':adminLocation().startsWith('Sanitaires')?'WC · Cafetière · Porte ouverte vers la mini-attente':adminLocation()==='Mini-attente'?'Assistante sociale et PsyEN':adminLocation().startsWith('Psychologue')?'Mobilier estimé · Retour par l’attente':adminLocation()==='Direction'?'Principale et principal adjoint':inside(x,y,[357,90,45,43])?'Gestion · Secrétaire Général':y<233?'Accès aux pièces fermées à vérifier':adminLocation()==='Accueil'?'Secrétariat à gauche · Direction à droite':'Dimensions estimées'):crossing?"Volée en cours":landing?(flight?'↑ Monter · ↓ Descendre':'Face à l’escalier, ↑ pour monter ou ↓ pour descendre'):!view&&inside(x,y,[893,673,117,38])?'Intérieur à vérifier':officeItems(selected)?'Mobilier et proportions estimés':selected?'Position de la porte à vérifier':first&&view?'Avance vers une porte pour la franchir':notes[view]
 }
 function inside(a,b,[u,v,w,h]){
  return a>=u&&a<=u+w&&b>=v&&b<=v+h
@@ -4424,8 +4566,8 @@ canvas.onpointerup=e=>{
 canvas.onpointercancel=stop
 window.onblur=stop
 window.onkeydown=e=>{
- if(directory.open)return
- if(e.key==='Escape'&&selected){go();return}
+ if(directory.open||guide.open)return
+ if(e.key==='Escape'&&selected){spiralStep=null;stop();go();return}
  if(first&&['KeyQ','KeyE'].includes(e.code))keys.add(e.code)
  if(e.key.startsWith('Arrow')){
   document.activeElement?.blur();e.preventDefault()
@@ -4493,7 +4635,7 @@ function animate(now){
 }
 document.getElementById('plus').onclick=()=>{zoom=Math.min(6,zoom*1.5);draw()}
 document.getElementById('minus').onclick=()=>{zoom=Math.max(touring ? .65 : 1,zoom/1.5);draw()}
-document.getElementById('fit').onclick=()=>{zoom=1;touring=false;draw()}
+document.getElementById('fit').onclick=()=>{if(touring)previousCamera=first;zoom=1;touring=false;draw()}
 new ResizeObserver(()=>{
  width=canvas.parentElement.clientWidth
  height=canvas.parentElement.clientHeight
@@ -4511,6 +4653,7 @@ function previewPlan(){
  if(special(selected)){
   const plan=wing(selected)
   for(const q of plan.floors)rect(...q,'#fff2d6')
+  if(selected===pavilion)jtcPlan((q,c)=>rect(...q,c))
   for(const [a,b,c,d,h] of [...plan.walls,...plan.doors]){
    ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,d)
    ctx.lineWidth=typeof h==='string'?4:2.1
@@ -4526,16 +4669,19 @@ function previewPlan(){
 }
 function previewNear(){
  if(selected)return null
- for(const [u,v,i] of [[307,229,0],[366,110,2],[430,242,4]]){
+ for(const [u,v,i] of [[307,229,0],[366,110,2]]){
   if(Math.hypot(x-u,y-v)<16&&(i!==3||y<137))return adminPreviews[i]
  }
  return null
 }
 function visitFromHere(r){
+ if(reserved(r))return
  returnSpot={x,y,yaw,pitch,room:r}
  stop();enterRoom(r);draw()
 }
 function jumpRoom(level,r){
+ if(reserved(r))return
+ if(r===jtc){jumpRoom(0,pavilion);x=434;y=1249;aim(-.31);pitch=-.14;draw();return}
  const origin=!view&&!selected?[x,y,yaw,pitch]:null
  first=!!gl;follow=false;touring=true;change(level)
  if(level===ADMIN){
@@ -4556,7 +4702,7 @@ const entries=[]
 for(const [title,level,items] of [
  ['Rez-de-chaussée',1,rooms[1]],['Premier étage',2,rooms[2]],['Deuxième étage',3,rooms[3]],
  ['Administration',ADMIN,[...adminStops.map(([name,x,y,angle])=>({name,x,y,angle})),...adminPreviews.map((r,i)=>i===3?{name:'Assistante sociale',x:578,y:147,angle:.26}:r)]],
- ['Restauration',0,[diningRoom]],['Annexe',0,[pavilion]]]){
+ ['Restauration',0,[diningRoom]],['Annexe',0,[pavilion,jtc]]]){
  const heading=document.createElement('h3')
  heading.textContent=title;list.append(heading)
  const group=document.createElement('section');list.append(group)
@@ -4566,17 +4712,19 @@ for(const [title,level,items] of [
   const factor=level===0?.1:.15
   icon.style.width=Math.max(5,zone[2]*factor)+'px';icon.style.height=Math.max(5,zone[3]*factor)+'px'
   const id=entries.push([level,r])
+  if(reserved(r))continue
 
   if(label==='Salle Germain Brillant')entries.push(entries[id-1])
   btn.dataset.room=id
   btn.append(icon,label+((separate(r)||level===ADMIN&&!r.name&&r!==adminPreviews[3])?' *':''))
-  btn.onclick=()=>{directory.close();jumpRoom(level,r);document.activeElement?.blur()}
+  btn.onclick=()=>{const keep=follow;directory.close();jumpRoom(level,r);follow=keep;draw();document.activeElement?.blur()}
   group.append(btn)
  }
 }
 document.getElementById('visitRooms').onclick=()=>{stop();directory.showModal();directory.scrollTop=0}
 document.getElementById('closeRooms').onclick=()=>directory.close()
 function openViewpoint(hash){
+ if(hash==='#jtc'){jumpRoom(0,jtc);return}
  if(hash==='#aska'){jumpRoom(1,ulis);x=625;y=273;aim(2.356);pitch=-.66;draw();return}
  if(hash==='#ulis-fenetres'||hash==='#ulis-bureau'){
   jumpRoom(1,ulis)
