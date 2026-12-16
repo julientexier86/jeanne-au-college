@@ -1472,7 +1472,7 @@ function ellipsoid(out,a,b,z,rx,ry,rz,hex,segments=8,rings=5,joint=0){
   }
  }
 }
-const claraAtlas=document.createElement('canvas'),poses=[]
+const claraAtlas=document.createElement('canvas'),poses=[],contacts=[]
 claraAtlas.width=claraAtlas.height=2048
 let claraReady=false,claraTexture
 function uploadClara(){
@@ -1514,6 +1514,14 @@ async function loadClara(){
    const index=poses.length,x=index%4*512+4,y=Math.floor(index/4)*512+4
    dst.putImageData(frame,x-x0,y-y0,x0,y0,x1-x0+1,y1-y0+1)
    poses.push([x,y,x1-x0+1,y1-y0+1])
+   // Les pixels opaques de la bande basse donnent les appuis de chaque pose.
+   const band=Math.max(2,Math.round((y1-y0)*.023))
+   let lo=x1,hi=x0
+   for(let j=y1-band;j<=y1;j++)for(let i=x0;i<=x1;i++){
+    if(pixels[(j*w+i)*4+3]>180){lo=Math.min(lo,i);hi=Math.max(hi,i)}
+   }
+   const mid=(lo+hi-x0-x1)/2,half=Math.max(0,(hi-lo)*.5-(y1-y0)*.069)
+   contacts.push([(mid-half)/(y1-y0+1),(mid+half)/(y1-y0+1)])
   }
  }
  claraReady=true;uploadClara();draw();if(ui('welcome').open)drawPortrait()
@@ -1530,6 +1538,13 @@ function poseClara(angle,moving){
   flip=side<0&&(index===4||index===0)
  }
  return [index,flip]
+}
+function heroPose(angle){
+ const [index,flip]=poseClara(angle+(walkAmount||posed||reduced.matches?0:gaze15),posed||walkAmount||crossing)
+ const [sx,sy,sw,sh]=poses[index]
+ const size=(index===1||index===2?26:29)*(view===ADMIN?.745:1)
+ const feet=contacts[index].map(t=>t*size*(flip?-1:1))
+ return {sx,sy,sw,sh,flip,size,feet}
 }
 function claraQuad(out){
  for(const [u,v] of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]])out.push(u,0,v,1,1,1,-2,0)
@@ -2143,6 +2158,7 @@ function initCamera(){
  uniform vec3 body;
  uniform vec4 material;
  uniform float outside, showHero;
+ uniform vec2 sole;
  uniform float skyTime;
  uniform vec4 trail16;
  uniform float lane16;
@@ -2459,7 +2475,11 @@ uniform float styleB,pass;
    float penumbra=smoothstep(0.,21.,f);
    float castAmount=(1.-smoothstep(.42,1.17+penumbra*.52,radius))*(1.-penumbra*.4);
    c*=1.-castAmount*mix(.12,.34,outside)*showHero;
-   c*=1.-showHero*.38*(1.-smoothstep(.3,1.,length(delta/vec2(7.,4.))));
+   float across=dot(delta,vec2(-axes.y,axes.x));
+   float alongFoot=dot(delta,axes.xy);
+   vec2 shoeDist=abs(vec2(across)-sole);
+   float contact=length(vec2(min(shoeDist.x,shoeDist.y)*.46,alongFoot*.64));
+   c*=1.-showHero*(.31*(1.-smoothstep(.1,1.,length(vec2(across/7.8,alongFoot/4.6))))+.34*(1.-smoothstep(.21,1.,contact)));
   }
   c*=1.+paper;
   if(trail16.z>0.&&abs(world.z-body.z-(outside>.5?clamp((world.x-850.)*.01304348,-6.,0.)-clamp((body.x-850.)*.01304348,-6.,0.):0.))<.55){
@@ -2595,9 +2615,29 @@ function shadeLite(W,H,F,co,si,ct,st,a,b,z,sky,depth,out){
    const grain=((seed>>>8)&15)-7
    const shade=sky&&Z<1&&X>=0&&X<1800&&Y>=0&&Y<1370&&sunLite[4*((Y|0)*1800+(X|0))+3]>70
    const edge=(i&&depth[k-1]>q*1.065)||(j&&depth[k-W]>q*1.065)
-   const l=(edge?.72:1)*(shade?.76:1.04)
+   let l=(edge?.72:1)*(shade?.76:1.04)
    const idx=k*4
    let r=rgb[idx],g=rgb[idx+1],b0=rgb[idx+2]
+   if(!sky){
+    if(Math.abs(Z)<.16){
+     const u=X/7,v=Y/7
+     const seam=Math.min(Math.abs(u-Math.round(u)),Math.abs(v-Math.round(v)))
+     const fade=Math.max(0,Math.min(1,(160-D)/100))
+     const stone=((Math.floor(u)*37+Math.floor(v)*73)&7)*.006
+     l*=.904+stone+fade*(.04*Math.abs(Math.cos(X*.09))-.14*Math.max(0,1-seam*20))
+    }else if(Z>0&&Z<8)l*=.78+.22*Z/8
+    if(lightWall){
+     const [nx,ny,wall,start,span,pitch]=lightWall
+     const inward=wall-nx*X-ny*Y
+     const along=Math.abs(ny)*X+Math.abs(nx)*Y-start-inward*.32
+     if(inward>=0&&inward<52&&along>0&&along<span){
+      const ray=Z+inward,frame=Math.abs(along/pitch-Math.round(along/pitch))
+      const sun=Math.max(0,Math.min(1,(ray-12)/3,(35-ray)/3,(frame-.036)*25))
+      r+=sun*34;g+=sun*24;b0+=sun*10
+     }
+    }
+    if(g>r*1.15&&b0>r*1.12){r*=.71;g*=.97}
+   }
    if(sky&&r===193&&g===150&&b0===127){
     const seam=D<F*.62&&(Math.abs(X-Math.round(X/22)*22)<.29||Math.abs(Y-Math.round(Y/16)*16)<.29)
     const v=seam?-23:((Math.floor(X/22)*31+Math.floor(Y/16)*19)&7)
@@ -2642,7 +2682,7 @@ function prepareLite(){
  sceneKey='';meshLite=null
  atlas=document.createElement('canvas');atlas.width=512;atlas.height=4096
 }
-function drawLite(a,b,z,heading,tilt,focal,visible,bodyX,bodyY,groundZ,avatarHeading,isStair,hallMix){
+function drawLite(a,b,z,heading,tilt,focal,visible,bodyX,bodyY,groundZ,hero,isStair,hallMix){
  const ratio=Math.min(1.35,Math.min(pref15.light15?660:1000,Math.sqrt((pref15.light15?245000:510000)*Math.max(width,height)/Math.min(width,height)))/Math.max(width,height))
  const W=Math.max(1,Math.round(width*ratio)),H=Math.max(1,Math.round(height*ratio))
  if(!pixelsLite||lite.width!==W||lite.height!==H){
@@ -2715,13 +2755,25 @@ function drawLite(a,b,z,heading,tilt,focal,visible,bodyX,bodyY,groundZ,avatarHea
  drawClass([a,b,z,heading,tilt,focal],raster)
  pen.putImageData(pixelsLite,0,0)
  if(visible){
-  const [index,flip]=poseClara(avatarHeading-heading,posed||walkAmount||crossing)
-  const [sx,sy,sw,sh]=poses[index],size=(index===1||index===2?26:29)*(view===ADMIN?.745:1)
+  const {sx,sy,sw,sh,flip,size,feet}=hero
   const front=(bodyX-a)*co+(bodyY-b)*si,dz=groundZ-z,d=front*ct+dz*st
   if(d<near)return
   const top=H*.5+F*(front*st-(dz+size)*ct)/Math.max(near,d+size*st)
   const h=H*.5+F*(front*st-dz*ct)/d-top,w=h*sw/sh
-  pen.save();pen.globalAlpha=heroAlpha;pen.translate(W*.5,top);pen.scale(flip?-1:1,1)
+  const unit=F/d,foreshorten=Math.max(.16,Math.min(.86,Math.abs(dz)/d))
+  function contactShadow(offset,rx,ry,alpha){
+   pen.save()
+   pen.translate(W*.5+offset*unit,top+h)
+   pen.scale(rx*unit,ry*unit*foreshorten)
+   const ink=pen.createRadialGradient(0,0,.1,0,0,1)
+   ink.addColorStop(0,'rgba(32,22,44,'+alpha+')');ink.addColorStop(1,'rgba(32,22,44,0)')
+   pen.fillStyle=ink;pen.fillRect(-1,-1,2,2);pen.restore()
+  }
+  pen.save();pen.globalAlpha=heroAlpha
+  contactShadow(0,8.8,5.1,.42)
+  contactShadow(feet[0],2.65,2.1,.54)
+  if(Math.abs(feet[0]-feet[1])>1)contactShadow(feet[1],2.65,2.1,.54)
+  pen.translate(W*.5,top);pen.scale(flip?-1:1,1)
   pen.drawImage(claraAtlas,sx,sy,sw,sh,-w/2,0,w,h);pen.restore()
  }
 }
@@ -4918,14 +4970,14 @@ function renderEyes(){
  const inCpe=selected?.[4]==='CPE'
  const npc=inCpe?cpe:deputy
  if(inCpe&&!follow&&cpe.portrait)z+=5*Math.max(0,1-Math.hypot(x-145,y-328)/9)
- const lift=walkAmount&&!isStair&&!reduced.matches?.34*Math.abs(Math.sin(stride*1.35)):0
+ const hero=claraReady?heroPose(avatarHeading-heading):null
  const bodyX=a,bodyY=b
  if(gl){
- gl.uniform3f(uniform('body'),a,b,baseZ+lift)
+ gl.uniform3f(uniform('body'),a,b,baseZ)
  trail16(isStair,uniform('trail16'))
  if(claraReady){
-  const [index,flip]=poseClara(avatarHeading-heading+(walkAmount||posed||isStair||reduced.matches?0:gaze15),posed||walkAmount||crossing)
-  const [sx,sy,sw,sh]=poses[index],size=(index===1||index===2?26:29)*(view===ADMIN?.745:1)
+  const {sx,sy,sw,sh,flip,size,feet}=hero
+  gl.uniform2f(uniform('sole'),...feet)
   gl.uniform4f(uniform('motion'),(sx+(flip?sw:0))/2048,sy/2048,(flip?-sw:sw)/2048,sh/2048)
   gl.uniform2f(uniform('spriteSize'),size*sw/sh,size)
  }
@@ -4971,7 +5023,7 @@ function renderEyes(){
    // La caméra rejoint les yeux de Jeanne quand le mur se rapproche.
    const blend=easeStep(Math.max(0,Math.min(1,(space-7)/15)))
    const retreat=space*blend
-   heroAlpha=easeStep(Math.max(0,Math.min(1,(space-15)/15)))
+   heroAlpha=easeStep(Math.max(0,Math.min(1,(space-15)/6)))
    visible=visible&&heroAlpha>.005
    a-=retreat*cosine;b-=retreat*sine
    const high=selected?(view===ADMIN?24:28):Math.min(35,30+.06*space)
@@ -5006,7 +5058,10 @@ function renderEyes(){
   tilt+=Math.atan2(z-baseZ-2,distance16)-Math.atan2(z-baseZ-2+rise16,distance16)
   z+=rise16
  }
- if(!gl)return drawLite(a,b,z,heading,tilt,focal,visible,bodyX,bodyY,baseZ+lift,avatarHeading,isStair,hallMix)
+ if(!gl){
+  windowScene(a,b,z,heading,tilt,focal,isStair)
+  return drawLite(a,b,z,heading,tilt,focal,visible,bodyX,bodyY,baseZ,hero,isStair,hallMix)
+ }
  gl.uniform1f(uniform('showHero'),visible?1:0)
  gl.viewport(0,0,lens.width,lens.height)
  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
