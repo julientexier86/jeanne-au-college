@@ -687,6 +687,8 @@ const musicRoom=namedRoom('14')
 const referenceMusic=furnished.get(musicRoom)
 const jtcFurniture=referenceMusic.items.map(t=>({...t,x:t.x-musicRoom[0]+436,y:t.y-musicRoom[1]+1189}))
 const reserved=r=>r?.[4]==='Stockage'||r?.[4]==='Rangement'
+// Deux baies du plan sur la façade côté cour. Le bas de l'escalier sud est approximatif.
+const mealExits=[696,879]
 const repas=[]
 for(const u of [804,859])for(const v of [756,796,836,889,929,980]){
  repas.push([u-7,v-11,14,22,'table'])
@@ -708,7 +710,7 @@ function traceWing(room){
  if(meal){
   floor(116,383,267,643);floor(267,383,506,607)
   path(116,383,506,383,506,607,267,607,267,643,116,643,116,383)
-  door(163,383,190,383,'exit');door(355,383,377,383,'check')
+  door(163,383,190,383,'exit');door(355,383,377,383,'exit')
   door(506,449,506,463,'check');door(506,483,506,499,'check')
   path(116,432,171,432,171,549,116,549)
   path(163,383,163,432)
@@ -925,7 +927,7 @@ function adminFits(a,b){
  return adminClear(a,b)&&adminClear(a-gap,b)&&adminClear(a+gap,b)&&
   adminClear(a,b-gap)&&adminClear(a,b+gap)&&[-2.45,2.45].every(i=>adminClear(a+i,b-2.45)&&adminClear(a+i,b+2.45))
 }
-const paths=[[1090,360,197,105],[393,296,55,207],[442,328,225,21],[250,473,140,84],[385,484,645,64],[678,460,833,75],[1008,485,495,346],[665,262,115,236],[778,263,80,197],[891,674,122,36],[576,328,30,162],[579,520,26,103],[580,598,315,24],[894,605,27,90],[1090,830,416,140],[1476,845,58,65]]
+const paths=[[896,867,121,24],[1000,825,24,67],[1090,360,197,105],[393,296,55,207],[442,328,225,21],[250,473,140,84],[385,484,645,64],[678,460,833,75],[1008,485,495,346],[665,262,115,236],[778,263,80,197],[891,674,122,36],[576,328,30,162],[579,520,26,103],[580,598,315,24],[894,605,27,90],[1090,830,416,140],[1476,845,58,65]]
 const perimeter=[[390,474,258,474],[258,474,258,45],[258,45,830,45],[880,45,1778,45],[1778,45,1778,1336],[1778,1336,188,1336],[188,1336,188,1096],[188,1096,390,1096],[390,1096,390,549]]
 function rotundaPlan(){
  oval(1559,952,88,88,'#dfceb4')
@@ -970,7 +972,7 @@ const up=document.querySelector('#up'),down=document.querySelector('#down')
 let flight=null
 function nearby(){
  if(!view||view===ADMIN||selected)return null
- return stairs.find(stair=>Math.abs(x-stair.x)<=22&&y<=262)
+ return stairs.find(stair=>Math.abs(x-stair.x)<=19&&y>=218&&y<=262)
 }
 
 const skew=.34, depth=.62
@@ -2942,7 +2944,7 @@ function doorwayList(){
   const [a,b,w,h,name]=selected
   if(selected===ulis)return list // battant déjà rabattu contre le mur
   if(selected===pavilion)add(402,1185,0,-1)
-  else if(selected===diningRoom)add(894,696,1,0,10)
+  else if(selected===diningRoom)for(const y of mealExits)add(894,y,1,0,10,0x31798b)
   else if(view===ADMIN||separate(selected))add(a+w/2,b+h,0,1,Math.min(9,w/2-2))
   else for(const [u,v] of plaques(selected))add(name==='CPE'?a+25:u,v,0,b>=262?-1:1,officeItems(selected)?7.4:9)
   if(name===tech||name==='08')add(807,name==='08'?280:279,0,name==='08'?-1:1,7)
@@ -2952,7 +2954,7 @@ function doorwayList(){
  }else if(!view){
   add(418,295,0,-1,18,0x2279a7)
   add(853,286,1,0,19,0x19588f)
-  add(896,696,-1,0,25,0x387996,23)
+  for(const y of mealExits)add(896,y,-1,0,10,0x387996,23)
  }else{
   if(view===1)add(121,240,-1,0,18,0x18588f)
   for(const r of rooms[view])if(!separate(r)&&!reserved(r)){
@@ -3025,9 +3027,24 @@ function buildScene(isStair,capture=false){
   fixed(-s-1,-1.45,2*s+2,3,31,1,0xffefd3)
   fixed(-s,0,2*s,length+2,-.08,.12,0xe5c79a)
   fixed(-s,0,2*s,length+2,31,.1,0xffefd3)
+  if(selected===diningRoom){
+   if(gl)fixed(-s,length+2,2*s,.2,0,31,0x7094a8)
+   else{
+    // Vue simplifiée de la cour pour le moteur sans WebGL.
+    fixed(-s,length+2,2*s,.2,0,31,0x93d7f0)
+    fixed(-s,length+1.6,2*s,.2,0,15,0xcab99c)
+    for(let i=0;i<8;i++)fixed(-s+2.5*i,length+1.2,2.52,.3,14,2+i%3,0x497e62)
+    if(b===696){
+     fixed(-.25,length+1,.5,.2,8,11,0x394751)
+     fixed(-2,length+.7,4,.2,17,3,0xfffcde)
+     fixed(-1,length+.5,2,.1,17,.4,0xe66b43)
+    }
+   }
+  }else{
   fixed(-s,length+2,2*s,.2,0,31,0xa0bcbc)
   fixed(-s,length+1.9,2*s,.1,0,8,0x558886)
   fixed(-s,length+1.8,2*s,.1,8,.6,0xffe6ac)
+  }
   fixed(-s,-1.45,2*s,1.7,.05,.07,0x81786e)
   for(const dir of s>13?[1,-1]:[1]){
    const hinge=-dir*s,u=dir>0?-s:s-length,offset=vertices.length
@@ -3510,7 +3527,21 @@ function buildScene(isStair,capture=false){
  function dining(){
   const metal=0xb6bac0,rail=0x839296
   box(620,638,246,146,0,65,metal);box(866,638,28,146,0,65,metal)
-  box(658,784,236,230,0,65,metal)
+  box(658,784,208,230,0,65,metal);box(866,784,28,230,0,65,metal)
+  box(894,866,24,26,0,23,0xb7ac94)
+  for(let i=0;i<11;i++){
+   const u=918+4*i,h=23*(11-i)/11
+   box(u,866,4,26,0,h,0xc0b29e)
+   box(u+3.5,866,.5,26,h,.12,0xffedc4)
+   if(i%2===0)for(const v of [866,891])box(u,v,.7,.7,h,14,rail)
+  }
+  for(const v of [866,891]){
+   box(895,v,23,.7,36,.9,rail)
+   quad([918,v,36],[962,v,13],[962,v,14],[918,v,37],rail)
+  }
+  tile(962,866,55,26,.1,0xc6b89e)
+  tile(1000,826,24,41,.1,0xc6b89e)
+  sign(898,879,55,23,4,'Réfectoire',-1,true)
   box(617,635,277,149,65,3,0xe9e8e2)
   box(655,784,239,233,65,3,0xe9e8e2)
   for(let i=0;i<6;i++)box(631+40*i,636,32,2,27,24,0x547b89)
@@ -3518,8 +3549,8 @@ function buildScene(isStair,capture=false){
    box(894,788+43*j,1,39,26,30,0xeee7d7)
    box(895,791+43*j,1,33,30,21,0x9caead)
   }
-  for(let j=0;j<2;j++){
-   const u=668+j*32
+  {
+   const u=681
    box(894,u,2,30,23,34,0xf0f0dc)
    for(let k=0;k<2;k++)box(896,u+2+k*14,1,12,39,16,0x697f82)
   }
@@ -3582,6 +3613,7 @@ function buildScene(isStair,capture=false){
    const vertical=a===c,len=Math.hypot(c-a,d-b),u=(a+c)/2,v=(b+d)/2
    for(const [i,j] of [[a,b],[c,d]])box(i-.78,j-.78,1.56,1.56,0,32,trim)
    panel(a,b,c,d,31,12,0xe8eadf);panel(a,b,c,d,30,1.6,trim,1)
+   if(meal&&k==='exit'){sign(892.3,v,32,20,4,'Cour',1,true);continue}
    if(k==='open'){panel(a,b,c,d,.03,.1,0xc49b63,1.25);continue}
    panel(a,b,c,d,0,30,k==='exit'?trim:0x7f9193,1)
    const side=vertical?(u>r[0]+r[2]/2?-1:1):(v>r[1]+r[3]/2?-1:1)
@@ -4555,6 +4587,10 @@ function buildScene(isStair,capture=false){
    box(-30,b,180,2,0,110,0xffe6ce)
    for(let i=0;i<25;i++)box(i*4,b-.3,4,2.6,0,i+18,0x285e9a)
   }
+  box(-31,-25,1,80,0,110,0xe3e9e9)
+  box(-30,-25,1,79,0,11,0x32778c)
+  for(const yy of [-22,13])box(-29,yy,1,32,12,25,0x91bdcb)
+  for(const yy of [-22,-6,10,13,29,45])box(-28,yy,.5,1,12,25,0xfef1dc)
   box(102,-25,2,80,0,110,0xe3e9e9)
   box(101,-18,1,62,32,48,0x7094a8)
   for(const v of [-18,2,22,43])box(100,v,1.3,1.1,32,48,0xfffcdf)
@@ -4865,7 +4901,7 @@ function buildScene(isStair,capture=false){
    ellipsoid(vertices,a,b,79,26,26,22,0xb7b946)
    ellipsoid(vertices,a+8,b+5,-.29,44,31,.05,0x629348,12,3)
   }
-  for(const [a,b] of [[1535,618],[962,865],[1140,884],[1357,895],[1555,662],[1576,820],[1645,752],[1730,689],[1660,514],[1340,970],[880,1030],[733,88],[1764,364]]){
+  for(const [a,b] of [[1535,618],[1140,884],[1357,895],[1555,662],[1576,820],[1645,752],[1730,689],[1660,514],[1340,970],[880,1030],[733,88],[1764,364]]){
    box(a-3,b-3,7,7,0,50,0x794336)
    for(let k=0;k<8;k++){
     const t=k*2.39
@@ -4930,6 +4966,7 @@ function buildScene(isStair,capture=false){
    for(let a=start;a<end;a+=2){
     if(view===2&&b===262&&a<240)continue
     if(b===262&&view===1&&(a<240||a>=324&&a<521))continue
+    if(b===262&&stairs.some(st=>Math.abs(a+1-st.x)<18))continue
     box(a,b,2,1,0,46,tone(a))
     box(a,b-.12,2,1.24,0,2,0x695346)
     box(a,b-.05,2,1.1,2,9,view===2?0xc57949:0x43888e)
@@ -5005,22 +5042,16 @@ function buildScene(isStair,capture=false){
    const [,b,w,,name]=room
    const side=b>=262?-1:1
    for(const [center,line] of plaques(room)){
-   // Plaque suspendue double face, sans obstacle à hauteur de marche.
-   const code=room===workshop?'01':name.match(/^\d\d/)?.[0]||(['CDI','CPE'].includes(name)?name:'')
-   if(code&&row<55&&!(view===1&&center>=324&&center<=521)){
-    const pos=line+side*6.2
-    box(center-.44,pos-5.3,.88,10.6,29.8,6.65,0x19354c)
-    box(center-.48,pos-5.32,.96,10.64,29.5,.4,0xffcb61)
-    for(const dir of [-1,1])sign(center+dir*.52,pos,30,10.2,6.2,code,-dir,true)
-   }
+   // Une plaque parallèle au mur, fixée sur le linteau.
    const color=room===ulis?0xe5a51b:view===3?0x274d78:0x259c9c
    box(center-10,line-.55,20,1.1,0,32,0xecefe6)
    box(center-9,line-.7,18,1.4,0,31,color)
    box(center+side*5,line-.9,3,1.8,14,1,0xf6ce88)
-   if(code&&name===code)sign(center,line+side*1.35,33,12,5.1,name,side)
-   else if(view===1&&center>324&&center<521)sign(center,line+2,16,19,3.8,name,side)
-   else if(room===workshop)sign(center,line+2,33,30,5,'01 · Arts plastiques',side)
-   else sign(center,line+(view===1&&b<262?2:side),33,Math.min(w-2,name==='Salle Germain Brillant'?27:60,Math.max(14,name.length*2.7)),6,name,side)
+   const title=room===workshop?'01 · Arts plastiques':name
+   const span=Math.min(w-2,36,Math.max(13,title.length*1.95))
+   const face=line+side*(side>0?1.18:.25)
+   rawBox(center-span/2,face-(side<0?.42:0),span,.42,32.6,5.8,0x203e50)
+   sign(center,face+side*.46,32.95,span-.5,5.1,title,side)
    }
   }
   for(const [a,b,w,h,name] of rooms[view]){
@@ -5093,9 +5124,9 @@ function buildScene(isStair,capture=false){
     if(a>=141)box(a,262,27,1,0,3,steel)
    }
    for(let j=0;j<8;j++){
-    const a=85+j*21
+    const a=85+j*19
     box(a,298,1,1,-46,92,steel)
-    box(a,299,21,1,-45,86,0x91bdcb)
+    box(a,299,19,1,-45,86,0x91bdcb)
    }
    tile(141,263,100,36,-2,0xaab4ae)
    box(140,262,101,.7,0,14,0x8db6bc)
@@ -5139,20 +5170,28 @@ function buildScene(isStair,capture=false){
    }
   }
   for(const stair of stairs){
-   box(stair.x-18,261,36,1.3,0,39,0x204b79)
-   for(const side of [-1,1]){
-    const u=stair.x+(side<0?-18:17)
-    box(u,247,1,14,0,35,0xd18c52)
-    box(u-.1,249,1.2,9,16,14,0x94b7c1)
+   const mid=stair.x
+   box(mid-19,262,38,1.3,34,12,0xe6e1d3)
+   box(mid-19,304,38,1,-25,70,0x3e6278)
+   for(const side of [-19,17])box(mid+side,262,2,43,-25,70,0xe8dfce)
+   tile(mid-17,262,34,2,0,0xefd5a2)
+   tile(mid-19,262,38,43,44.9,0xf6f0dc)
+   const runs=view===2?[[mid-17,16,1],[mid+1,16,-1]]:[[mid-17,34,view===1?1:-1]]
+   if(view===2)box(mid-1,264,2,40,-25,41,0x395b69)
+   for(const [left,w,dir] of runs){
+    const dest=dir>0?(view===1?'↑ 1er étage':'↑ 2e étage'):(view===3?'↓ 1er étage':'↓ RDC')
+    sign(left+w/2,303.85,dir>0?27:9,Math.min(26,w-.4),5.5,dest,-1)
+    for(let i=0;i<10;i++){
+     const v=264+i*4,h=(i+1)*dir*2.4
+     box(left,v,w,4,-25,h+25,0x738b99)
+     box(left,v,w,4,h,.12,0xbacacc)
+     box(left,v,w,.52,h+.12,.09,i===0||i===9?0xffbe37:0xfff6df)
+    }
+    for(const a of (view===2?[dir>0?left+.65:left+w-1.25]:[left+.65,left+w-1.25])){
+     for(let j=0;j<10;j+=2)box(a,264+j*4,.6,.7,dir*(j+1)*2.4,16,0x285069)
+     for(const dx of [0,.6])quad([a+dx,264,16],[a+dx,304,16+dir*24],[a+dx,304,17+dir*24],[a+dx,264,17],0xffbd66)
+    }
    }
-   for(let j=0;j<6;j++){
-    const front=249+j*2,z=(j+1)*2.25
-    box(stair.x-16,front,32,2.1,0,z,0x637b93)
-    box(stair.x-16,front,32,2.1,z,.16,0xc0cdd1)
-    box(stair.x-16,front-.05,32,.43,z+.16,.12,j===0||j===5?0xffc859:0xfff6df)
-   }
-   for(const dx of [-15,15])quad([stair.x+dx,249,15],[stair.x+dx,261,28.5],[stair.x+dx,261,29.6],[stair.x+dx,249,16.1],0xffc27a)
-   sign(stair.x,260,25,17,4.6,view===1?'↑ 1er étage':view===2?'↑ 2e   ↓ RDC':'↓ 1er étage',-1)
   }
  }
  for(const d of ports)mount(d)
@@ -5210,14 +5249,15 @@ function renderEyes(){
   const t=crossing?easeStep(Math.min(1,(performance.now()-crossing.start)/850)):1
   const progress=dir>0?t:1-t
   a=-9+progress*58;xStep=a
-  b=0
-  z=19+Math.min(24,Math.max(0,a*.6+2))
+  b=-4
+  z=19+(a<0?0:Math.min(24,2.4*(1+Math.floor(a/4))))
   heading=dir>0?0:Math.PI
   tilt=dir>0 ? -.14 : -.54
  }
  const uniform=name=>gl.getUniformLocation(program,name)
  const onSteps=!view&&!selected&&inside(x,y,[891,673,118,38])
- const elevation=onHelix()?-2.3*spiralStep:(view||selected?0:alleyGrade(x))+(view||selected?0:onSteps?Math.min(23,Math.max(0,(1009-x)*23/66)):
+ const sideSteps=!view&&!selected&&inside(x,y,[894,866,68,26])
+ const elevation=onHelix()?-2.3*spiralStep:(view||selected?0:alleyGrade(x))+(view||selected?0:sideSteps?Math.min(23,(962-x)*23/44):onSteps?Math.min(23,Math.max(0,(1009-x)*23/66)):
   inside(x,y,[579,598,316,24])?rise(x):x>=895&&x<947&&y>=598&&y<794?23:0)
  const baseZ=isStair?z-19:elevation
  z+=elevation
@@ -5295,7 +5335,7 @@ function renderEyes(){
    b-=space*sine
    z=baseZ+(view===ADMIN?Math.min(28,18+.15*space):Math.min(35,21+.15*space))
    if(mobileFollow)z=Math.min(view||selected?34:40,z+(view||selected?2:4))
-   if(isStair)z=Math.max(30,z)
+   if(isStair)z=Math.max(30,z,heading===0?0:Math.min(24,Math.max(0,a*.6))+19)
    focal=Math.min(focal,height*space/37)
    tilt=-Math.atan2(z-baseZ-(view===ADMIN?10:13),space)+.05+Math.max(-.24,Math.min(.24,pitch))
    if(!view&&!selected&&!isStair)tilt=-Math.atan2(z-baseZ-2,space)+Math.atan(.373*height/focal)+Math.max(-.34,Math.min(.34,pitch))
@@ -5306,9 +5346,13 @@ function renderEyes(){
    }
    if(isStair){
     const landing=easeStep(Math.max(0,Math.min(1,(xStep-30)/19)))
-    tilt=heading===0?-.09-.19*landing:-.54
+    tilt=heading===0?-.09-.19*landing:-Math.atan2(z-baseZ-10,space)
    }
   }else visible=false
+ }
+ if(!follow&&!isStair&&view>=2&&view<=3&&!selected&&Math.sin(yaw)>.78){
+  const st=nearby()
+  if(st&&(view===3||x>st.x+1))tilt-=.34*easeStep(Math.max(0,Math.min(1,(y-228)/24)))
  }
  if(follow&&visible&&!isStair&&destination&&ui('pointer15').checked&&ui('trail16').checked&&!selected&&!view){
   const distance16=Math.hypot(a-x,b-y)
@@ -5378,9 +5422,11 @@ function throughDoor(dx,dy){
    returnSpot=null;look=null;draw();return true
   }
   if(special(r)){
-   const leave=r===diningRoom?toward(894,696,1,0,11):toward(402,1185,0,-1,9)
-   if(!leave)return false
-   if(returnSpot?.viaDoor)return land(0,913,696,0)
+   if(r===diningRoom){
+    for(const v of mealExits)if(toward(894,v,1,0,10))return land(0,911,v,0)
+    return false
+   }
+   if(!toward(402,1185,0,-1,9))return false
    go();return true
   }
   if(separate(r)||view===ADMIN){
@@ -5400,7 +5446,9 @@ function throughDoor(dx,dy){
  if(!view){
   if(toward(418,296,0,-1,18))return land(ADMIN,447,337,-Math.PI/2)
   if(toward(850,286,1,0,15))return land(1,133,240,0)
-  if(toward(897,696,-1,0,27))return visit(diningRoom,897,696,-1,0)
+  for(const v of mealExits)if(toward(897,v,-1,0,10)){
+   visit(diningRoom,897,v,-1,0);x=882;y=v;aim(Math.PI);draw();return true
+  }
   for(const i of [0,1])if(toward(i?1280:1097,402,i?1:-1,0,8))return visit(wcBays[i],i?1280:1097,402,i?1:-1,0)
   return false
  }
@@ -5479,7 +5527,7 @@ function moveEyes(seconds){
   draw();return
  }
  const oldX=x,oldY=y
- if(forward>0&&!turn&&y>=248&&stairArrow(1))return
+ if(forward>0&&Math.abs(turn)<.32&&b>=258&&stairArrow(1))return
  if(advanceBy(a-x,b-y))return
  const travel=Math.hypot(x-oldX,y-oldY)
  if(travel>.001){
@@ -5528,7 +5576,11 @@ function stairArrow(direction){
  if(crossing)return false
  if(flight){climb(direction,true);return true}
  const near=nearby()
- if(!near||Math.abs(x-near.x)>18||y<230||first&&Math.sin(yaw)<.83)return false
+ if(!near||Math.abs(x-near.x)>17||y<230)return false
+ const atLanding=Math.abs(x-near.x)<.1&&Math.abs(y-240)<.1
+ if(first&&Math.sin(yaw)<.78&&!(direction<0&&atLanding))return false
+ // En avançant, suivre la volée visée. Au dernier étage elle descend toujours.
+ if(direction>0&&first&&(view===3||view===2&&x>near.x+1))direction=-1
  if(view+direction<1||view+direction>3)return false
  climb(direction,true)
  return true
@@ -5627,7 +5679,7 @@ function contextAction(){
   if(view===ADMIN||separate(selected))return 'Quitter la pièce'
   return 'Retour au couloir'
  }
- if(!view&&inside(x,y,[914,673,40,38]))return 'Visiter le réfectoire'
+ if(!view&&(inside(x,y,[914,673,40,38])||inside(x,y,[897,867,22,24])))return 'Visiter le réfectoire'
  if(view===ADMIN&&previewNear())return 'Visiter · '+previewNear()[4]
  if(view===ADMIN)return inside(x,y,[424,326,47,24])&&(!first||Math.sin(yaw)>.2)?'Sortir de l’accueil':''
  if(!view&&inside(x,y,[393,295,54,46]))return 'Entrer · Administration'
@@ -5642,6 +5694,10 @@ function contextAction(){
 }
 function go(){
  if(!contextAction())return
+ if(selected===diningRoom){
+  const v=y>744?879:696
+  stop();selected=null;returnSpot=null;change(0);x=911;y=v;aim(0);draw();return
+ }
  if(selected&&(view===ADMIN||separate(selected))){
   const back=returnSpot
   selected=null;returnSpot=null;stop()
@@ -5649,6 +5705,7 @@ function go(){
   else change(view)
   draw();return
  }
+ if(!view&&inside(x,y,[897,867,22,24])){visitFromHere(diningRoom);x=882;y=879;aim(Math.PI);draw();return}
  const extra=view===ADMIN?previewNear():!view&&inside(x,y,[914,673,40,38])?diningRoom:null
  if(extra){visitFromHere(extra);return}
  if(view===ADMIN||!view&&inside(x,y,[393,295,54,46])){
@@ -5740,14 +5797,14 @@ function finishFlight(direction){
  const onward15=!flight&&!viaLift&&next15&&next15!==view
  aim(onward15?Math.PI/2:stair===stairs[0]?0:Math.PI)
  if(onward15)facing=Math.PI/2
- x=stair.x
+ x=stair.x+(onward15&&view===2?(next15<view?9:-9):0)
  y=240
  stop()
  markLevel()
  draw()
 }
-up.onclick=()=>climb(1)
-down.onclick=()=>climb(-1)
+up.onclick=()=>climb(1,true)
+down.onclick=()=>climb(-1,true)
 function markLevel(){
  Array.from(nav.children).forEach((button,i)=>button.setAttribute('aria-pressed',String(!flight&&i===view)))
 }
@@ -6085,7 +6142,7 @@ function directions(goal){
  if(selected===pavilion&&r===jtc)return ['Rejoins la porte du JTC à droite du hall.',434,1249]
  if(selected){
   if(onHelix())return ['Remonte vers le CDI.']
-  if(selected===diningRoom)return ['Sors par la porte du perron.',894,696]
+  if(selected===diningRoom)return ['Sors par la porte « Cour ».',894,y>744?879:696]
   if(selected===pavilion)return ['Reviens à la porte du hall de l’annexe.',402,1185]
   if(separate(selected)||special(selected)||view===ADMIN)return ['Utilise le bouton de retour pour poursuivre ton trajet.']
   const [u,v]=plaque(selected)
@@ -6109,6 +6166,10 @@ function directions(goal){
   }
   if(yard&&x>1010&&x<1500&&y>465&&y<830)return arrival()
   if(x<460&&y<475)return ['Rejoins la grande allée devant le portail.',419,502]
+  if(y>830&&x>=895&&x<1025){
+   if(r===diningRoom)return ['Rejoins la porte côté cour.',897,879]
+   return x<1005?['Va au bout du chemin.',1013,879]:['Tourne vers la cour.',1015,818]
+  }
   if(yard||r===diningRoom){
    if(x<995&&y<555)return ['Suis l’allée le long de l’externat vers la cour.',1060,509]
    if(yard)return ['Rejoins les paniers de basket.',1165,610]
@@ -6127,7 +6188,7 @@ function directions(goal){
  if(view!==floor){
   if(viaLift)return ['Appelle l’ascenseur et choisis « '+labels[floor]+' ».',liftX[view],222]
   const st=stairs.reduce((a,b)=>Math.abs(a.x-x)<Math.abs(b.x-x)?a:b)
-  return [(view<floor?'Monte':'Descends')+' par l’escalier. Destination · '+labels[floor]+'.',st.x,240]
+  return [(view<floor?'Monte':'Descends')+' par l’escalier. Destination · '+labels[floor]+'.',st.x+(view===2?(floor<view?9:-9):0),240]
  }
  if(level===ADMIN)return ['Sors par le hall de la vie scolaire, côté allée.',121,240]
  if(yard||r===diningRoom){
@@ -6441,7 +6502,7 @@ function updateRadar(detail=false){
    if(selected===diningRoom)mealPlan(block)
    if(selected===pavilion){jtcPlan(block);if(seen15.has('visited/0/JTC'))block(jtc,'#65d8c6',true);caption(485,1289,'JTC');caption(307,1248,'Ateliers')}
    for(const [u,v,l,d] of wing(selected).walls){c.beginPath();c.moveTo(X(u),Y(v));c.lineTo(X(l),Y(d));c.lineWidth=2;c.strokeStyle='#435565';c.stroke()}
-   spot(...(selected===pavilion?[402,1185]:[894,696]))
+   if(selected===pavilion)spot(402,1185);else for(const v of mealExits)spot(894,v)
   }else{
    block(selected,'#fff7dd',true)
    if(selected===ulis)block(nook,'#fff7dd')
@@ -6470,7 +6531,7 @@ function updateRadar(detail=false){
   for(const f of buildings)block(f,'#d7e7ea',true)
   if(seen15.has('visited/0/JTC'))block(jtc,'#65d8c6',true)
   if(seen15.has('visited/0/'+diningRoom[4]))block(diningRoom,'#65d8c6',true)
-  spot(390,505);spot(850,286);spot(418,296);spot(1188,418);spot(897,696);caption(418,120,'Administration');caption(1260,180,'Externat');caption(1270,713,'Cour');caption(680,935,'Réfectoire');caption(350,703,'Portail')
+  spot(390,505);spot(850,286);spot(418,296);spot(1188,418);for(const v of mealExits)spot(897,v);caption(418,120,'Administration');caption(1260,180,'Externat');caption(1270,713,'Cour');caption(680,935,'Réfectoire');caption(350,703,'Portail')
  }
  if(destination){
   const [,u,v]=directions(destination)
@@ -6483,12 +6544,12 @@ function updateRadar(detail=false){
 function tip(){
  if(onHelix())return 'Recule pour remonter au CDI.'
  if(selected===pavilion)return 'Sur le plan, le JTC est à droite du hall et les ateliers à gauche. Reviens au point vert pour sortir de l’annexe.'
- if(selected===diningRoom)return 'La sortie se trouve au point vert, près du perron. La réserve est fermée à la visite.'
+ if(selected===diningRoom)return 'Les deux points verts côté cour indiquent les sorties. La réserve reste fermée.'
  if(selected)return separate(selected)||view===ADMIN?'Pour quitter cet espace, utilise le retour à la visite.':'Le point vert indique une porte de sortie. Avance vers elle pour rejoindre le couloir.'
  if(view===ADMIN)return 'Le point vert marque la sortie de l’accueil vers l’allée. Le secrétariat et la direction donnent sur l’accueil.'
  if(nearby())return 'Face aux marches, avance pour monter ou recule pour descendre. Tu peux aussi choisir un étage avec les boutons en bas de l’écran.'
  if(view===1)return 'Le hall de la vie scolaire est à gauche du plan. Le préau, au centre, donne sur la cour. Les deux points bleus marquent les escaliers.'
- if(view)return 'Rejoins un point bleu pour changer d’étage. Face à l’escalier, avance pour monter ou recule pour descendre. Tu peux aussi toucher le bouton de l’étage proposé.'
+ if(view)return 'Rejoins un point bleu pour changer d’étage. Au premier étage, avance à gauche pour descendre ou à droite pour monter. Au deuxième, avance pour descendre. Tu peux aussi toucher le bouton de l’étage proposé.'
  return 'Le portail est à gauche du plan. Suis l’allée vers la cour. Les points verts indiquent les passages. Avance vers les portes pour entrer.'
 }
 ui('locator').onclick=()=>{
@@ -6595,7 +6656,7 @@ function draw(){
  const landing=stairStatus()
  const location=onHelix()?'Colimaçon · '+(spiralStep===20?'Arrivée à vérifier · ↓ Remonter':'↑ Descendre · ↓ Remonter'):selected===pavilion?'Annexe · '+(x<377?(y>1261&&x>346?'Petit local':wingNames[0]):x>426?(y>1272&&x<470?'Petit local':wingNames[1]):'Espace central'):selected===diningRoom?(y<737?'Réfectoire · Entrée':x<775||x<802&&y>942?'Restauration · Locaux annexes':'Réfectoire · Salle à manger'):selected===ulis?'09 · ULIS · Aska, chienne de médiation':selected?'Visite · '+(selected===workshop?'01 · Arts plastiques':selected[4]==='14'?'14 · Musique':selected[4]==='Labo SVT'?'Collections de biologie':selected[4]):view===ADMIN?'Administration · '+adminLocation():underCover()?'Préau':view===1&&x<220?'Hall · Vie scolaire':view?labels[view]+' · Couloir':inside(x,y,[893,673,117,38])?'Perron du réfectoire':inside(x,y,[665,262,193,194])?'Entrée vie scolaire':x<405?'Portillon':x>1000?'Cour': 'Allée'
  document.getElementById('place').textContent=(first?'Jeanne · ':'')+(crossing?(crossing.direction===1?'↑ ':'↓ ')+labels[crossing.low+(crossing.direction===1?1:0)]:landing||location)
- document.getElementById('note').textContent=touring&&!landing&&!crossing&&!onHelix()?(selected?separate(selected)||view===ADMIN?'Accès à confirmer · Mes repères pour sortir':'Point vert sur le mini-plan · Sortie':underCover()?'Vers les escaliers par les portes latérales':view===ADMIN?'Point vert · Sortie vers l’allée':view?'↕ Escaliers · Avance vers les portes':x<405?(touchPad?'Pousse le joystick vers le haut pour avancer':'Appuie sur ↑ pour avancer'):'Mes repères pour retrouver le portail'):selected===pavilion?'Noms et accès extérieurs à vérifier':selected===diningRoom?'Répartition estimée · Locaux annexes à vérifier':selected?(wcBays.includes(selected)?'Seuil indicatif · Intérieur à vérifier':selected===adminPreviews[3]?'Volume estimé · Retour à la mini-attente':selected[4]===tech?'Renfoncement de technologie · Machines indicatives':selected[4]==='Salle Germain Brillant'?'Anciennes salles 04 et 05 · Accès à vérifier':officeItems(selected)?'Mobilier et proportions estimés':separate(selected)||view===ADMIN?'Volume estimé · Liaison à vérifier':'Proportions du plan · Porte indicative'):underCover()?'Toilettes entre les étagères · Portes vitrées vers les couloirs':view===ADMIN?(adminLocation().startsWith('WC ')?'Intérieur à vérifier':adminLocation()==='Palier vitré'?'Direction · Sanitaires · Mini-attente':adminLocation().startsWith('Sanitaires')?'WC · Cafetière · Porte ouverte vers la mini-attente':adminLocation()==='Mini-attente'?'Assistante sociale et PsyEN':adminLocation().startsWith('Psychologue')?'Mobilier estimé · Retour par l’attente':adminLocation()==='Direction'?'Principale et principal adjoint':inside(x,y,[357,90,45,43])?'Gestion · Secrétaire Général':y<233?'Accès aux pièces fermées à vérifier':adminLocation()==='Accueil'?'Secrétariat à gauche · Direction à droite':'Dimensions estimées'):crossing?"Volée en cours":landing?(flight?'↑ Monter · ↓ Descendre':'Face à l’escalier, ↑ pour monter ou ↓ pour descendre'):!view&&inside(x,y,[893,673,117,38])?'Intérieur à vérifier':officeItems(selected)?'Mobilier et proportions estimés':selected?'Position de la porte à vérifier':first&&view?'Avance vers une porte pour la franchir':notes[view]
+ document.getElementById('note').textContent=touring&&!landing&&!crossing&&!onHelix()?(selected===diningRoom?'Deux sorties vers la cour':!view&&!selected&&inside(x,y,[895,865,124,29])?'Escalier extérieur · tracé à vérifier':selected?separate(selected)||view===ADMIN?'Accès à confirmer · Mes repères pour sortir':'Point vert sur le mini-plan · Sortie':underCover()?'Vers les escaliers par les portes latérales':view===ADMIN?'Point vert · Sortie vers l’allée':view?'↕ Escaliers · Avance vers les portes':x<405?(touchPad?'Pousse le joystick vers le haut pour avancer':'Appuie sur ↑ pour avancer'):'Mes repères pour retrouver le portail'):selected===pavilion?'Noms et accès extérieurs à vérifier':selected===diningRoom?'Répartition estimée · Locaux annexes à vérifier':selected?(wcBays.includes(selected)?'Seuil indicatif · Intérieur à vérifier':selected===adminPreviews[3]?'Volume estimé · Retour à la mini-attente':selected[4]===tech?'Renfoncement de technologie · Machines indicatives':selected[4]==='Salle Germain Brillant'?'Anciennes salles 04 et 05 · Accès à vérifier':officeItems(selected)?'Mobilier et proportions estimés':separate(selected)||view===ADMIN?'Volume estimé · Liaison à vérifier':'Proportions du plan · Porte indicative'):underCover()?'Toilettes entre les étagères · Portes vitrées vers les couloirs':view===ADMIN?(adminLocation().startsWith('WC ')?'Intérieur à vérifier':adminLocation()==='Palier vitré'?'Direction · Sanitaires · Mini-attente':adminLocation().startsWith('Sanitaires')?'WC · Cafetière · Porte ouverte vers la mini-attente':adminLocation()==='Mini-attente'?'Assistante sociale et PsyEN':adminLocation().startsWith('Psychologue')?'Mobilier estimé · Retour par l’attente':adminLocation()==='Direction'?'Principale et principal adjoint':inside(x,y,[357,90,45,43])?'Gestion · Secrétaire Général':y<233?'Accès aux pièces fermées à vérifier':adminLocation()==='Accueil'?'Secrétariat à gauche · Direction à droite':'Dimensions estimées'):crossing?"Volée en cours":landing?(flight?'↑ Monter · ↓ Descendre':view===3?'Avance pour descendre':view===2?'À gauche pour descendre · À droite pour monter':'Avance pour monter'):!view&&inside(x,y,[893,673,117,38])?'Intérieur à vérifier':officeItems(selected)?'Mobilier et proportions estimés':selected?'Position de la porte à vérifier':first&&view?'Avance vers une porte pour la franchir':notes[view]
 }
 function inside(a,b,[u,v,w,h]){
  return a>=u&&a<=u+w&&b>=v&&b<=v+h
