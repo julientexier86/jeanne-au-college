@@ -348,16 +348,63 @@ main:has(dialog[open]) #hello16,main:has(#arrival:not([hidden])) #hello16{displa
 #guide.wide16 #mapView16 #detailMap{width:max(100%,720px);max-width:none;touch-action:pan-x pan-y}
 #guide.wide16 #mapView16{border:2px solid #126859}
 #guide #mapView16{scrollbar-color:#126859 #dbe3da}
+
+#actions17{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#welcome #continue17,#welcome #start17,#menu17{color:#fff9e4;background:#146963;font-size:15px}
+#welcome #continue17{background:#ffcb54;color:#152f4c;flex-basis:100%;max-width:320px}
+#menu17{width:100%;min-height:44px;margin-bottom:6px}
+#pass17{box-sizing:border-box;position:fixed;inset:0;margin:auto;background:#fff9e9;color:#163651;border:3px solid #163651;border-radius:22px;max-height:92dvh;width:min(94vw,500px);padding:0 18px 18px;overflow:auto;touch-action:pan-y;box-shadow:0 10px 0 #102b4850;text-align:left;font:16px/1.42 system-ui}
+#pass17::backdrop{background:#112e49ad}
+#pass17 button,#pass17 a,#arrive17{display:block;width:100%;box-sizing:border-box;border:2px solid #163651;background:#fff3d3;color:#153352;border-radius:12px;padding:10px 12px;min-height:46px;height:auto;margin:8px 0;white-space:normal;line-height:1.3;text-align:left;font:750 16px system-ui;cursor:pointer;touch-action:manipulation;text-decoration:none}
+#pass17 .primary17,#pass17 a,#arrive17{background:#12695e;color:white;text-align:center}
+#pass17 .chosen17,#pass17 button[aria-pressed=true]{background:#ffda72}
+#pass17 button:disabled{opacity:.68}
+#pass17 .top17{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;z-index:2;background:#fff9e9;color:#146963;font-size:14px}
+#pass17 #close17{width:auto;font-size:14px;padding:6px 10px}
+#pass17 h2{margin:14px 0 8px;line-height:1.1;outline:none}
+#pass17 p{margin:8px 0 13px}
+#pass17 canvas{width:100%;height:auto;position:static;display:block;border-radius:10px;touch-action:pan-y}
+#progress17{display:flex;gap:5px}
+#progress17 i{flex:1;background:#e3ddca;height:7px;border-radius:6px}
+#progress17 i.done{background:#158777}
+#feedback17:not(:empty),#pass17 .card17{background:#e2f1e9;padding:12px;border-radius:10px;margin:12px 0;color:#154e48;white-space:pre-line}
+#arrive17{position:absolute;z-index:6;top:6px;left:50%;transform:translateX(-50%);width:max-content;max-width:86%;margin:0}
+main:has(#arrive17:not([hidden])) :is(#speak,#bearing15,#hello16,#arrival){display:none}
+body.right17 #pad.touch{left:auto;right:calc(12px + env(safe-area-inset-right,0px))}
+body.right17 #locator,body.right17 #openBook{right:auto;left:calc(9px + env(safe-area-inset-left,0px))}
+@keyframes rise17{from{opacity:0;translate:0 12px}to{opacity:1;translate:0 0}}
+@keyframes bob17{50%{translate:0 -1.1vh;rotate:1deg}}
+@media(prefers-reduced-motion:no-preference){
+body:not(.quiet17) #welcome[open] .poster{animation:rise17 .48s ease-out}
+body:not(.quiet17) #welcome[open] #portrait{animation:bob17 4.8s ease-in-out infinite}
+}
+@media(max-aspect-ratio:4/5){
+#actions17{justify-content:center;max-width:98%}
+#welcome #begin,#welcome #start17,#welcome #continue17{padding:7px 9px;font-size:14px}
+#welcome #portrait{bottom:38dvh;height:29dvh}
+#welcome:has(#continue17:not([hidden])) #portrait{bottom:43dvh;height:24dvh}
+#welcome .poster{min-height:96dvh;padding:3dvh 0}
+#welcome #gameName{font-size:min(16vw,8dvh)}
+}
+@media(max-height:500px) and (orientation:landscape){
+#welcome .poster{padding:8px 0 10px 4vw;width:63%}
+#welcome #gameName{font-size:11dvh;margin:4px 0}
+#welcome .options,#welcome .modes{margin:6px 0}
+#welcome button{font-size:13px!important;padding:5px 8px!important;min-height:39px}
+}
+
+body.big15 #pass17,body.big15 #pass17 button{font-size:18px}
+@media(max-width:365px) and (orientation:portrait){#welcome .modes button,#welcome #actions17 button{font-size:12px!important;padding-inline:5px!important}#welcome:has(#continue17:not([hidden])) #portrait{height:20dvh;bottom:48dvh}}
 </style>
 <header><div><strong>Collège Jean Jaurès</strong> <small>Gençay · La rentrée de Jeanne</small></div>
 <nav aria-label="Vues"></nav><div id="switch"><button id="visitRooms" aria-haspopup="dialog">Pièces</button><button id="cameraButton">Caméra</button><button id="eyes">Jeanne</button><button id="mode">Plan</button></div><button id="options15" aria-haspopup="dialog">☰ Menu</button>
 <dialog id="tools15" aria-labelledby="title15"><div class="top15"><strong id="title15">Ma visite</strong><button id="return15">Fermer ×</button></div>
-<button id="collection15">Mes découvertes</button><button id="day15">Ma première journée</button><button id="book15">Carnet de rentrée</button>
+<button id="menu17">★ Passeport 6e</button><button id="collection15">Mes découvertes</button><button id="day15">Ma première journée</button><button id="book15">Carnet de rentrée</button>
 <div id="mobile15"></div>
 <h3>Confort de jeu</h3>
 <label><input type="checkbox" id="trail16" checked> Empreintes lumineuses</label><label><input type="checkbox" id="pointer15" checked> Boussole de guidage</label>
 <label><input type="checkbox" id="calm15"> Réduire les mouvements</label>
-<label><input type="checkbox" id="light15"> Rendu léger</label>
+<label><input type="checkbox" id="right17"> Joystick à droite</label><label><input type="checkbox" id="auto17" checked> Qualité automatique</label><label><input type="checkbox" id="light15"> Rendu léger</label>
 <label><input type="checkbox" id="large15"> Texte agrandi</label>
 <button id="home15">Écran d’accueil</button></dialog>
 <dialog id="album15" aria-labelledby="albumTitle15"><div class="top15"><strong id="albumTitle15">Mes découvertes</strong><button id="back15">Fermer ×</button></div><div id="medals15"></div><small id="save15"></small></dialog></header>
@@ -376,11 +423,12 @@ main:has(dialog[open]) #hello16,main:has(#arrival:not([hidden])) #hello16{displa
 <h2 id="liftTitle">À quel étage vas-tu ?</h2>
 <div id="floors"><button data-floor="3"><b>2</b> Sciences · salles 20 à 26</button><button data-floor="2"><b>1</b> CDI · salles 10 à 18</button><button data-floor="1"><b>0</b> Vie scolaire · cour</button></div>
 <button id="stepOut">Sortir ici</button></dialog>
-<dialog id="welcome" aria-labelledby="gameName"><div class="poster">
+<button hidden id="arrive17">★ Continuer le passeport</button>
+<dialog id="pass17" aria-labelledby="heading17"><div class="top17"><b>★ PASSEPORT 6e</b><button id="close17">Fermer ×</button></div><div id="progress17"></div><h2 tabindex="-1" id="heading17"></h2><section id="body17"></section><div id="feedback17" role="status"></div><div id="next17"></div></dialog><dialog id="welcome" aria-labelledby="gameName"><div class="poster">
 <div class="tag">COLLÈGE JEAN JAURÈS · GENÇAY</div>
 <h1 id="gameName">Jeanne<br><em>au collège</em></h1>
 <p class="modes"><button id="startDay">Ma première journée</button><button id="startBook">☆ Carnet de rentrée</button></p>
-<button id="begin">Commencer la visite <span>➜</span></button>
+<div id="actions17"><button id="continue17" hidden>Reprendre</button><button id="begin">Commencer la visite <span>➜</span></button><button id="start17">★ Passeport 6e</button></div>
 <div class="options"><button id="theme" aria-pressed="false">♫ Musique</button><button id="wide">⛶ Plein écran</button></div>
 <div id="introHint" aria-live="polite"></div></div><canvas id="portrait" aria-hidden="true"></canvas></dialog>
 <div id="hello16" role="status" hidden></div><div id="bearing15" hidden><b id="arrow15" aria-hidden="true">↑</b><div><small id="goal15"></small><span id="hint15"></span><span id="range16"></span></div></div><div id="arrival" hidden role="status"></div>
@@ -5351,9 +5399,9 @@ function drawPortrait(){
 }
 function homeScreen(){
  ui('startDay').textContent=day.path&&day.step>0&&day.step<6?'Reprendre ma journée · '+day.step+'/6':'Ma première journée'
- stop();welcome.showModal();drawPortrait();draw()
+ save17();refresh17();stop();welcome.showModal();drawPortrait();draw()
 }
-ui('begin').onclick=()=>{if(inDay){clearDayRoute();inDay=false}welcome.close()}
+ui('begin').onclick=()=>{clearDayRoute();inDay=false;enrolled=false;destination='';active17=false;first=!!gl;follow=true;touring=true;change(0);welcome.close()}
 welcome.onclose=()=>{stop();draw()}
 window.addEventListener('resize',()=>{if(welcome.open)drawPortrait()})
 ui('intro').onclick=()=>{guide.close();ui('begin').firstChild.textContent='Reprendre la visite ';homeScreen()}
@@ -5713,6 +5761,7 @@ function dayTask(){
  bookButton('Mon emploi du temps',schedule)
 }
 function openDay(local=false){
+ end17()
  if(!inDay&&bookRoute===destination){destination='';radarStamp=''}
  inDay=true;enrolled=false;stop()
  if(welcome.open)welcome.close()
@@ -5788,6 +5837,7 @@ function detail(i){
  bookButton('Toutes les étapes',contents)
 }
 function showBook(local=false){
+ end17()
  if(inDay){clearDayRoute();inDay=false}
  ui('bookBar').setAttribute('aria-label','Étoiles du carnet')
  enrolled=true;stop();if(welcome.open)welcome.close();if(guide.open)guide.close()
@@ -5930,11 +5980,11 @@ function draw(){
   const area=view+'|'+(selected?.[4]||'')
   if(lastArea&&lastArea!==area&&!cabin.open&&!document.querySelector('dialog[open]')){
    const name=selected?.[4]||(view===ADMIN?'Administration':view?labels[view]:'Extérieur')
-   notice(destination&&directions(destination)[0].startsWith('Tu y')?'★ Arrivée · '+name:name)
+   fade17();notice(destination&&directions(destination)[0].startsWith('Tu y')?'★ Arrivée · '+name:name)
   }
   lastArea=area
  }
- observe15();refreshTalk();syncBook();point15()
+ observe15();refreshTalk();syncBook();point15();sync17()
  ui('callLift').hidden=!atLift()
  updateRadar()
  document.getElementById("landmarks").hidden=!first||!!view||!!selected
@@ -6131,7 +6181,7 @@ canvas.onpointerup=e=>{
 canvas.onpointercancel=stop
 window.onblur=stop
 window.onkeydown=e=>{
- if(tools15.open||album15.open||directory.open||guide.open||chat.open||cabin.open||welcome.open||book.open)return
+ if(pass17.open||tools15.open||album15.open||directory.open||guide.open||chat.open||cabin.open||welcome.open||book.open)return
  if(atLift()&&(e.key==='Enter'||e.code==='KeyA')&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&e.target.tagName!=='BUTTON'){e.preventDefault();liftMenu();return}
  if(e.code==='KeyP'&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&(mission15()||availableStaff())){e.preventDefault();(mission15()?ui('openBook'):speak).click();return}
  if(e.key==='Escape'&&selected){spiralStep=null;stop();go();return}
@@ -6219,7 +6269,8 @@ document.addEventListener('visibilitychange',()=>{
  }
 })
 function animate(now){
- if(tools15.open||album15.open||book.open||chat.open||welcome.open||cabin.open){previous=now;requestAnimationFrame(animate);return}
+ if(pass17.open||tools15.open||album15.open||book.open||chat.open||welcome.open||cabin.open){previous=now;requestAnimationFrame(animate);return}
+ quality17(now,now-previous)
  const seconds=Math.min(.05,(now-previous)/1000)
  if(!guide.open&&!directory.open&&!document.hidden){
   const before=dayClock16
@@ -6337,10 +6388,10 @@ ui('collection15').onclick=()=>{medals15();album15.showModal()}
 ui('back15').onclick=()=>album15.close()
 tools15.onclose=album15.onclose=()=>{stop();draw()}
 function prefs15(){
- motion15=!!pref15.calm15
+ motion15=!!pref15.calm15;document.body.classList.toggle('right17',!!pref15.right17);document.body.classList.toggle('quiet17',motion15)
  document.body.classList.toggle('big15',!!pref15.large15)
 }
-for(const key of ['trail16','pointer15','calm15','light15','large15']){
+for(const key of ['right17','auto17','trail16','pointer15','calm15','light15','large15']){
  const el=ui(key)
  el.checked=pref15[key]??el.checked
  el.onchange=()=>{
@@ -6461,12 +6512,219 @@ function point15(){
  panel.hidden=false
 }
 
+const pass17=ui('pass17'),panel17=ui('body17'),key17='jeanne.position.1'
+let ready17=false,running17=false,active17=false,cap17=1.5,sum17=0,count17=0,reset17=0
+let done17=new Set(),choice17=new Set(),meal17=0,adult17=0
+function read17(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}}
+function write17(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}
+const partial17=read17('jeanne.exercices.1')
+if(partial17){
+ if(Array.isArray(partial17.items))choice17=new Set(partial17.items.filter(v=>[0,1,2,3,4].includes(v)))
+ if([1,2,3].includes(partial17.meal))meal17=partial17.meal
+ if([1,2].includes(partial17.adult))adult17=partial17.adult
+}
+function remember17(){write17('jeanne.exercices.1',{items:[...choice17],meal:meal17,adult:adult17})}
+const progress17=read17('jeanne.passeport.1')
+if(Array.isArray(progress17))done17=new Set(progress17.filter(n=>[0,1,2,3].includes(n)))
+const titles17=['Préparer mon cartable','Lire mon emploi du temps','Déjeuner au collège','Savoir à qui parler']
+const goals17=['','14','Réfectoire','CPE']
+const current17=()=>titles17.findIndex((t,i)=>!done17.has(i))
+function quality17(now,gap){
+ if(pref15.light15||pref15.auto17===false||!first||guide.open||directory.open||document.hidden||crossing||flight||!(walkAmount||keys.size||joyX||joyY)||gap>200||gap<2||now<reset17)return
+ sum17+=gap
+ if(++count17<55)return
+ const ms=sum17/count17,next=ms>32?Math.max(.8,cap17-.25):ms<20?Math.min(1.5,cap17+.25):cap17
+ sum17=count17=0
+ if(next!==cap17){cap17=next;reset17=now+4500;size15()}
+}
+function fade17(){
+ if(!reduced.matches&&running17&&!pref15.light15){
+  const el=first?lens:canvas
+  el.animate([{opacity:.55},{opacity:1}],{duration:280,easing:'ease-out'})
+ }
+}
+function save17(){
+ if(!ready17||!running17||welcome.open||!touring||crossing||flight||riding||onHelix()||reserved(selected)||!footprint(x,y))return
+ const id=selected?.[4]||''
+ if(selected&&targets.get(id)?.r!==selected)return
+ const back=returnSpot&&{x:returnSpot.x,y:returnSpot.y,yaw:returnSpot.yaw,pitch:returnSpot.pitch,viaDoor:!!returnSpot.viaDoor}
+ write17(key17,{view,x,y,yaw,pitch,facing,follow,first,id,back,destination,viaLift,active17,label:ui('place').textContent.replace(/^Jeanne · /,'')})
+}
+function refresh17(){
+ const v=read17(key17)
+ const show=!!v&&[0,1,2,3,ADMIN].includes(v.view)&&[v.x,v.y,v.pitch,v.yaw,v.facing].every(Number.isFinite)&&(!v.id||targets.get(v.id)?.r?.[4]===v.id)
+ ui('continue17').hidden=!show
+ if(show)ui('continue17').textContent='Reprendre · '+(v.label||'Ma visite').slice(0,39)
+ ui('begin').textContent=show?'Repartir du portail':'Commencer la visite ➜'
+}
+function restore17(){
+ const v=read17(key17)
+ if(!v||![0,1,2,3,ADMIN].includes(v.view)||![v.x,v.y,v.yaw,v.pitch,v.facing].every(Number.isFinite))return ui('begin').click()
+ const item=targets.get(v.id)
+ if(v.id&&(!item?.r||item.level!==v.view||!Array.isArray(item.r)||reserved(item.r)))return ui('begin').click()
+ inDay=enrolled=false;first=!!gl&&v.first;follow=!!v.follow;touring=true;change(v.view)
+ if(v.id)enterRoom(item.r)
+ if(footprint(v.x,v.y)){
+  x=v.x;y=v.y;aim(v.yaw);pitch=v.pitch;facing=v.facing
+  if(selected&&v.back&&[v.back.x,v.back.y,v.back.yaw,v.back.pitch].every(Number.isFinite))returnSpot={...v.back,room:selected}
+ }
+ viaLift=!!v.viaLift;ui('useLift').checked=viaLift
+ destination=v.destination==='Cour'||targets.get(v.destination)?.r?v.destination:''
+ active17=!!v.active17&&destination===goals17[current17()]&&!!destination
+ welcome.close();renewRoute()
+}
+ui('continue17').onclick=restore17
+welcome.addEventListener('close',()=>{running17=true})
+window.addEventListener('pagehide',save17)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save17()})
+setInterval(save17,3000)
+function end17(){
+ if(active17&&destination===goals17[current17()])destination=''
+ active17=false
+}
+function sync17(){
+ if(!ready17)return
+ if(!welcome.open)running17=true
+ const i=current17()
+ const arrived=active17&&i>0&&destination===goals17[i]&&selected===targets.get(destination)?.r&&!flight&&!crossing&&!inDay
+ ui('arrive17').hidden=!arrived
+}
+function push17(parent,title,fn,primary=false){
+ const el=document.createElement('button');el.type='button';el.textContent=title
+ if(primary)el.className='primary17'
+ el.onclick=fn;parent.append(el);return el
+}
+function text17(s,c=''){
+ const el=document.createElement('p');el.className=c;el.textContent=s;panel17.append(el)
+}
+function message17(s){ui('feedback17').textContent=s;ui('feedback17').scrollIntoView({block:'nearest'})}
+function page17(title){
+ ui('heading17').textContent=title;panel17.replaceChildren();ui('next17').replaceChildren()
+ ui('feedback17').textContent=''
+ ui('progress17').replaceChildren(...titles17.map((t,i)=>{const a=document.createElement('i');if(done17.has(i))a.className='done';return a}))
+ pass17.scrollTop=0
+ if(pass17.open)ui('heading17').focus({preventScroll:true})
+}
+function launch17(){
+ stop()
+ if(welcome.open)welcome.close()
+ if(!pass17.open)pass17.showModal()
+ overview17()
+}
+ui('menu17').onclick=ui('start17').onclick=launch17
+ui('close17').onclick=()=>pass17.close()
+pass17.onclose=()=>{stop();draw();save17()}
+ui('arrive17').onclick=()=>{stop();pass17.showModal();exercise17(current17())}
+function overview17(){
+ page17('Mon passeport 6e · '+done17.size+'/4')
+ text17('Aide Jeanne à préparer sa rentrée. Tu peux faire une pause quand tu veux. Les horaires et les situations sont des exemples.')
+ const next=current17()
+ titles17.forEach((t,i)=>{
+  const b=push17(panel17,(done17.has(i)?'✓ ':String(i+1)+' · ')+t,()=>exercise17(i),i===next)
+  b.disabled=i>next&&next!==-1
+ })
+ if(next<0)push17(panel17,'★ Mon diplôme souvenir',diploma17,true)
+ if(active17)push17(panel17,'Arrêter le guidage du passeport',()=>{end17();renewRoute();pass17.close()})
+ text17('Retrouve cette page dans Menu › Passeport 6e. Ta progression est conservée sur ce navigateur si le stockage est autorisé.')
+}
+function finish17(i,why){
+ remember17()
+ if(current17()===i)end17()
+ done17.add(i)
+ const saved=write17('jeanne.passeport.1',[...done17])
+ page17('✓ '+titles17[i]);text17(why,'card17')
+ if(!saved)text17('Ta progression reste disponible pendant cette visite uniquement.')
+ const n=current17()
+ push17(panel17,n<0?'★ Recevoir mon diplôme':'Suite · '+titles17[n],()=>n<0?diploma17():exercise17(n),true)
+ push17(panel17,'Voir le passeport',overview17)
+}
+function travel17(i){
+ if(flight||crossing){message17('Termine la montée ou la descente avant de repartir.');return}
+ clearDayRoute();inDay=false;enrolled=false
+ active17=true;destination=goals17[i];touring=true;first=!!gl;follow=true
+
+ pass17.close();renewRoute();save17()
+}
+function exercise17(i){
+ remember17()
+ if(i<0)return diploma17()
+ page17(titles17[i])
+ push17(ui('next17'),'‹ Mon passeport',overview17)
+ const there=i>0&&selected===targets.get(goals17[i])?.r
+ if(i===0){
+  text17('Jeanne a musique à 9 h. Pour cette séance, il lui faut de quoi écrire, son cahier de musique et son emploi du temps. Sélectionne les trois objets.')
+  const good=[0,2,4]
+  ;['Trousse','Raquette','Emploi du temps','Flacon de peinture','Cahier de musique'].forEach((t,k)=>{
+   const b=push17(panel17,t,()=>{if(choice17.has(k))choice17.delete(k);else choice17.add(k);remember17();b.setAttribute('aria-pressed',String(choice17.has(k)))})
+   b.setAttribute('aria-pressed',String(choice17.has(k)))
+  })
+  push17(panel17,'Vérifier mon cartable',()=>choice17.size===3&&good.every(k=>choice17.has(k))?finish17(0,'Le cartable est prêt. Avant de partir, vérifie les cours de la journée pour emporter le bon matériel.'):message17('Relis la liste de Jeanne. Touche à nouveau un objet pour le retirer.'),true)
+  return
+ }
+ if(i===1){
+  text17('LUNDI · Exemple d’emploi du temps\n9 h    Musique     •  Salle 14\n10 h  Sciences    •  Salle 23\n12 h  Déjeuner    •  Réfectoire','card17')
+  if(there){
+   text17('Tu es dans la salle 14. À quel étage se trouve-t-elle ?')
+   ;['Rez-de-chaussée','Premier étage','Deuxième étage'].forEach((t,k)=>push17(panel17,t,()=>k===1?finish17(1,'La salle de musique est au premier étage, du côté du CDI. Vérifie le numéro sur la porte.'):message17('Cherche l’étage entre le rez-de-chaussée et celui des sciences.')))
+  }else{
+   text17('Il est 9 h. Où dois-tu aller ? Choisis puis rejoins la salle. Tu peux utiliser Mes repères ou Menu › Pièces.')
+   ;['Salle 23','Réfectoire','Salle 14'].forEach((t,k)=>push17(panel17,t,()=>k===2?travel17(i):message17('Repère la ligne de 9 h et suis-la jusqu’au numéro de salle.')))
+  }
+  return
+ }
+ if(!there){
+  text17(i===2?'À midi, rejoins le réfectoire. Cherche le perron arrondi côté cour.':'Pour apprendre à qui demander de l’aide, rejoins le bureau du CPE dans le hall de la vie scolaire.')
+  text17('Sur place, touche « Continuer le passeport ». Tu peux aussi utiliser Menu › Pièces.')
+  push17(panel17,i===2?'Aller au réfectoire':'Rejoindre le CPE',()=>travel17(i),true);return
+ }
+ if(i===2){
+  text17('Remets ces moments du déjeuner dans l’ordre. Suis toujours les consignes des adultes sur place.')
+  const list=['Me laver les mains','Prendre mon plateau','M’installer pour manger','Rapporter mon plateau']
+  if(meal17)text17(list.slice(0,meal17).map(t=>'✓ '+t).join('\n'),'card17')
+  for(const k of [2,0,3,1])if(k>=meal17)push17(panel17,list[k],()=>{
+   if(k!==meal17)return message17(['Avant de toucher les aliments, pense à tes mains.','Que faut-il pour transporter le repas ?','Prends le temps de manger.'][meal17])
+   if(++meal17===4){meal17=0;finish17(i,'Tu connais les étapes du repas. Pour savoir quand passer, demande à la vie scolaire.')}else exercise17(i)
+  })
+ }else{
+  const situations=[['Tu as perdu ton emploi du temps. Quelle équipe peut t’aider ?',1,'La vie scolaire accompagne les élèves dans leur journée.'],['Tu veux emprunter un roman au CDI. À qui t’adresser ?',2,'La documentaliste t’aide à trouver et à emprunter des livres.'],['Tu te sens mal pendant la récréation. Qui peut te recevoir pour des soins ?',0,'Préviens tout de suite un adulte. Il pourra t’accompagner à l’infirmerie.']]
+  const [q,n,why]=situations[adult17]
+  text17((adult17+1)+'/3 · '+q)
+  ;['L’infirmière','La vie scolaire','La documentaliste'].forEach((t,k)=>push17(panel17,t,()=>{
+   if(k!==n)return message17(why+' Essaie encore.')
+   if(++adult17===3){adult17=0;finish17(i,why+' Si tu hésites, parle à un adulte de confiance.')}
+   else{exercise17(i);message17('Bien vu ! '+why)}
+  }))
+ }
+}
+function diploma17(){
+ if(done17.size!==4)return overview17()
+ page17('Prêt pour la sixième !')
+ const c=document.createElement('canvas');c.width=1440;c.height=1000;c.setAttribute('aria-label','Diplôme souvenir de Jeanne au collège Jean Jaurès de Gençay')
+ const g=c.getContext('2d')
+ function rect(x,y,w,h,color){g.fillStyle=color;g.fillRect(x,y,w,h)}
+ const navy='#143551',gold='#ffd46b',teal='#116961',cream='#fff6df'
+ function line(t,y,size,col=navy){g.fillStyle=col;g.textAlign='center';g.font='800 '+size+'px system-ui';g.fillText(t,720,y,1290)}
+ rect(0,0,1440,1000,navy);rect(18,18,1404,964,gold);rect(28,28,1384,944,cream)
+ rect(50,50,1340,245,'#91dce3')
+ for(let j=0;j<3;j++){rect(365,104+58*j,840,58,navy);for(let i=0;i<14;i++)rect(374+i*60,110+j*58,48,42,i%4?teal:'#ffda96')}
+ rect(214,157,370,139,cream);rect(320,192,209,104,navy);rect(340,215,70,81,teal);rect(421,215,70,81,teal);rect(214,143,419,25,teal)
+ for(let x of [140,1290]){rect(x-9,194,18,102,navy);for(let j of [-1,0,1]){g.fillStyle=j?teal:'#46a878';g.beginPath();g.arc(x+j*37,183+Math.abs(j)*30,48,0,7);g.fill()}}
+ rect(50,295,1340,14,teal)
+ line('COLLÈGE JEAN JAURÈS   •   GENÇAY',390,38,teal)
+ line('Diplôme souvenir',510,94);line('Prêt pour la sixième !',612,68,teal)
+ line('Avec Jeanne, j’ai réussi les quatre étapes du passeport.',706,36)
+ line('Cartable   •   Emploi du temps   •   Déjeuner   •   Vie scolaire',774,32)
+ rect(417,825,606,72,gold);line('★    JEANNE AU COLLÈGE    ★',873,32)
+ panel17.append(c)
+ const link=document.createElement('a');link.textContent='Télécharger le diplôme · PNG';link.download='Diplome-Jeanne-6e.png';link.href=c.toDataURL();panel17.append(link)
+ push17(panel17,'Mon passeport',overview17)
+}
 function size15(){
  width=canvas.parentElement.clientWidth
  height=canvas.parentElement.clientHeight
  const ratio=Math.min(2,devicePixelRatio)
- lens.width=width*Math.min(pref15.light15?1:1.5,ratio)
- lens.height=height*Math.min(pref15.light15?1:1.5,ratio)
+ lens.width=width*Math.min(pref15.light15?1:pref15.auto17===false?1.5:cap17,ratio)
+ lens.height=height*Math.min(pref15.light15?1:pref15.auto17===false?1.5:cap17,ratio)
  canvas.width=width*ratio
  canvas.height=height*ratio
  ctx.setTransform(ratio,0,0,ratio,0,0)
@@ -6711,6 +6969,6 @@ document.getElementById('landmarks').onclick=e=>{
  if(e.target.dataset.spot)openViewpoint(e.target.dataset.spot)
 }
 openViewpoint(window.location.hash)
-if(!location.hash)homeScreen()
+ready17=true;if(!location.hash)homeScreen()
 requestAnimationFrame(animate)
 </script></html>
