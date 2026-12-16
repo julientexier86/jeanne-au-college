@@ -1542,7 +1542,7 @@ function poseClara(angle,moving){
 function heroPose(angle){
  const [index,flip]=poseClara(angle+(walkAmount||posed||reduced.matches?0:gaze15),posed||walkAmount||crossing)
  const [sx,sy,sw,sh]=poses[index]
- const size=(index===1||index===2?26:29)*(view===ADMIN?.745:1)
+ const size=(index===1||index===2?26:29)*(view===ADMIN?.745:selected===ulis?.76:1)
  const feet=contacts[index].map(t=>t*size*(flip?-1:1))
  return {sx,sy,sw,sh,flip,size,feet}
 }
@@ -2682,6 +2682,36 @@ function prepareLite(){
  sceneKey='';meshLite=null
  atlas=document.createElement('canvas');atlas.width=512;atlas.height=4096
 }
+let dogLite=null
+function drawDogLite(raster){
+ const {rest,buf}=dogLite,c=Math.cos(aska.a),s=Math.sin(aska.a),h=easeStep(aska.rise)
+ for(let i=0;i<rest.length;i+=8){
+  let u=rest[i],v=rest[i+1],z=rest[i+2],k=rest[i+7]
+  if(k===61||k===70){v+=h*1.22;z-=h*1.29}
+  else if(k===62){v-=1.3*h;z+=3.52*h;u+=Math.sin(aska.step)*.12*v}
+  else if(k===63){v+=.64*h;z-=h*.22*(z-4)}
+  else if(k===64){v-=.69*h;z+=h*(1.16-.37*(z-3.8))}
+  else if(k<69){
+   const rear=k<67,foot=1-easeStep(Math.min(1,Math.max(0,(z-.85)/4.55)))
+   const phase=aska.step+((k===65||k===68)?Math.PI:0)+(rear?1.04:0)
+   if(rear)u*=1-.35*h
+   v+=h*(rear?-1.23-1.6*foot:.52)+foot*aska.gait*.88*Math.cos(phase)
+   z+=(rear?h*(1-foot)*1.61:0)+foot*aska.gait*.77*Math.max(0,-Math.sin(phase))
+  }
+  buf[i]=aska.x-s*u+c*v;buf[i+1]=aska.y+c*u+s*v;buf[i+2]=z
+ }
+ raster(buf)
+}
+function movePanelLite(px,py,k){
+ if(k===83||k===84)return [px+(k===83?-8.8:8.8)*opening,py]
+ const office=k===-7
+ const u=office?(px<527?497:537):(px<420?324:521),v=office?218:k===-5?254:226
+ const dist=Math.hypot(x-u-(office?10:0),y-(office?218:240))
+ const q=easeStep(Math.max(0,Math.min(1,office?(27-dist)/15:(41-dist)/24)))
+ const angle=office?1.56*q:1.55*q*(u<420?-1:1)*(v<240?1:-1)
+ const c=Math.cos(angle),s=Math.sin(angle)
+ return [u+(px-u)*c-(py-v)*s,v+(px-u)*s+(py-v)*c]
+}
 function drawLite(a,b,z,heading,tilt,focal,visible,bodyX,bodyY,groundZ,hero,isStair,hallMix){
  const ratio=Math.min(1.35,Math.min(pref15.light15?660:1000,Math.sqrt((pref15.light15?245000:510000)*Math.max(width,height)/Math.min(width,height)))/Math.max(width,height))
  const W=Math.max(1,Math.round(width*ratio)),H=Math.max(1,Math.round(height*ratio))
@@ -2719,7 +2749,10 @@ function drawLite(a,b,z,heading,tilt,focal,visible,bodyX,bodyY,groundZ,hero,isSt
   if(V[i+6]<-1)continue
   let mask=31
   for(let j=0,k=i;j<3;j++,k+=8){
-   const p=P[j],dx=V[k]-a,dy=V[k+1]-b+.08*hallMix*(V[k+1]-bodyY),dz=V[k+2]-z,front=dx*co+dy*si
+   const tag=V[k+7]
+   let px=V[k],py=V[k+1]
+   if(tag===-4||tag===-5||tag===-7||tag===83||tag===84)[px,py]=movePanelLite(px,py,tag)
+   const p=P[j],dx=px-a,dy=py-b+.08*hallMix*(V[k+1]-bodyY),dz=V[k+2]-z,front=dx*co+dy*si
    p.d=front*ct+dz*st;p.r=F*(dy*co-dx*si);p.h=F*(front*st-dz*ct)
    p.u=V[k+6];p.v=V[k+7]
    mask&=(p.d<near?1:0)|(p.r<-W*.5*p.d?2:0)|(p.r>W*.5*p.d?4:0)|(p.h<-H*.5*p.d?8:0)|(p.h>H*.5*p.d?16:0)
@@ -2739,7 +2772,7 @@ function drawLite(a,b,z,heading,tilt,focal,visible,bodyX,bodyY,groundZ,hero,isSt
   for(let j=2;j<poly.length;j++)triangle(poly[0],poly[j-1],poly[j],color,V[i+6]>=0&&V[i+7]>=0&&V[i+7]<1)
  }
  }
- const stamp=[W,H,a,b,z,heading,tilt,F,hallMix,bodyY,golden].join('|')
+ const stamp=[W,H,a,b,z,heading,tilt,F,hallMix,bodyY,golden,opening].join('|')
  if(cacheLite?.stamp===stamp){
   out.set(cacheLite.out);depth.set(cacheLite.depth)
  }else{
@@ -2752,6 +2785,7 @@ function drawLite(a,b,z,heading,tilt,focal,visible,bodyX,bodyY,groundZ,hero,isSt
   else {cacheLite.out.set(out);cacheLite.depth.set(depth)}
   cacheLite.stamp=stamp
  }
+ if(dogLite)drawDogLite(raster)
  drawClass([a,b,z,heading,tilt,focal],raster)
  pen.putImageData(pixelsLite,0,0)
  if(visible){
@@ -2775,6 +2809,18 @@ function drawLite(a,b,z,heading,tilt,focal,visible,bodyX,bodyY,groundZ,hero,isSt
   if(Math.abs(feet[0]-feet[1])>1)contactShadow(feet[1],2.65,2.1,.54)
   pen.translate(W*.5,top);pen.scale(flip?-1:1,1)
   pen.drawImage(claraAtlas,sx,sy,sw,sh,-w/2,0,w,h);pen.restore()
+  if(selected===ulis){
+   // Les tables proches occultent les jambes comme dans le rendu WebGL.
+   const x0=Math.max(0,Math.floor((W-w)*.5)),x1=Math.min(W,Math.ceil((W+w)*.5))
+   for(let j=Math.max(0,Math.floor(top));j<Math.min(H,top+h);j++){
+    const q=(ct-st*(H*.5-j)/F)/front
+    let start=-1
+    for(let i=x0;i<=x1;i++){
+     if(i<x1&&depth[j*W+i]>q*1.012){if(start<0)start=i}
+     else if(start>=0){pen.putImageData(pixelsLite,0,0,start,j,i-start,1);start=-1}
+    }
+   }
+  }
  }
 }
 if(!setupCamera(false))prepareLite()
@@ -2788,6 +2834,52 @@ lens.addEventListener('webglcontextrestored',()=>{
  else {cacheLite=sunLite=meshLite=signsLite=pixelsLite=depthLite=null;flatOnly=false}
  draw()
 })
+// Encadrements partagés par les deux moteurs. La normale pointe vers la pièce suivante.
+let movingLeaves=[]
+function doorwayList(){
+ const list=[]
+ const add=(a,b,n,m,span=9,color=0x218b90,z=0)=>list.push({a,b,n,m,span,color,z})
+ if(selected){
+  const [a,b,w,h,name]=selected
+  if(selected===ulis)return list // battant déjà rabattu contre le mur
+  if(selected===pavilion)add(402,1185,0,-1)
+  else if(selected===diningRoom)add(894,696,1,0,10)
+  else if(view===ADMIN||separate(selected))add(a+w/2,b+h,0,1,Math.min(9,w/2-2))
+  else for(const [u,v] of plaques(selected))add(name==='CPE'?a+25:u,v,0,b>=262?-1:1,officeItems(selected)?7.4:9)
+  if(name===tech||name==='08')add(807,name==='08'?280:279,0,name==='08'?-1:1,7)
+ }else if(view===ADMIN){
+  add(448,349,0,1,18,0x3179a6)
+  adminDoors.forEach(([a,b,n,m],i)=>{if(i!==3&&!reserved(adminPreviews[i]))add(a,b,n,m,10,i===2?0xe2a831:0x718990)})
+ }else if(!view){
+  add(418,295,0,-1,18,0x2279a7)
+  add(853,286,1,0,19,0x19588f)
+  add(896,696,-1,0,25,0x387996,23)
+ }else{
+  if(view===1)add(121,240,-1,0,18,0x18588f)
+  for(const r of rooms[view])if(!separate(r)&&!reserved(r)){
+   for(const [u,v] of plaques(r))add(u,v,0,r[1]>=262?1:-1,9,r===ulis?0xe5a51b:view===3?0x274d78:0x259c9c)
+  }
+ }
+ return list
+}
+function animateLeaves(){
+ for(const leaf of movingLeaves){
+  const {a,b,n,m,span,offset,rest,buf,hinge,dir}=leaf
+  const side=Math.abs((x-a)*m-(y-b)*n),dist=Math.abs((x-a)*n+(y-b)*m)
+  const open=easeStep(Math.min(1,Math.max(0,(29-dist)/17)))*easeStep(Math.min(1,Math.max(0,(span+10-side)/10)))
+  if(open===leaf.last)continue
+  leaf.last=open
+  const arc=open*1.54,cs=Math.cos(arc),sn=Math.sin(arc)
+  for(let i=0;i<buf.length;i+=8){
+   const u=rest[i]-hinge,v=rest[i+1]
+   const lateral=hinge+cs*u-dir*sn*v,forward=cs*v+dir*sn*u
+   buf[i]=a+m*lateral+n*forward
+   buf[i+1]=b-n*lateral+m*forward
+  }
+  if(gl){gl.bindBuffer(gl.ARRAY_BUFFER,roomMesh);gl.bufferSubData(gl.ARRAY_BUFFER,offset*4,buf)}
+  else{meshLite.set(buf,offset);cacheLite=null}
+ }
+}
 function buildScene(isStair,capture=false){
  const vertices=[]
  const ink=atlas.getContext('2d')
@@ -2804,7 +2896,56 @@ function buildScene(isStair,capture=false){
  function tile(a,b,w,h,z,color){
   quad([a,b,z],[a+w,b,z],[a+w,b+h,z],[a,b+h,z],color)
  }
- function box(a,b,w,h,z,t,color){
+ const ports=isStair||capture?[]:doorwayList()
+ if(!capture)movingLeaves=[]
+ // Découper les parements et les plinthes au droit du passage.
+ function box(a,b,w,h,z,t,color,index=0){
+  for(let j=index;j<ports.length;j++){
+   const d=ports[j],vert=d.n!==0
+   const gap=vert?a-d.a:b-d.b,thick=vert?w:h
+   if(gap>(!view?6:3)||gap+thick< (!view?-6:-3)||thick>(!view?28:7)||z>=d.z+31||z+t<=d.z)continue
+   const left=vert?b:a,right=left+(vert?h:w),mid=vert?d.b:d.a
+   const l=Math.max(left,mid-d.span),r=Math.min(right,mid+d.span)
+   if(l>=r)continue
+   const part=(s,e,u,v)=>{if(e>s&&v>u)box(vert?a:s,vert?s:b,vert?w:e-s,vert?e-s:h,u,v-u,color,j+1)}
+   part(left,l,z,z+t);part(r,right,z,z+t)
+   part(l,r,z,d.z);part(l,r,d.z+31,z+t)
+   return
+  }
+  rawBox(a,b,w,h,z,t,color)
+ }
+ function mount(d){
+  const {a,b,n,m,span:s,color,z}=d
+  const fixed=(u,v,w,h,l,t,c)=>rawBox(a+Math.min(m*u,m*(u+w))+Math.min(n*v,n*(v+h)),b+Math.min(-n*u,-n*(u+w))+Math.min(m*v,m*(v+h)),n?h:w,n?w:h,z+l,t,c)
+  // Tableaux, seuil et profondeur visible pendant le changement de scène.
+  const length=s>13?s:s*2
+  for(const side of [-1,1]){
+   fixed(side<0?-s-1:s,-1.45,1,3,0,32,0xffefd3)
+   fixed(side<0?-s-1:s,0,1,length+2,0,31,0xcac9b6)
+  }
+  fixed(-s-1,-1.45,2*s+2,3,31,1,0xffefd3)
+  fixed(-s,0,2*s,length+2,-.08,.12,0xe5c79a)
+  fixed(-s,0,2*s,length+2,31,.1,0xffefd3)
+  fixed(-s,length+2,2*s,.2,0,31,0xa0bcbc)
+  fixed(-s,length+1.9,2*s,.1,0,8,0x558886)
+  fixed(-s,length+1.8,2*s,.1,8,.6,0xffe6ac)
+  fixed(-s,-1.45,2*s,1.7,.05,.07,0x81786e)
+  for(const dir of s>13?[1,-1]:[1]){
+   const hinge=-dir*s,u=dir>0?-s:s-length,offset=vertices.length
+   rawBox(u,-.52,length,.98,z,30.95,color)
+   rawBox(u+length*.22,-.62,length*.56,1.22,z+17,10,0xffefd6)
+   rawBox(u+length*.22+.48,-.68,length*.56-.96,1.35,z+17.5,9,0x6593a3)
+   rawBox(u+.55,-.59,length-1.1,1.15,z+.9,1.3,0x49555d)
+   rawBox(dir>0?u+length-4.6:u+1,-1.1,3.6,2.2,z+13,.75,0xffcb71)
+   const rest=new Float32Array(vertices.slice(offset)),buf=rest.slice()
+   for(let i=offset;i<vertices.length;i+=8){
+    const U=vertices[i],V=vertices[i+1]
+    vertices[i]=a+m*U+n*V;vertices[i+1]=b-n*U+m*V
+   }
+   movingLeaves.push({...d,offset,rest,buf,hinge,dir})
+  }
+ }
+ function rawBox(a,b,w,h,z,t,color){
   const p=[[a,b],[a+w,b],[a+w,b+h],[a,b+h]]
   for(let i=0;i<4;i++){
    const l=p[i],r=p[(i+1)%4]
@@ -2814,6 +2955,7 @@ function buildScene(isStair,capture=false){
   tile(a,b,w,h,z,color)
  }
  function sign(a,b,z,w,h,text,side=1,vertical=false){
+  if(z<31&&ports.some(d=>Math.abs((a-d.a)*d.n+(b-d.b)*d.m)<3&&Math.abs((a-d.a)*d.m-(b-d.b)*d.n)<d.span))z=32
   const r=row++
   ink.fillStyle=/Ascenseur|Escalier/.test(text)?'#243e7e':/Sortie|Accueil|Préau/.test(text)?'#126250':['#15485a','#155c69','#37477e','#904323','#155c69'][view]||'#15485a'
   ink.fillRect(0,r*64,512,64)
@@ -2839,7 +2981,7 @@ function buildScene(isStair,capture=false){
   for(const u of [x+.32,x+w-1.08])box(u,y,.76,.76,z,h,0xdbe4df)
  }
  function receptionFacade(){
-  box(287,104,263,186,0,89,0xb4bdc4)
+  box(287,104,263,164,0,89,0xb4bdc4);box(287,268,263,22,0,89,0xb4bdc4)
   box(284,101,269,192,89,3,0xe7edea)
   for(let z=2;z<89;z+=2)box(287,290,263,.35,z,.34,0x899597)
   for(let i=0;i<6;i++)box(287+52*i,290,4,5,0,94,0xeff3ed)
@@ -3193,7 +3335,7 @@ function buildScene(isStair,capture=false){
  function entrance(){
   const silver=0xcbc1b6, blue=0x146fae
   box(780,132,203,130,0,85,silver)
-  box(858,262,132,169,0,38,silver)
+  box(858,262,20,169,0,38,silver);box(878,262,112,169,0,38,silver)
   box(858,262,132,49,38,47,0x8297a2)
   for(let z=1;z<85;z+=2.2){
    box(779.5,132,.6,130,z,.36,0x879799)
@@ -3267,7 +3409,7 @@ function buildScene(isStair,capture=false){
  }
  function dining(){
   const metal=0xb6bac0,rail=0x839296
-  box(620,638,274,146,0,65,metal)
+  box(620,638,246,146,0,65,metal);box(866,638,28,146,0,65,metal)
   box(658,784,236,230,0,65,metal)
   box(617,635,277,149,65,3,0xe9e8e2)
   box(655,784,239,233,65,3,0xe9e8e2)
@@ -4557,7 +4699,7 @@ function buildScene(isStair,capture=false){
   box(603,629,291,7,6,1,0xdfc9ad)
   box(603,629,9,162,6,1,0xdfc9ad)
   box(454,444,2,2,69,2,0xfffae4)
-  box(413,295,13,2,39,2,0xfff3c1)
+  box(413,295,13,2,44,2,0xfff3c1)
   const gate=0x235448
   for(const [v,h] of [[474,11],[519,6],[543,6]]){
    box(385,v,10,h,0,31,0xf5f2e7)
@@ -4775,7 +4917,7 @@ function buildScene(isStair,capture=false){
    box(center-10,line-.55,20,1.1,0,32,0xecefe6)
    box(center-9,line-.7,18,1.4,0,31,color)
    box(center+side*5,line-.9,3,1.8,14,1,0xf6ce88)
-   if(code&&name===code)sign(center,line+side*1.35,21.2,7.6,5.1,name,side)
+   if(code&&name===code)sign(center,line+side*1.35,33,12,5.1,name,side)
    else if(view===1&&center>324&&center<521)sign(center,line+2,16,19,3.8,name,side)
    else if(room===workshop)sign(center,line+2,33,30,5,'01 · Arts plastiques',side)
    else sign(center,line+(view===1&&b<262?2:side),33,Math.min(w-2,name==='Salle Germain Brillant'?27:60,Math.max(14,name.length*2.7)),6,name,side)
@@ -4913,8 +5055,22 @@ function buildScene(isStair,capture=false){
    sign(stair.x,260,25,17,4.6,view===1?'↑ 1er étage':view===2?'↑ 2e   ↓ RDC':'↓ 1er étage',-1)
   }
  }
- if(!view&&!selected&&!isStair)for(let k=0;k<vertices.length;k+=8)vertices[k+2]+=alleyGrade(vertices[k])
+ for(const d of ports)mount(d)
+ if(!view&&!selected&&!isStair){
+  for(let k=0;k<vertices.length;k+=8)vertices[k+2]+=alleyGrade(vertices[k])
+  for(const d of movingLeaves)for(let k=2;k<d.buf.length;k+=8)d.buf[k]=vertices[d.offset+k]
+ }
  if(!gl){
+  dogLite=null
+  if(selected===ulis){
+   const body=[]
+   for(let i=0;i<vertices.length;i+=24)if(vertices[i+7]>=61&&vertices[i+7]<=70){
+    body.push(...vertices.slice(i,i+24))
+    vertices[i+6]=-10
+   }
+   const rest=new Float32Array(body)
+   dogLite={rest,buf:rest.slice()}
+  }
   meshLite=new Float32Array(vertices)
   cacheLite=null;sunLite=!view&&!selected&&!isStair?bakeSun(meshLite):null
   signsLite=new Uint32Array(ink.getImageData(0,0,512,Math.min(4096,Math.max(1,row*64))).data.buffer)
@@ -4947,7 +5103,8 @@ function renderEyes(){
   }
   sceneKey=key
  }
- let xStep=0,a=x,b=y,z=view===ADMIN?18.7:view||selected?19:24,heading=yaw,tilt=pitch
+ animateLeaves()
+ let xStep=0,a=x,b=y,z=selected===ulis?18:view===ADMIN?18.7:view||selected?19:24,heading=yaw,tilt=pitch
  if(isStair){
   const dir=crossing?.direction??flight.direction
   const t=crossing?easeStep(Math.min(1,(performance.now()-crossing.start)/850)):1
@@ -5007,7 +5164,7 @@ function renderEyes(){
    for(let d=1;d<targetDistance;d+=1){
     const u=a-d*cosine,v=b-d*sine
     const openBay=!view&&inside(u,v,[1090,320,197,128])
-    const blocked=selected?!walkable(u,v):openBay||view===1&&!selected&&inside(u,v,[324,342,197,75])?false:view===ADMIN?!adminClear(u,v,false):view?!walkable(u,v):buildings.some(([px,py,w,h])=>inside(u,v,[px,py,w,h]))
+    const blocked=selected===ulis?!(roomContains(ulis,u,v)&&u<638&&v>263&&v<340&&!furnished.get(ulis).items.some(item=>['lockers','store','atlas'].includes(item.k)&&inside(u,v,[item.x,item.y,item.l,item.d]))):selected?!walkable(u,v):openBay||view===1&&!selected&&inside(u,v,[324,342,197,75])?false:view===ADMIN?!adminClear(u,v,false):view?!walkable(u,v):buildings.some(([px,py,w,h])=>inside(u,v,[px,py,w,h]))
     if(blocked||mobileFollow&&!view&&!selected&&Math.hypot(u-1193,v-689)<9){
      space=mobileFollow&&view===ADMIN?Math.max(0,d-7):d-1
      break
@@ -5057,6 +5214,14 @@ function renderEyes(){
   const rise16=Math.min(12,distance16*.19)
   tilt+=Math.atan2(z-baseZ-2,distance16)-Math.atan2(z-baseZ-2+rise16,distance16)
   z+=rise16
+ }
+ if(selected===ulis&&visible&&!isStair){
+  // Conserver les pieds et la tête dans le cadre, même près des tables.
+  const range=Math.max(1,(bodyX-a)*Math.cos(heading)+(bodyY-b)*Math.sin(heading))
+  const feet=Math.atan2(baseZ-z,range),head=Math.atan2(baseZ+hero.size-z,range)
+  const middle=(head+feet)*.5
+  tilt=middle+.055+Math.max(-.1,Math.min(.1,pitch*.32))
+  focal=Math.min(focal,height*.20/Math.tan((head-feet)*.5))
  }
  if(!gl){
   windowScene(a,b,z,heading,tilt,focal,isStair)
@@ -5329,7 +5494,7 @@ function enterRoom(room){
  if(room===diningRoom){x=876;y=696;aim(Math.PI)}
  if(room===pavilion){x=402;y=1197;aim(Math.PI/2)}
  pitch=room===diningRoom?-.22:-.08
- if(furnished.has(room)){pitch=-.22;if(room[4]==='16')aim(yaw+.24);if(room===workshop)aim(-2.16);if(room[4]==='14')aim(-1.28);if(room===ulis){aim(2.18);pitch=-.42};if(room[4]==='CDI')aim(-1.63)}
+ if(furnished.has(room)){pitch=-.22;if(room[4]==='16')aim(yaw+.24);if(room===workshop)aim(-2.16);if(room[4]==='14')aim(-1.28);if(room===ulis){aim(2.18);pitch=-.19};if(room[4]==='CDI')aim(-1.63)}
  if(room[4]===tech)aim(-.31)
  if(room[4]==='Salle Germain Brillant')aim(x<600?-.59:Math.PI+.59)
  if(room[4]==='Surveillants'){x=room[0]+15;y=room[1]+4;aim(Math.PI/2);pitch=-.11}
