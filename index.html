@@ -1304,7 +1304,7 @@ function pawn(a,b){
 
 const lens=document.querySelector('#lens')
 function getCamera(){
- if(new URLSearchParams(location.search).get('lite')==='1')return null
+ if(new URLSearchParams(location.search).get('rendu')==='leger')return null
  for(const antialias of [true,false]){
   try{
    const context=lens.getContext('webgl',{antialias,alpha:true})
@@ -1845,7 +1845,7 @@ function extras15(){
    facing:moving?Math.atan2(43,dir*60)+(back?Math.PI:0):n.facing}
  })
 }
-function drawClass(eye){
+function drawClass(eye,raster){
  const visitors=extras15(),base=classHere()
 
  const group=visitors?[...(base||[]),...visitors]:base?[...base,...bellGroup16()]:null
@@ -1862,11 +1862,12 @@ function drawClass(eye){
   const between=easeStep(Math.max(0,Math.min(1,(reach-depth)/11)))
   const across=easeStep(Math.max(0,Math.min(1,(16-side)/10)))
   const opacity=(n.alpha16??1)*easeStep(Math.max(0,Math.min(1,(depth-6)/12)))*(1-.91*between*across)
-  if(opacity<.01)continue
+  if(opacity<(raster?.28:.01))continue
   schoolModel(verts,n,time)
   ranges.push([offset,verts.length/8-offset,opacity,depth])
  }
  if(!verts.length)return
+ if(raster){raster(verts);return}
  if(!kidsBuffer)kidsBuffer=gl.createBuffer()
  bindMesh(kidsBuffer)
  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.DYNAMIC_DRAW)
@@ -2567,12 +2568,82 @@ lite.hidden=true;lite.setAttribute('aria-label','Visite 3D légère · Glisser p
 lens.after(lite)
 const pen=lite.getContext('2d',{alpha:false})
 let meshLite,depthLite,pixelsLite,signsLite
+// Ombres projetées depuis les volumes du collège, calculées une fois par scène.
+let sunLite,cacheLite,sunModeLite
+function bakeSun(V){
+ sunModeLite=golden;const map=document.createElement('canvas');map.width=1800;map.height=1370
+ const c=map.getContext('2d')
+ c.fillStyle='#111'
+ for(let i=0;i<V.length;i+=24){
+  if(V[i+6]<-1||Math.max(V[i+2],V[i+10],V[i+18])<4)continue
+  c.beginPath()
+  for(let k=i;k<i+24;k+=8)c.lineTo(V[k]+V[k+2]*(golden?1.5:.56),V[k+1]-V[k+2]*(golden?.88:.45))
+  c.fill()
+ }
+ return c.getImageData(0,0,1800,1370).data
+}
+function shadeLite(W,H,F,co,si,ct,st,a,b,z,sky,depth,out){
+ const rgb=pixelsLite.data
+ for(let j=0,k=0;j<H;j++){
+  const t=(H*.5-j)/F,front=ct-t*st,up=st+t*ct
+  for(let i=0;i<W;i++,k++){
+   const q=depth[k]
+   if(!q)continue
+   const D=1/q,side=(i-W*.5)/F
+   const X=a+(co*front-si*side)*D,Y=b+(si*front+co*side)*D,Z=z+up*D
+   const seed=Math.imul((X*.68|0),73856093)^Math.imul((Y*.68|0),19349663)^Math.imul((Z*.68|0),83492791)
+   const grain=((seed>>>8)&15)-7
+   const shade=sky&&Z<1&&X>=0&&X<1800&&Y>=0&&Y<1370&&sunLite[4*((Y|0)*1800+(X|0))+3]>70
+   const edge=(i&&depth[k-1]>q*1.065)||(j&&depth[k-W]>q*1.065)
+   const l=(edge?.72:1)*(shade?.76:1.04)
+   const idx=k*4
+   let r=rgb[idx],g=rgb[idx+1],b0=rgb[idx+2]
+   if(sky&&r===193&&g===150&&b0===127){
+    const seam=D<F*.62&&(Math.abs(X-Math.round(X/22)*22)<.29||Math.abs(Y-Math.round(Y/16)*16)<.29)
+    const v=seam?-23:((Math.floor(X/22)*31+Math.floor(Y/16)*19)&7)
+    r=230+v;g=197+v;b0=141+v
+    if(shade){r-=42;g-=11;b0+=22}
+   }else if(sky&&b0>r*1.35&&g>r*1.25&&Z>5&&Z<140){
+    const glint=((X+Z*.67+Y)%30+30)%30<4?30:0
+    r=r*.65+glint;g=g*.78+glint;b0=b0*.85+glint
+   }
+   const m=(r+g+b0)/3
+   const mist=sky?Math.min(.38,D*.00039):0
+   const base=grain*.68-m*.14
+   rgb[idx]=((r*1.14+base)*l+(golden?17:5))*(1-mist)+mist*206
+   rgb[idx+1]=((g*1.14+base)*l+(golden?-5:2))*(1-mist)+mist*225
+   rgb[idx+2]=((b0*1.14+base)*l+(shade?17:golden?-9:0))*(1-mist)+mist*245
+  }
+ }
+}
+function skyLite(W,H,F,heading,tilt){
+ const horizon=H*.5+F*Math.tan(Math.max(-1,Math.min(1,tilt)))
+ const gradient=pen.createLinearGradient(0,horizon-F*.66,0,horizon+F*.08)
+ gradient.addColorStop(0,golden?'#673c9f':'#0a9ade')
+ gradient.addColorStop(.63,golden?'#ff7379':'#58cef0')
+ gradient.addColorStop(1,golden?'#ffce68':'#ffefd0')
+ pen.fillStyle=gradient;pen.fillRect(0,0,W,H)
+ for(let n=0;n<30;n++){
+  const angle=n*2.39996-heading,delta=Math.atan2(Math.sin(angle),Math.cos(angle))
+  if(Math.abs(delta)>1.3)continue
+  const x=W*.5+F*Math.tan(delta),y=horizon-F*(.07+.28*((n*37)%23)/23)
+  const s=Math.max(1,Math.round(F*(.011+n%3*.002)))
+  pen.fillStyle=golden?'#ff997b':'#ffdda0'
+  pen.fillRect(x-9*s,y,18*s,1.5*s)
+  pen.fillStyle=golden?'#ffc18a':'#fff6d8'
+  for(let i=-9;i<=9;i++){
+   const h=Math.round(Math.max(0,4-Math.abs(i+3)*.65,2.7-Math.abs(i-4)*.68))
+   pen.fillRect(x+i*s,y-h*s,s+1,h*s+1)
+  }
+ }
+ return new Uint32Array(pen.getImageData(0,0,W,H).data.buffer)
+}
 function prepareLite(){
  sceneKey='';meshLite=null
  atlas=document.createElement('canvas');atlas.width=512;atlas.height=4096
 }
 function drawLite(a,b,z,heading,tilt,focal,visible,bodyX,bodyY,groundZ,avatarHeading,isStair,hallMix){
- const ratio=Math.min(1,660/Math.max(width,height))
+ const ratio=Math.min(1.35,Math.min(pref15.light15?660:1000,Math.sqrt((pref15.light15?245000:510000)*Math.max(width,height)/Math.min(width,height)))/Math.max(width,height))
  const W=Math.max(1,Math.round(width*ratio)),H=Math.max(1,Math.round(height*ratio))
  if(!pixelsLite||lite.width!==W||lite.height!==H){
   lite.width=W;lite.height=H
@@ -2582,10 +2653,6 @@ function drawLite(a,b,z,heading,tilt,focal,visible,bodyX,bodyY,groundZ,avatarHea
  depth.fill(0)
  const co=Math.cos(heading),si=Math.sin(heading),ct=Math.cos(tilt),st=Math.sin(tilt),F=focal*ratio
  const sky=!view&&!selected&&!isStair
- for(let j=0;j<H;j++){
-  const t=j/H
-  out.fill(sky?0xff000000|((243+7*t)<<16)|((176+65*t)<<8)|(85+158*t):0xffe6efef,j*W,(j+1)*W)
- }
  function triangle(A,B,C,color,sign){
   const ax=A.X,ay=A.Y,bx=B.X,by=B.Y,cx=C.X,cy=C.Y
   const x0=Math.max(0,Math.ceil(Math.min(ax,bx,cx))),x1=Math.min(W-1,Math.floor(Math.max(ax,bx,cx)))
@@ -2605,7 +2672,9 @@ function drawLite(a,b,z,heading,tilt,focal,visible,bodyX,bodyY,groundZ,avatarHea
    }
   }
  }
- const V=meshLite,near=1.1,P=[{},{},{}],poly=[]
+ const near=1.1
+ function raster(V){
+ const P=[{},{},{}],poly=[]
  for(let i=0;i<V.length;i+=24){
   if(V[i+6]<-1)continue
   let mask=31
@@ -2629,6 +2698,21 @@ function drawLite(a,b,z,heading,tilt,focal,visible,bodyX,bodyY,groundZ,avatarHea
   const color=0xff000000|(Math.min(255,V[i+5]*255)<<16)|(Math.min(255,V[i+4]*255)<<8)|Math.min(255,V[i+3]*255)
   for(let j=2;j<poly.length;j++)triangle(poly[0],poly[j-1],poly[j],color,V[i+6]>=0&&V[i+7]>=0&&V[i+7]<1)
  }
+ }
+ const stamp=[W,H,a,b,z,heading,tilt,F,hallMix,bodyY,golden].join('|')
+ if(cacheLite?.stamp===stamp){
+  out.set(cacheLite.out);depth.set(cacheLite.depth)
+ }else{
+  if(sky&&sunModeLite!==golden)sunLite=bakeSun(meshLite)
+  if(sky)out.set(skyLite(W,H,F,heading,tilt))
+  else out.fill(0xffe6efef)
+  raster(meshLite)
+  shadeLite(W,H,F,co,si,ct,st,a,b,z,sky,depth,out)
+  if(cacheLite?.out.length!==out.length)cacheLite={out:out.slice(),depth:depth.slice()}
+  else {cacheLite.out.set(out);cacheLite.depth.set(depth)}
+  cacheLite.stamp=stamp
+ }
+ drawClass([a,b,z,heading,tilt,focal],raster)
  pen.putImageData(pixelsLite,0,0)
  if(visible){
   const [index,flip]=poseClara(avatarHeading-heading,posed||walkAmount||crossing)
@@ -2649,7 +2733,7 @@ lens.addEventListener('webglcontextlost',e=>{
 lens.addEventListener('webglcontextrestored',()=>{
  gl=getCamera()
  if(!setupCamera(true))prepareLite()
- else {meshLite=signsLite=pixelsLite=depthLite=null;flatOnly=false}
+ else {cacheLite=sunLite=meshLite=signsLite=pixelsLite=depthLite=null;flatOnly=false}
  draw()
 })
 function buildScene(isStair,capture=false){
@@ -4780,6 +4864,7 @@ function buildScene(isStair,capture=false){
  if(!view&&!selected&&!isStair)for(let k=0;k<vertices.length;k+=8)vertices[k+2]+=alleyGrade(vertices[k])
  if(!gl){
   meshLite=new Float32Array(vertices)
+  cacheLite=null;sunLite=!view&&!selected&&!isStair?bakeSun(meshLite):null
   signsLite=new Uint32Array(ink.getImageData(0,0,512,Math.min(4096,Math.max(1,row*64))).data.buffer)
   return
  }
@@ -5109,7 +5194,7 @@ for(const key of ['onpointerdown','onpointermove','onpointerup','onpointercancel
 eyes.onclick=()=>{
  if(crossing)return
  stop()
- if(flatOnly){location.assign(location.pathname+'?lite=1');return}
+ if(flatOnly){location.assign(location.pathname+'?rendu=leger');return}
  if(!first){follow=false;pitch=0}
  first=!first
  touring=true
@@ -6676,7 +6761,7 @@ function quality17(now,gap){
 }
 function fade17(){
  if(!reduced.matches&&running17&&!pref15.light15){
-  const el=first?lens:canvas
+  const el=first?(gl?lens:lite):canvas
   el.animate([{opacity:.55},{opacity:1}],{duration:280,easing:'ease-out'})
  }
 }
