@@ -120,11 +120,11 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 #stick{display:none}
 #pad.touch{left:calc(14px + env(safe-area-inset-left,0px));bottom:12px;display:block;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #pad.touch button{display:none}
-#pad.touch #stick{display:grid;place-items:center;position:relative;width:clamp(104px,31vmin,136px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#0c294096 48%,#112c48b8 70%);box-shadow:inset 0 0 0 2px #fffcebda,0 2px 6px #10253360;touch-action:none}
+#pad.touch #stick{display:grid;place-items:center;position:relative;width:clamp(118px,35vmin,152px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#0c294096 48%,#112c48b8 70%);box-shadow:inset 0 0 0 2px #fffcebda,0 2px 6px #10253360;touch-action:none}
 #stick svg{position:absolute;width:100%;height:100%;pointer-events:none}
 #stick i{display:block;width:40%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 22%,#fff5b4,#ffc44d 60%,#df8725);box-shadow:0 3px 0 #16364c,0 5px 9px #0e233780,inset 0 0 0 2px #fff6cf;pointer-events:none}
 #stick.active{outline:2px solid #ffc44d}
-@media(max-height:400px){#pad.touch{bottom:7px}#pad.touch #stick{width:98px}}
+@media(max-height:400px){#pad.touch{bottom:7px}#pad.touch #stick{width:112px}}
 </style>
 <header><div><strong>Collège Jean Jaurès</strong> <small>Gençay · La rentrée de Jeanne</small></div>
 <nav aria-label="Vues"></nav><div id="switch"><button id="visitRooms" aria-haspopup="dialog">Pièces</button><button id="cameraButton">Caméra</button><button id="eyes">Jeanne</button><button id="mode">Plan</button></div></header>
@@ -3800,16 +3800,22 @@ function advanceBy(mx,my){
 }
 function moveEyes(seconds){
  const held=key=>Number(keys.has(key)||Array.from(walking.values()).includes(key))
- const turn=joyX||held('ArrowRight')-held('ArrowLeft')
+ const steering=finger!==null
+ const turn=steering?joyX*(.48+.52*Math.abs(joyX)):held('ArrowRight')-held('ArrowLeft')
  const forward=-joyY||held('ArrowUp')-held('ArrowDown')
  const side=held('KeyE')-held('KeyQ')
  drive=forward||side?approach(drive,1,16,seconds):0
- spin=turn?approach(spin*turn<0?0:spin,turn,15,seconds):0
- if(!(turn||forward||side)){
+ // Sur écran tactile, amortir les inversions sans ralentir la rotation maximale.
+ if(steering){
+  spin=approach(spin,turn,turn===0?24:10,seconds)
+  if(!turn&&Math.abs(spin)<.008)spin=0
+ }else spin=turn?approach(spin*turn<0?0:spin,turn,15,seconds):0
+ if(!(spin||forward||side)){
   if(walkAmount||armMoving&&follow&&!onHelix()){walkAmount=0;draw()}
   return
  }
  yaw+=spin*seconds*1.72
+ if(steering&&spin&&!forward&&!side)facing+=spin*seconds*1.72
  const speed=drive*seconds*(selected||view===ADMIN?40:view?77:155)/Math.max(1,Math.hypot(forward,side))
  const a=x+speed*(forward*Math.cos(yaw)-side*Math.sin(yaw))
  const b=y+speed*(forward*Math.sin(yaw)+side*Math.cos(yaw))
@@ -3831,7 +3837,7 @@ function moveEyes(seconds){
  const travel=Math.hypot(x-oldX,y-oldY)
  if(travel>.001){
   const delta=yaw+Math.atan2(side,forward)-facing
-  facing+=Math.atan2(Math.sin(delta),Math.cos(delta))*approach(0,1,22,seconds)
+  facing+=Math.atan2(Math.sin(delta),Math.cos(delta))*approach(0,1,steering?14:22,seconds)
   stride+=travel*(selected||view===ADMIN?.18:view?.095:.048)
  }
  crossShelter()
@@ -4453,7 +4459,7 @@ function animate(now){
   const step=distance*drive/Math.max(1,length)
   const beforeX=x,beforeY=y
   const rotation=Math.atan2(vy,vx)-facing
-  facing+=Math.atan2(Math.sin(rotation),Math.cos(rotation))*approach(0,1,24,seconds)
+  facing+=Math.atan2(Math.sin(rotation),Math.cos(rotation))*approach(0,1,finger!==null?14:24,seconds)
   if(!advanceBy(step*vx,step*vy)){
    const moved=Math.hypot(x-beforeX,y-beforeY)
    walkAmount=!reduced.matches&&moved>.001?1:0
