@@ -2117,14 +2117,16 @@ function paintScene(uniform,visible,exterior,info,eye){
   use(4,solarTarget.tex)
  }
  start(0,screenTarget.fb,w,h)
- gl.drawArrays(gl.TRIANGLES,0,worldVertices)
+ drawDoorScene(uniform)
  if(visible)drawFaded(worldVertices,count-worldVertices,heroAlpha)
  drawClass(eye)
  start(1,null,w,h)
  use(3,screenTarget.tex)
  gl.drawArrays(gl.TRIANGLES,count,3)
 }
+let doorBuffer=null,doorUpload=null
 function initCamera(){
+ doorBuffer=doorUpload=null
  screenTarget=solarTarget=viewTarget=campusMesh=null;windowKey=''
  kidsBuffer=null;program=gl.createProgram()
  function attach(type,source){
@@ -2285,6 +2287,7 @@ function initCamera(){
 uniform float styleB,pass;
  uniform sampler2D painted,shadeMap,garden;
  uniform vec3 wallPlane,cutPlane,bay;
+ uniform vec4 doorPlane,doorPass;
  uniform float livePane;
  uniform vec2 resolution,focal;
  uniform vec4 axes;
@@ -2414,6 +2417,19 @@ uniform float styleB,pass;
    if(tex.x>-.5)discard;
   }
   float depth=.17+.068*log2(1.+dist);
+  if(doorPass.z>.5){
+   vec2 norm=doorPlane.zw;
+   float gap=dot(doorPlane.xy-camera.xy,norm),beyond=dot(world.xy-doorPlane.xy,norm);
+   vec3 hit=camera+(world-camera)*(gap/max(.001,gap+beyond));
+   bool opening=abs(dot(hit.xy-doorPlane.xy,vec2(norm.y,-norm.x)))<doorPass.y&&hit.z>doorPass.x&&hit.z<doorPass.x+31.;
+   if(doorPass.z<1.5){
+    if(opening&&beyond> -min(5.,gap*.65))discard;
+   }else{
+    if(!opening||beyond<.05)discard;
+    vec3 surfaceColor=color*(.97+.045*noise(floor(world.xy*2.)+floor(world.z)));
+    gl_FragColor=vec4(mix(surfaceColor,vec3(.69,.82,.86),doorPass.w*smoothstep(140.,980.,dist)*.55),depth);return;
+   }
+  }
   if(tex.x< -1.2&&tex.x> -1.4){
    vec2 f=fract(vec2(world.x+world.y,world.z)/vec2(2.4,3.8));
    if(dist>370.||min(f.x,f.y)>.07)discard;
@@ -2845,6 +2861,25 @@ function drawLite(a,b,z,heading,tilt,focal,visible,bodyX,bodyY,groundZ,hero,isSt
  depth.fill(0)
  const co=Math.cos(heading),si=Math.sin(heading),ct=Math.cos(tilt),st=Math.sin(tilt),F=focal*ratio
  const sky=!view&&!selected&&!isStair
+ let doorDepth=null,layer=0,limit=1
+ function doorMask(){
+  const {a:u,b:v,n,m,span,floor}=portal
+  const factor=1+.08*hallMix,eyeY=(b+.08*hallMix*bodyY)/factor
+  const gap=(u-a)*n+(v-eyeY)*m
+  if(gap<=.1)return
+  limit=gap/(gap-Math.min(5,gap*.65))
+  doorDepth=new Float32Array(W*H)
+  for(let j=0;j<H;j++){
+   const sy=(j-H*.5)/F,front=ct+sy*st,dz=st-sy*ct
+   for(let i=0;i<W;i++){
+    const sx=(i-W*.5)/F,dx=co*front-si*sx,dy=(si*front+co*sx)/factor
+    const q=(n*dx+m*dy)/gap
+    if(q<=0||Math.abs(((a-u)*m-(eyeY-v)*n)*q+dx*m-dy*n)>=span*q)continue
+    const rise=(z-floor)*q+dz
+    if(rise>0&&rise<31*q)doorDepth[j*W+i]=q
+   }
+  }
+ }
  function triangle(A,B,C,color,sign){
   const ax=A.X,ay=A.Y,bx=B.X,by=B.Y,cx=C.X,cy=C.Y
   const x0=Math.max(0,Math.ceil(Math.min(ax,bx,cx))),x1=Math.min(W-1,Math.floor(Math.max(ax,bx,cx)))
@@ -2859,6 +2894,8 @@ function drawLite(a,b,z,heading,tilt,focal,visible,bodyX,bodyY,groundZ,hero,isSt
     if(u<-.00001||v<-.00001||u+v>1.00001)continue
     const l=u*A.q,m=v*B.q,n=(1-u-v)*C.q,q=l+m+n
     if(q<depth[k])continue
+    if(layer===1&&doorDepth&&q<doorDepth[k]*limit)continue
+    if(layer===2&&(!doorDepth||q>=doorDepth[k]))continue
     depth[k]=q
     out[k]=sign?signsLite[(((l*A.v+m*B.v+n*C.v)*4096/q)|0)*512+(((l*A.u+m*B.u+n*C.u)*512/q)|0)]||color:color
    }
@@ -2901,7 +2938,16 @@ function drawLite(a,b,z,heading,tilt,focal,visible,bodyX,bodyY,groundZ,hero,isSt
   if(sky&&sunModeLite!==golden)sunLite=bakeSun(meshLite)
   if(sky)out.set(skyLite(W,H,F,heading,tilt))
   else out.fill(0xffe6efef)
-  raster(meshLite)
+  if(portal){
+   doorMask()
+   if(doorDepth&&portal.outside){
+    const skyView=skyLite(W,H,F,heading,tilt)
+    for(let i=0;i<doorDepth.length;i++)if(doorDepth[i])out[i]=skyView[i]
+   }
+   layer=1;raster(meshLite.subarray(0,doorStart))
+   layer=2;raster(portal.mesh)
+   layer=0;raster(meshLite.subarray(doorStart))
+  }else raster(meshLite)
   shadeLite(W,H,F,co,si,ct,st,a,b,z,sky,depth,out)
   if(cacheLite?.out.length!==out.length)cacheLite={out:out.slice(),depth:depth.slice()}
   else {cacheLite.out.set(out);cacheLite.depth.set(depth)}
@@ -2991,13 +3037,107 @@ lens.addEventListener('webglcontextrestored',()=>{
  draw()
 })
 // Encadrements partagés par les deux moteurs. La normale pointe vers la pièce suivante.
-let movingLeaves=[]
+let movingLeaves=[],doorStart=0,portal=null,doorAtlas=null
+const doorCache=new Map()
+function otherSide(d){
+ const {a,b,n,m}=d
+ // Coordonnées du seuil opposé et normale dans le sens de la marche.
+ if(selected){
+  if(selected===diningRoom)return [0,null,n?896:a,b,n,m,23]
+  if(selected===pavilion)return [0,null,a,b,n,m]
+  if(view===ADMIN||wcBays.includes(selected)){
+   const i=adminPreviews.indexOf(selected),w=wcBays.indexOf(selected)
+   if(i>=0){const [u,v,h,k]=adminDoors[i];return [ADMIN,null,u,v,-h,-k]}
+   if(w===0||w===1)return [0,null,w?1280:1097,402,w?-1:1,0]
+   return null
+  }
+  if(a===807&&view===1&&(selected[4]===tech||selected[4]==='08'))return [1,rooms[1].find(r=>r[4]===(m===1?'08':tech)),807,m===1?280:279,n,m]
+  if(separate(selected))return null
+  return [view,null,selected[4]==='CPE'?plaque(selected)[0]:a,b,n,m]
+ }
+ if(!view){
+  if(a===418)return [ADMIN,null,448,349,n,m]
+  if(a===853)return [1,null,121,240,n,m]
+  if(a===402||a===549)return [0,pavilion,a,b,n,m]
+  if(a===1097||a===1280){
+   const r=wcBays[a===1097?0:1];return [0,r,r[0]+r[2]/2,r[1]+r[3],0,-1]
+  }
+  return [0,diningRoom,n?894:a,b,n,m]
+ }
+ if(view===ADMIN){
+  if(a===448)return [0,null,418,295,n,m]
+  const r=adminPreviews[adminDoors.findIndex(([u,v])=>u===a&&v===b)]
+  return r?[view,r,r[0]+r[2]/2,r[1]+r[3],0,-1]:null
+ }
+ if(view===1&&n===-1)return [0,null,853,286,n,m]
+ const r=rooms[view].find(r=>!separate(r)&&!reserved(r)&&plaques(r).some(([u,v])=>a===u&&b===v))
+ return r?[view,r,r[4]==='CPE'?r[0]+25:a,b,n,m]:null
+}
+function adjacentMesh(d,to){
+ const [level,room,u,v,h,k,height=0]=to
+ const key=[view,selected?.[4],d.a,d.b,level,room?.[4],u,v,golden].join('/')
+ if(doorCache.has(key))return doorCache.get(key)
+ const old=[view,selected,atlas,x,y],out=[],outside=!level&&!room
+ const floor=d.z+(!view&&!selected?alleyGrade(d.a):0)
+ try{
+  view=level;selected=room;x=u+h*10;y=v+k*10
+  if(!doorAtlas){doorAtlas=document.createElement('canvas');doorAtlas.width=512;doorAtlas.height=4096}
+  atlas=doorAtlas
+  const mesh=buildScene(false,'door'),base=height+(outside?alleyGrade(u):0)
+  for(let i=0;i<mesh.length;i+=24){
+   if(mesh[i+6]<-1||mesh[i+6]>=0||mesh[i+7]>1)continue
+   let lo=Infinity,hi=-Infinity,left=Infinity,right=-Infinity
+   for(let j=i;j<i+24;j+=8){
+    const dx=mesh[j]-u,dy=mesh[j+1]-v,p=h*dx+k*dy,q=k*dx-h*dy
+    lo=Math.min(lo,p);hi=Math.max(hi,p);left=Math.min(left,q);right=Math.max(right,q)
+   }
+   if(hi<.1||lo>1100||left>hi*4+32||right< -hi*4-32)continue
+   if(hi<6&&hi-lo<.1&&left<d.span+1&&right> -d.span-1)continue
+   for(let j=i;j<i+24;j+=8){
+    const dx=mesh[j]-u,dy=mesh[j+1]-v,p=h*dx+k*dy,q=k*dx-h*dy
+    out.push(d.a+d.n*p+d.m*q,d.b+d.m*p-d.n*q,floor+mesh[j+2]-base,mesh[j+3],mesh[j+4],mesh[j+5],-1,-2)
+   }
+  }
+ }finally{[view,selected,atlas,x,y]=old}
+ const result={mesh:new Float32Array(out),outside,floor}
+ while(doorCache.size>=4)doorCache.delete(doorCache.keys().next().value)
+ doorCache.set(key,result)
+ return result
+}
+function prepareDoor(a,b,heading){
+ portal=null
+ let score=Infinity
+ for(const d of movingLeaves){
+  if(!d.last)continue
+  const f=(d.a-a)*d.n+(d.b-b)*d.m
+  if(f<.5)continue
+  const distance=Math.hypot(d.a-x,d.b-y)
+  if(distance>=score)continue
+  const to=otherSide(d)
+  if(!to)continue
+  score=distance;portal={...d,...adjacentMesh(d,to)}
+ }
+}
+function drawDoorScene(uniform){
+ if(!portal){gl.drawArrays(gl.TRIANGLES,0,worldVertices);return}
+ const {a,b,n,m,floor,span,mesh,outside}=portal
+ gl.uniform4f(uniform('doorPlane'),a,b,n,m)
+ const mode=t=>gl.uniform4f(uniform('doorPass'),floor,span,t,outside?1:0)
+ mode(1);gl.drawArrays(gl.TRIANGLES,0,doorStart/8)
+ if(!doorBuffer)doorBuffer=gl.createBuffer()
+ bindMesh(doorBuffer)
+ if(doorUpload!==mesh){gl.bufferData(gl.ARRAY_BUFFER,mesh,gl.STATIC_DRAW);doorUpload=mesh}
+ mode(2);gl.drawArrays(gl.TRIANGLES,0,mesh.length/8)
+ bindMesh(roomMesh);mode(0)
+ gl.drawArrays(gl.TRIANGLES,doorStart/8,worldVertices-doorStart/8)
+}
+
 function doorwayList(){
  const list=[]
  const add=(a,b,n,m,span=9,color=0x218b90,z=0)=>list.push({a,b,n,m,span,color,z})
  if(selected){
   const [a,b,w,h,name]=selected
-  if(selected===ulis)return list // battant déjà rabattu contre le mur
+  if(selected===ulis){add(627,262,0,-1);return list}
   if(selected===pavilion){add(402,1185,0,-1);add(549,1248,1,0,12)}
   else if(selected===diningRoom){for(const y of mealExits)add(894,y,1,0,10,0x31798b);add(817,1014,0,1,7,0x31798b)}
   else if(view===ADMIN||separate(selected))add(a+w/2,b+h,0,1,Math.min(9,w/2-2))
@@ -3008,7 +3148,7 @@ function doorwayList(){
   adminDoors.forEach(([a,b,n,m],i)=>{if(i!==3&&!reserved(adminPreviews[i]))add(a,b,n,m,10,i===2?0xe2a831:0x718990)})
  }else if(!view){
   add(817,1014,0,-1,7,0x31798b,23);add(402,1185,0,1,9,0x287a82);add(549,1248,-1,0,12)
-  add(418,295,0,-1,18,0x2279a7)
+  add(418,295,0,-1,18,0x2279a7);add(1097,402,-1,0,8);add(1280,402,1,0,8)
   add(853,286,1,0,19,0x19588f)
   for(const y of mealExits)add(896,y,-1,0,10,0x387996,23)
  }else{
@@ -3020,10 +3160,18 @@ function doorwayList(){
  return list
 }
 function animateLeaves(){
+ // Une seule destination rendue à la fois, même entre deux battants proches.
+ let nearest=null,metric=Infinity
+ for(const d of movingLeaves){
+  const front=(d.a-x)*d.n+(d.b-y)*d.m,side=Math.abs((d.a-x)*d.m-(d.b-y)*d.n)
+  if(front<0||front>=29||side>=d.span+10)continue
+  const score=front+side*1.35
+  if(score<metric){nearest=d;metric=score}
+ }
  for(const leaf of movingLeaves){
   const {a,b,n,m,span,offset,rest,buf,hinge,dir}=leaf
   const side=Math.abs((x-a)*m-(y-b)*n),dist=Math.abs((x-a)*n+(y-b)*m)
-  const open=easeStep(Math.min(1,Math.max(0,(29-dist)/17)))*easeStep(Math.min(1,Math.max(0,(span+10-side)/10)))
+  const open=nearest?.a===a&&nearest.b===b?easeStep(Math.min(1,Math.max(0,(29-dist)/17)))*easeStep(Math.min(1,Math.max(0,(span+10-side)/10))):0
   if(open===leaf.last)continue
   leaf.last=open
   const arc=open*1.54,cs=Math.cos(arc),sn=Math.sin(arc)
@@ -3053,7 +3201,7 @@ function buildScene(isStair,capture=false){
  function tile(a,b,w,h,z,color){
   quad([a,b,z],[a+w,b,z],[a+w,b+h,z],[a,b+h,z],color)
  }
- const ports=isStair||capture?[]:doorwayList()
+ const preview=capture==='door',ports=isStair||capture===true?[]:doorwayList()
  if(!capture)movingLeaves=[]
  // Découper les parements et les plinthes au droit du passage.
  function box(a,b,w,h,z,t,color,index=0){
@@ -3074,33 +3222,10 @@ function buildScene(isStair,capture=false){
  function mount(d){
   const {a,b,n,m,span:s,color,z}=d
   const fixed=(u,v,w,h,l,t,c)=>rawBox(a+Math.min(m*u,m*(u+w))+Math.min(n*v,n*(v+h)),b+Math.min(-n*u,-n*(u+w))+Math.min(m*v,m*(v+h)),n?h:w,n?w:h,z+l,t,c)
-  // Tableaux, seuil et profondeur visible pendant le changement de scène.
   const length=s>13?s:s*2
-  for(const side of [-1,1]){
-   fixed(side<0?-s-1:s,-1.45,1,3,0,32,0xffefd3)
-   fixed(side<0?-s-1:s,0,1,length+2,0,31,0xcac9b6)
-  }
+  for(const side of [-1,1])fixed(side<0?-s-1:s,-1.45,1,3,0,32,0xffefd3)
   fixed(-s-1,-1.45,2*s+2,3,31,1,0xffefd3)
-  fixed(-s,0,2*s,length+2,-.08,.12,0xe5c79a)
-  fixed(-s,0,2*s,length+2,31,.1,0xffefd3)
-  if(selected===diningRoom&&n){
-   if(gl)fixed(-s,length+2,2*s,.2,0,31,0x7094a8)
-   else{
-    // Vue simplifiée de la cour pour le moteur sans WebGL.
-    fixed(-s,length+2,2*s,.2,0,31,0x93d7f0)
-    fixed(-s,length+1.6,2*s,.2,0,15,0xcab99c)
-    for(let i=0;i<8;i++)fixed(-s+2.5*i,length+1.2,2.52,.3,14,2+i%3,0x497e62)
-    if(b===696){
-     fixed(-.25,length+1,.5,.2,8,11,0x394751)
-     fixed(-2,length+.7,4,.2,17,3,0xfffcde)
-     fixed(-1,length+.5,2,.1,17,.4,0xe66b43)
-    }
-   }
-  }else{
-  fixed(-s,length+2,2*s,.2,0,31,0xa0bcbc)
-  fixed(-s,length+1.9,2*s,.1,0,8,0x558886)
-  fixed(-s,length+1.8,2*s,.1,8,.6,0xffe6ac)
-  }
+  fixed(-s,-1,2*s,5,-.1,.12,0xe5c79a)
   fixed(-s,-1.45,2*s,1.7,.05,.07,0x81786e)
   for(const dir of s>13?[1,-1]:[1]){
    const hinge=-dir*s,u=dir>0?-s:s-length,offset=vertices.length
@@ -5142,6 +5267,22 @@ function buildScene(isStair,capture=false){
    box(u-.1,221,1.2,38,10,32,0x9acadd)
    box(u-.2,239,1.4,2,10,32,0xf3f4e9)
   }
+  // Joints du sol communs au couloir et à la vue depuis chaque classe.
+  for(let i=1;i<5;i++)tile(start,218+i*8.8,span,.22,.025,0xd1ae8d)
+  for(let u=start+8;u<end;u+=17.5)tile(u,218,.22,44,.03,0xd1ae8d)
+  // Quelques travaux d'élèves sur les portions pleines face aux salles.
+  for(const u of (view===1?[627]:view===2?[338,423,494,590]:[351,482,577])){
+   if(rooms[view].some(r=>r[1]<220&&plaques(r).some(([p])=>Math.abs(p-u)<23)))continue
+   box(u-11,218.15,22,.55,14,12,0x6a5246)
+   box(u-10.5,218.71,21,.14,14.5,11,0xc79962)
+   for(let i=0;i<3;i++){
+    const t=u-9.6+i*6.6,z=15.3+(i%2)*.7
+    box(t,218.9,5.7,.12,z,8.5,0xfffae7)
+    box(t+.45,219.05,4.8,.12,z+2.3,4.8,[0x418fa2,0xf5bd4a,0x778960][i])
+    box(t+1,219.19,1.8,.1,z+4,2.1,0xffe6a3)
+    box(t+.5,219.04,3.8,.1,z+.8,.4,0x566373)
+   }
+  }
   const tone=a=>view===1?0x6bc3b6:view===2?0xff9951:a<480?0xf4db9d:0x5dc2bc
   for(const b of [217,262]){
    for(let a=start;a<end;a+=2){
@@ -5375,10 +5516,21 @@ function buildScene(isStair,capture=false){
    }
   }
  }
+ if(preview){
+  for(const d of ports){
+   const {a,b,n,m,span:s,z,color}=d
+   if(Math.hypot(a-x,b-y)<13)continue
+   rawBox(a-(n?.45:s),b-(n?s:.45),n?.9:2*s,n?2*s:.9,z,31,color)
+   rawBox(a-(n?.56:s*.53),b-(n?s*.53:.56),n?1.12:s*1.06,n?s*1.06:1.12,z+17,10,0x6994a8)
+  }
+  if(!view&&!selected)for(let k=0;k<vertices.length;k+=8)vertices[k+2]+=alleyGrade(vertices[k])
+  return vertices
+ }
+ if(!capture)doorStart=vertices.length
  for(const d of ports)mount(d)
  if(!view&&!selected&&!isStair){
   for(let k=0;k<vertices.length;k+=8)vertices[k+2]+=alleyGrade(vertices[k])
-  for(const d of movingLeaves)for(let k=2;k<d.buf.length;k+=8)d.buf[k]=vertices[d.offset+k]
+  if(!capture)for(const d of movingLeaves)for(let k=2;k<d.buf.length;k+=8)d.buf[k]=vertices[d.offset+k]
  }
  if(!gl){
   dogLite=null
@@ -5549,6 +5701,7 @@ function renderEyes(){
   tilt+=(middle+.075+Math.max(-.12,Math.min(.12,pitch*.36))-tilt)*heroAlpha
   focal+=(Math.min(focal,height*(width<height?.18:.20)/Math.tan((head-feet)*.5))-focal)*heroAlpha
  }
+ prepareDoor(a,b,heading)
  if(!gl){
   windowScene(a,b,z,heading,tilt,focal,isStair)
   return drawLite(a,b,z,heading,tilt,focal,visible,bodyX,bodyY,baseZ,hero,isStair,hallMix)
@@ -5592,7 +5745,11 @@ function throughDoor(dx,dy){
  function visit(r,a,b,n,m){
   returnSpot={x:a-n*10,y:b-m*10,yaw:Math.atan2(m,n),pitch:0,room:r}
   if(!footprint(returnSpot.x,returnSpot.y)){returnSpot.x=x;returnSpot.y=y}
-  returnSpot.viaDoor=true;enterRoom(r);look=null;draw();return true
+  returnSpot.viaDoor=true;enterRoom(r)
+  if(view>=1&&view<=3&&!separate(r)&&plaques(r).length>1&&footprint(a+n*9,b+m*9)){
+   x=a+n*9;y=b+m*9;aim(Math.atan2(m,n));pitch=-.08
+  }
+  look=null;draw();return true
  }
  if(selected){
   const r=selected,[a,b,w,h]=r
@@ -7660,6 +7817,14 @@ function openViewpoint(hash){
  }
  if(hash==='#chemin-jtc'){jumpRoom(0,diningRoom);x=824;y=974;aim(1.74);pitch=-.04;draw();return}
  if(hash==='#cuisine'){jumpRoom(0,diningRoom);x=759;y=801;aim(Math.PI);pitch=-.12;draw();return}
+ if(hash==='#porte-09'||hash==='#porte-cour'||hash==='#porte-hall'||hash==='#porte-16'){
+  first=!flatOnly;follow=true;touring=true
+  if(hash==='#porte-09'){change(1);x=627;y=246;aim(Math.PI/2)}
+  if(hash==='#porte-hall'){change(0);x=839;y=286;aim(0)}
+  if(hash==='#porte-cour'){change(0);enterRoom(diningRoom);x=880;y=696;aim(0)}
+  if(hash==='#porte-16'){change(2);enterRoom(namedRoom('16'));x=426.5;y=275;aim(-Math.PI/2)}
+  draw();return
+ }
  if(hash==='#jtc-cour'){jumpRoom(0,jtc);x=487;y=1248;aim(0);draw();return}
  if(hash==='#jtc'){jumpRoom(0,jtc);return}
  if(hash==='#aska'){jumpRoom(1,ulis);x=625;y=273;aim(2.356);pitch=-.66;draw();return}
