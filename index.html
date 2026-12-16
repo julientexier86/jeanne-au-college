@@ -1809,22 +1809,45 @@ schoolButton.onclick=()=>{
 const classHere=()=>schoolVisible&&!selected&&!flight&&!crossing&&classmates[view]
 let helper=null, kidsBuffer=null,kidsLast=0
 let dayClock16=0
+// Deux flux à la sonnerie. La porte utilisée par Jeanne reste prioritaire.
+function bellFlow(){
+ if(!view||view>3||selected||flight||crossing||!schoolVisible||reduced.matches)return null
+ const tick=dayClock16+90,t=tick%120,round=Math.floor(tick/120)
+ const room=rooms[view].filter(r=>/^\d/.test(r[4])&&r[1]<220&&!separate(r))
+ if(!room.length)return null
+ const target=room[(round+view)%room.length],door=plaques(target)[0][0]
+ return {t,door,side:door>420?-1:1}
+}
 function bellGroup16(){
  if(!view||view>3||selected||flight||crossing||!schoolVisible||reduced.matches)return []
- const t=(dayClock16+90)%120
- if(t>13)return []
- const goal=rooms[view][[0,4,3,2][view]], [door]=plaques(goal)[0]
- const list=[]
- for(let i=0;i<2;i++){
-  const age=t-i*1.65
+ const flow=bellFlow()
+ if(!flow||flow.t>24)return []
+ const {door,side,t}=flow,list=[]
+ for(let i=0;i<4;i++){
+  const out=i<2,age=t-(out ? .48 : 12)-(i%2)*1.48
   if(age<0||age>10)continue
-  const side=view===1||view===2?-1:1,walk=Math.min(age*14,112)
-  const u=door+side*(112-walk),v=240-Math.max(0,age-8)*9
-  if(!footprint(u,v))continue
-  const n=figurant(i?4:1,u,v,age<8?(side<0?0:Math.PI):-Math.PI/2,'lesson',i?0xb74353:0x197e86)
-  n.walk=.94;n.phase=age*6;n.alpha16=Math.min(1,age*2,(10-age)*2);list.push(n)
+  const p=out?10-age:age,u=door+side*Math.max(0,8-p)*14,v=240-Math.max(0,p-8)*12
+  if(v>=221&&!footprint(u,v))continue
+  const heading=p<8?(side<0?0:Math.PI):-Math.PI/2
+  const n=figurant([4,1,2,3][i],u,v,heading+(out?Math.PI:0),'lesson',[0x247e78,0xb74353,0x644393,0xcd7826][i])
+  n.passing=true;n.walk=.92;n.phase=age*5.6;n.alpha16=Math.min(1,age*2,(10-age)*2)
+  list.push(n)
  }
  return list
+}
+function classOpening(){
+ if(!view||view>3||selected||!schoolVisible||reduced.matches||flight||crossing)return null
+ if(playingMonday){
+  const dest=targets.get(mondayGoal()),zone=schoolRush?.zones.get(view)
+  if(!zone||dest?.level!==view||!dest.r)return null
+  const [a,b]=plaque(dest.r),elapsed=dayClock16-zone.at-Math.abs(zone.end-zone.start)/16
+  if(elapsed<1||elapsed>7.5)return null
+  return {a,b,value:easeStep(Math.min(1,elapsed-1,7.5-elapsed))}
+ }
+ const f=bellFlow()
+ if(!f)return null
+ const t=f.t,window=t<5?Math.min(1,5-t,t*2):Math.max(0,Math.min(1,t-18,24-t))
+ return window?{a:f.door,b:218,value:easeStep(window)}:null
 }
 function schoolFriend(){
  const group=classHere()
@@ -1882,9 +1905,11 @@ function schoolStep(n,dt){
  if(!paused&&left<.01){n.dir*=-1;n.delay=2.7+n.id*.47}
 }
 function schoolModel(out,n,time){
- const teacher=n.activity==='conduct'
- const [topColor,jeans,hair,skin,bag]=teacher?[0x226665,0x263454,n.hairColor||0x562938,0xe29b68,0xffbd51]:uniformsKids[n.id]
+ const teacher=n.activity==='conduct'||n.staffWalk
+ const [topColor,jeans,hair,skin,bag]=teacher?[0x226665,0x263454,n.hairColor||0x562938,n.staffWalk?0xb87552:0xe29b68,0xffbd51]:uniformsKids[n.id]
  const scale=teacher?stature(1.71)/30.65:pupilScale[n.id]
+ const variant=(((n.color||bag)>>5)+n.id*7)%6
+ const shoe=teacher?0x352f3c:[0x34406a,0xd95149,0x297377,0x865ab3,0xe38a3c,0x456499][variant]
  const act=n.activity,shirt=n.color||topColor,seated=act==='read'||act==='sit'||act==='eat'
  const cycle=time%4.8,shoot=act==='basket'?Math.max(0,Math.min(1,cycle/.58,(2.25-cycle)/.65)):0
  const talk=act==='chat'||act==='listen'||act==='sit'
@@ -1928,12 +1953,16 @@ function schoolModel(out,n,time){
   block(2.56,-1.7,z+1.6,.27,.54,1.74,0xe56449)
   block(0,0,z-3.5,2.25,3.6,.4,jeans)
  }else{
- if(!seated)block(-4.58,0,z+2,.16,1.18,.54,0xffdf94)
+ if(!seated&&act!=='tray')block(-4.58,0,z+2,.16,1.18,.54,0xffdf94)
  block(0,0,z-3.5,2.15,3.6,.33,jeans)
- if(!seated){
+ if(variant%2===0)for(const d of [-1.6,-2.16])block(2.16,0,z+d,.09,3.48,.13,0xffe6b5)
+ if(!seated&&act!=='tray'){
  block(-3.23,0,z,1.25,3.17,3.85,bag)
  block(-4.52,0,z-1,.37,2.6,1.7,bag)
  block(-4.92,0,z-.21,.08,2.4,.15,0xffdb94)
+ block(-4.99,-1.47,z-1.55,.12,.64,.59,shoe)
+ block(-5.12,-1.47,z-1.55,.07,.39,.17,0xffefcb)
+ if(variant%2)oval(-3.47,3,z-.34,.69,.74,1.85,0x48a7b9,6,3)
  for(const side of [-1,1]){
   block(2.12,side*2.71,z+.84,.24,.43,2.89,bag)
   block(2.39,side*2.71,z+.04,.08,.42,.27,0xffda8c)
@@ -1950,12 +1979,13 @@ function schoolModel(out,n,time){
    for(const a of [1.01,1.69])block(foot+a,s*1.93,2.3+lift,.14,1.13,.09,0xffefcf)
    block(foot-.05,s*1.93,3.49+lift,1.6,1.57,.14,0x83aacc)
   }
-  block(foot+.72,s*1.93,1.38+lift,2.24,1.51,.91,shirt)
-  block(foot+.72,s*1.93,.48+lift,2.32,1.55,.37,0xfff2d6)
+  if(!seated&&lift<.6)oval(foot+.72,s*1.93,.19,2.5,1.7,.065,view?0x786357:0x595253,6,2)
+  block(foot+.72,s*1.93,1.38+lift,2.24,1.51,.91,shoe)
+  block(foot+.72,s*1.93,.41+lift,2.32,1.55,.41,0xfff2d6)
   block(foot+2.55,s*1.93,1.33+lift,.6,1.47,.52,0xffeed9)
   block(foot,s*1.93,3.2+lift,1.61,1.62,.47,0x527098)
-  if(!teacher&&!seated)block(2.16,s*2.72,z+.97,.23,.44,2.83,bag)
-  if(teacher||seated||act==='basket'||talk){
+  if(!teacher&&!seated&&act!=='tray')block(2.16,s*2.72,z+.97,.23,.44,2.83,bag)
+  if(teacher&&!n.staffWalk||seated||act==='basket'||talk||act==='tray'){
    let hand=3.7,alt=z-3.5,elbow=z-1.6
    if(teacher){
     const pulse=.5+.5*Math.sin((n.lesson?1.8:3.14)*time)
@@ -1968,6 +1998,7 @@ function schoolModel(out,n,time){
      for(let j=0;j<5;j++)block(4.75,-3.7,alt+.32*j,.06,1.44,.05,jeans)
     }
    }
+   if(act==='tray'){hand=5;alt=z-.55;elbow=z-1.6}
    if(act==='read'){hand=5;alt=z+1+.21*Math.sin(time*2);elbow=z-1}
    if(act==='eat'){const bite=s>0?Math.max(0,Math.sin(time*1.36+n.id))**3:0;alt=z+.7+4.1*bite;hand=6-2*bite;elbow=z+.15}
    if(act==='basket'){hand=4.2;alt=z+1+7*shoot;elbow=z-.2+4.2*shoot}
@@ -1990,7 +2021,14 @@ function schoolModel(out,n,time){
   limb(ex,s*4.3,ez,hx,s*4.3,hz,.91,skin)
   oval(hx,s*4.3,hz,1.13,1.09,1.25+.36*a,skin)
   if(a>.06)oval(hx+.05,s*3.35,hz+.28,.57,.53,.73*a,skin)
-  block(2.42,s*2.72,z+1,.08,.51,.28,0xffcf72)
+  if(!n.staffWalk)block(2.42,s*2.72,z+1,.08,.51,.28,0xffcf72)
+ }
+ if(act==='tray'){
+  block(5,0,z+.46,3.8,5.25,.25,0x238a84)
+  oval(5,-1,z+.86,2.6,2.55,.27,0xfff3d9,9,3)
+  oval(4,-1,z+1.16,1.4,1.65,.43,0xe2a84c)
+  oval(5,3.4,z+1.61,.91,.94,1.23,0xa9dce4)
+  oval(7,2.5,z+1.52,1,1,1,0xc64834)
  }
  if(act==='basket'){
   // Tir, passage dans le cercle, rebond au sol et retour aux mains.
@@ -2013,12 +2051,13 @@ function schoolModel(out,n,time){
  oval(-2,0,z+6.6,3.06,4.35,3.74,hair)
  for(const s of [-1,1]){
   oval(.12,s*4.12,z+6.5,.87,.82,1.2,skin)
-  const blink=!reduced.matches&&Math.cos(time*1.52+n.id*2.7)>.995
+  const blink=!reduced.matches&&Math.cos(time*1.52+n.id*2.7+variant*.83)>.995
   if(blink)block(3.98,s*1.66,z+6.7,.26,.64,.105,0x322033)
   else{
    oval(3.86,s*1.65,z+6.77,.32,.72,.92,0xffefda,8,4)
-   oval(4.09,s*1.56,z+6.76,.24,.53,.84,0x412835,8,4)
-   oval(4.3,s*1.56-.1,z+7.13,.1,.17,.2,0xfffefa,5,3)
+   oval(4.09,s*1.56,z+6.76,.24,.55,.84,[0x483431,0x34615d,0x3f5065][variant%3],8,4)
+   oval(4.24,s*1.56,z+6.75,.15,.34,.61,0x241e30,6,3)
+   oval(4.39,s*1.56-.1,z+7.13,.11,.21,.23,0xfffefa,5,3)
   }
   block(3.85,s*1.63,z+8.13+.23*warm,.24,.8,.16,hair)
   if(!blink)block(4.09,s*1.64,z+7.61,.14,.64,.105,0x392136)
@@ -2031,6 +2070,23 @@ function schoolModel(out,n,time){
   if((n.id===1||n.id===2)&&(!teacher||n.color!==0x2b5584))oval(-1,s*3.62,z+6,2.64,1.5,4.48,hair)
   if(n.id===1&&!teacher)oval(-2.2,s*3.8,z+4,2.5,1.6,3.8,hair,6,4)
   if(teacher&&n.color===0x2b5584)oval(2,s*2.35,z+4.4,1.05,1.04,1.36,0x694738,6,3)
+ }
+ if(!teacher){
+  oval(4.14,0,z+6.05,.42,.49,.42,skin,6,3)
+  if(variant===1||variant===4){
+   for(const s of [-1,1]){
+    for(const j of [-1,1]){
+     block(4.47,s*1.68,z+6.86+j*1.1,.09,1.32,.095,shoe)
+     block(4.47,s*1.68+j*1.3,z+6.86,.09,.11,1.09,shoe)
+    }
+   }
+   block(4.46,0,z+7,.1,.43,.09,shoe)
+  }
+  if(variant===2&&n.id!==4)for(const side of [-1,1]){
+   oval(-2.87,side*3.85,z+7.68,1.69,1.56,2.18,hair)
+   oval(-2.75,side*3.85,z+6.9,1.78,1.64,.52,shoe)
+   oval(-3.4,side*4.12,z+5.33,1.63,1.69,2.18,hair)
+  }
  }
  const highlights=hair+0x100906
  for(let j=-2;j<=2;j++){
@@ -2050,14 +2106,15 @@ function schoolModel(out,n,time){
    oval(.46,s*4.44,z+5.68,.37,.37,.58,bag)
   }
   block(4.4,0,z+7,.14,.5,.13,jeans)
-  if(!n.lesson||n.color===0x884677)oval(-4,0,z+10,2.6,2.88,2.7,hair)
+  if(!n.staffWalk&&(!n.lesson||n.color===0x884677))oval(-4,0,z+10,2.6,2.88,2.7,hair)
  }
  const glance=reduced.matches?0:(n.look||0)+.075*(1-warm)*Math.sin(time+n.id)
  const pitchHead=.13*nod+.027*beat+(act==='read'?.32:talk?.08*gesture:act==='basket'?-.27*shoot:0)
+ const groundOffset=!view&&!selected?alleyGrade(n.x)+(n.points&&!paths.some(p=>inside(n.x,n.y,p))&&!clearingJTC(n.x,n.y)?-.41:0):0
  const c=Math.cos(n.facing)*scale,s=Math.sin(n.facing)*scale,C=Math.cos(n.facing+glance)*scale,S=Math.sin(n.facing+glance)*scale
  for(let i=start;i<out.length;i+=8){
   if(i>=head){
-   const ratio=teacher?.83:.915
+   const ratio=teacher?.83:.895
    out[i]*=ratio;out[i+1]*=ratio;out[i+2]=z+3.6+(out[i+2]-z-3.6)*ratio
   }
   if(i>=head&&pitchHead){
@@ -2066,7 +2123,7 @@ function schoolModel(out,n,time){
    out[i+2]=z+3.6+h*Math.cos(pitchHead)-f*Math.sin(pitchHead)
   }
   const a=out[i],b=out[i+1],u=i<head?c:C,v=i<head?s:S
-  out[i]=n.x+a*u-b*v;out[i+1]=n.y+a*v+b*u;out[i+2]*=scale
+  out[i]=n.x+a*u-b*v;out[i+1]=n.y+a*v+b*u;out[i+2]=out[i+2]*scale+groundOffset
   out[i+7]=82
  }
 }
@@ -2113,6 +2170,32 @@ const walkers=[
  promenade(1,0x329679,20,[[1002,513],[1090,473,2],[1240,485],[1302,531],[1170,535],[1064,528]]),
  promenade(2,0xc15a64,18,[[1070,654],[1043,583],[971,554],[919,545,2],[968,580],[1020,623],[1030,717,3]])
 ]
+// Deux variantes avec le même dernier point pour enchaîner sans saut.
+for(const [i,via] of [[6,[1354,880,2]],[7,[1095,902,2]],[9,[1378,1168,3]],[12,[706,1108,2]]]){
+ const n=walkers[i]
+ n.main=n.points;n.fork=[via,...n.points.slice(1)]
+}
+function yardCrowd(){
+ const group=[],busy=!playingMonday||mondayGoal()==='Cour'
+ const tick=(dayClock16+90)%120
+ const density=reduced.matches?1:playingMonday?(busy?1:.27):.34+.66*easeStep(Math.min(1,Math.max(0,(tick-6)/16),(120-tick)/6))
+ for(let i=0;i<walkers.length;i++){
+  const n=walkers[i]
+  const alpha=i%3===0?1:easeStep(Math.min(1,Math.max(0,(density-(.35+.05*(i%9)))*5)))
+  if(alpha>.01)group.push({...n,alpha16:alpha,passing:true})
+  if(!n.trail||alpha<.05)continue
+  for(const [j,gap] of (i===9?[14,28]:[15]).entries()){
+   const p=n.trail[gap]
+   if(!p)continue
+   const friend=figurant((n.id+j+2)%5,p.x,p.y,p.facing,'walk',j?0xe09839:0x5966ae)
+   friend.phase=n.phase-gap*.42;friend.walk=n.walk;friend.passing=true
+   friend.look=n.walk<.35?.44:0;friend.alpha16=alpha
+   group.push(friend)
+  }
+ }
+ return group
+}
+for(const i of [4,7,9,12])walkers[i].trail=[]
 function walkYard(n,dt){
  const [u,v,pause]=n.points[n.next],dx=u-n.x,dy=v-n.y,len=Math.hypot(dx,dy)
  const rx=x-n.x,ry=y-n.y,dist=Math.hypot(rx,ry)
@@ -2126,9 +2209,15 @@ function walkYard(n,dt){
  if(waiting||n.delay>0||len===0)return
  const step=Math.min(len,n.speed*n.walk*dt)
  n.x+=dx*step/len;n.y+=dy*step/len;n.phase+=step*.42
+ if(n.trail&&(!n.trail.length||Math.hypot(n.trail[0].x-n.x,n.trail[0].y-n.y)>=1)){
+  n.trail.unshift({x:n.x,y:n.y,facing:n.facing})
+  if(n.trail.length>29)n.trail.pop()
+ }
  if(step===len){
   n.next=(n.next+1)%n.points.length
-  n.delay=pause||0
+  n.tours=(n.tours||0)+(n.next===0?1:0)
+  n.delay=pause?pause*(.75+.17*((n.tours+n.id+n.next)%4)):0
+  if(n.fork&&n.next===0&&n.tours%2===0)n.points=n.points===n.main?n.fork:n.main
  }
 }
 const yardLife=[
@@ -2138,6 +2227,24 @@ const yardLife=[
  figurant(2,1324,588,.42,'chat',0x278e79),
  figurant(4,1343,595,3.54,'listen',0xdf763c)]
 const lunchLife=[figurant(3,814,791,Math.PI,'eat',0x5979ad),figurant(1,794,791,0,'eat',0xb95446),figurant(0,849,831,0,'eat',0x218b90)]
+// Les convives occupent des chaises existantes et les plateaux suivent l’allée libre.
+for(const [i,[u,v,dir]] of [[804,756,1],[859,756,-1],[859,796,1],[804,836,-1],[859,889,-1],[804,889,1],[859,929,1],[804,980,-1]].entries()){
+ lunchLife.push(figurant((i+2)%5,u+10*dir,v+(i%2?5:-5),dir===1?Math.PI:0,'eat',[0x347989,0xc96a39,0x835295,0x719141][i%4]))
+}
+function lunchCrowd(){
+ const crowd=lunchLife.slice(0,playingMonday&&mondayGoal()!=='Réfectoire'?4:11)
+ if(reduced.matches)return crowd
+ for(let i=0;i<3;i++){
+  const t=(dayClock16+i*7)%21
+  if(t>18)continue
+  const dist=13*t
+  const child=figurant([4,0,1][i],837,742+dist,Math.PI/2,'tray',[0x548047,0x3175a1,0xc05242][i])
+  child.phase=dist*.4;child.walk=.76;child.passing=true
+  child.alpha16=Math.min(1,t,18-t)
+  crowd.push(child)
+ }
+ return crowd
+}
 const musicTeacher=figurant(1,318,158,2.08,'conduct',0x206966)
 const musicNoa=figurant(3,290,186,1.82,'chat',0x3672bd)
 // Les élèves utilisent les sièges du mobilier, sans obstacle supplémentaire.
@@ -2168,7 +2275,7 @@ function extras15(){
   return schoolVisible?[musicTeacher,musicNoa]:[musicTeacher]
  }
  if(!schoolVisible||flight||crossing)return null
- if(selected===diningRoom)return lunchLife
+ if(selected===diningRoom)return lunchCrowd()
  if(selected?.[4]==='CDI'){
   const seat=furnished.get(selected)?.items.find(t=>t.k==='pouf')
   return seat?[figurant(1,seat.x+seat.l/2,seat.y+seat.d/2,Math.PI/2,'read',0x197e86)]:null
@@ -2184,7 +2291,7 @@ function extras15(){
    walk:moving?Math.sin(Math.PI*f)**.5:0,phase:dayClock16*5,
    facing:moving?Math.atan2(43,dir*60)+(back?Math.PI:0):n.facing}
  })
- return court.concat(walkers)
+ return court.concat(yardCrowd())
 }
 // Les figurants restent hors des collisions et des dialogues de Jeanne.
 function passingPupil(id,color,speed,left,right,lane,start,dir,side){
@@ -2215,8 +2322,8 @@ const shelterPupils=[
  passingPupil(4,0x5474ba,17,355,490,323,406,1,1)
 ]
 function passStep(n,dt,px,py){
- const ahead=(px-n.x)*n.dir,near=Math.abs(py-n.lane)<14&&ahead>-9&&ahead<52
- const edge=near?(n.lane===300?6:3):0
+ const ahead=(px-n.x)*n.dir,near=Math.abs(py-n.lane)<14&&ahead>-9&&ahead<(n.staffWalk?74:52)
+ const edge=near?(n.staffWalk&&n.lane>=240?10:n.lane===300?6:3):0
  n.y=approach(n.y,n.lane+n.side*edge,8,dt)
  const yieldWay=near&&ahead>0&&ahead<23&&Math.abs(py-n.y)<10
  const end=n.dir>0?n.right:n.left,left=Math.abs(end-n.x)
@@ -2232,14 +2339,24 @@ function passStep(n,dt,px,py){
  n.x+=n.dir*step;n.phase+=step*.42
  if(step===left){n.dir*=-1;n.delay=.85+n.id*.31}
 }
+// Adultes de permanence, distincts des interlocuteurs des missions.
+const dutyStaff=[
+ promenade(1,0x345474,15,[[1062,510,4],[1148,477],[1264,476,2],[1306,545],[1202,580],[1104,557,3]]),
+ passingPupil(3,0x306763,13,157,301,233,266,1,-1),
+ passingPupil(1,0x6a4962,14,315,624,241,476,-1,1),
+ passingPupil(3,0x395679,14,306,606,240,412,1,-1)
+]
+for(const [i,n] of dutyStaff.entries())Object.assign(n,{staffWalk:true,passing:true,hairColor:i%2?0x443336:0x38283a})
 function passingGroup(){
  if(view>3)return []
  const group=view?passers[view].slice():[]
+ group.push(dutyStaff[view])
  if(view===1)group.push(...shelterPupils)
  else if(!view&&Math.hypot(x-1188,y-399)<550)
   for(const n of shelterPupils)group.push({...n,x:n.x+766,y:n.y+101})
  return group
 }
+const smoothstep26=(lo,hi,t)=>easeStep(Math.max(0,Math.min(1,(t-lo)/(hi-lo))))
 function drawClass(eye,raster){
  const seats=seatedClass(selected),others=extras15(),visitors=seats.length?[...(others||[]),...seats]:others,base=classHere()
 
@@ -2257,8 +2374,9 @@ function drawClass(eye,raster){
   const reach=Math.hypot(x-eye[0],y-eye[1])
   const between=easeStep(Math.max(0,Math.min(1,(reach-depth)/11)))
   const across=easeStep(Math.max(0,Math.min(1,(16-side)/10)))
-  const proximity=n.passing?easeStep(Math.max(0,Math.min(1,(Math.hypot(n.x-x,n.y-y)-7)/12))):1
-  const opacity=proximity*(n.alpha16??1)*easeStep(Math.max(0,Math.min(1,(depth-6)/12)))*(1-.91*between*across)
+  const proximity=n.passing?easeStep(Math.max(0,Math.min(1,(Math.hypot(n.x-x,n.y-y)-8)/(n.staffWalk?24:13)))):1
+  const sight=n.passing?1-.84*(1-smoothstep26(5,13,side))*(1-smoothstep26(22,52,depth-reach)):1
+  const opacity=sight*proximity*(n.alpha16??1)*easeStep(Math.max(0,Math.min(1,(depth-6)/12)))*(1-.91*between*across)
   if(opacity<(raster?.28:.01))continue
   if(n.seatIndex!=null){
    const phase=time*.74+n.seatIndex*2.7
@@ -2749,6 +2867,11 @@ uniform float styleB,pass;
   float luminance=dot(c,vec3(.299,.587,.114));
   if(outside>.5){
    shade=shadowAt(world);
+   if(world.z<-.28&&world.x>890.&&tex.y<60.){
+    float grassPatch=cloud(world.xy*.025);
+    c*=.93+.15*grassPatch;
+    c+=grainFade*vec3(.08,.069,.009)*step(.38,brush+.52*fleck);
+   }
    if(distance(world.xy,vec2(1559.,952.))<94.&&world.z<1.)shade=0.;
    if(world.z<.045&&world.z>-.06&&world.x>220.){
     vec2 grid=p/vec2(20.,13.);
@@ -2861,6 +2984,10 @@ uniform float styleB,pass;
   if(outside<.5&&tex.y< -1.5){
    vec3 eyeRay=normalize(camera-world);
    float graze=1.-abs(dot(eyeRay.xy,wallPlane.xy));
+   vec2 paneRay=eyeRay.xy*4.2;
+   float sill=smoothstep(.0,.19,abs(fract((world.x+world.y+paneRay.x)*.063)-.5));
+   c*=.9+.1*sill;
+   c+=vec3(.037,.061,.084)*smoothstep(12.,32.,world.z)*graze;
    float streak=abs(fract((world.x+world.y+world.z*.51)*.047+eyeRay.x*.16)-.5);
    c=mix(c,vec3(.78,.93,1.),.09*graze*graze+.085*(1.-smoothstep(.0,.06,streak)));
   }
@@ -2870,9 +2997,18 @@ uniform float styleB,pass;
     c*=1.-grainFade*.085*smoothstep(.472,.5,max(grid16.x,grid16.y));
    }else if(world.z<.17){
     float stone=noise(floor(world.xy*2.4));
+    float aggregate=noise(floor(world.xy/vec2(14.,7.)))-.5;
+    c+=grainFade*aggregate*vec3(.053,.039,.025);
+    float baseboard=min(abs(world.y-218.),abs(world.y-262.));
+    c*=1.-.134*(1.-smoothstep(.0,4.3,baseboard));
     c+=grainFade*vec3(.049,.041,.035)*(step(.91,stone)-step(stone,.09));
    }else if(world.z>3.){
     c+=grainFade*(.018*fleck+.023*brush+.012*sin(floor(world.z*3.)));
+    if(world.z>8.&&world.z<13.&&c.r>c.b*1.25){
+     float fiber=sin(world.x*3.4+.71*world.y+.72*sin(.54*world.y)+.4*brush);
+     c*=1.+grainFade*(.049*fiber+.054*fleck);
+    }
+    if(abs(world.z-11.)<.6)c+=vec3(.041,.025,.009)*grainFade;
    }
   }
   if(deputy.w>0.&&abs(world.z)<.4){
@@ -3473,10 +3609,13 @@ function animateLeaves(){
   const score=front+side*1.35
   if(score<metric){nearest=d;metric=score}
  }
+ const bell=classOpening()
+ if(!nearest&&bell&&Math.abs(bell.a-x)<220)nearest=movingLeaves.find(d=>d.a===bell.a&&d.b===bell.b)
  for(const leaf of movingLeaves){
   const {a,b,n,m,span,offset,rest,buf,hinge,dir}=leaf
   const side=Math.abs((x-a)*m-(y-b)*n),dist=Math.abs((x-a)*n+(y-b)*m)
-  const open=nearest?.a===a&&nearest.b===b?gateCamera?.back?1:easeStep(Math.min(1,Math.max(0,(29-dist)/17)))*easeStep(Math.min(1,Math.max(0,(span+10-side)/10))):0
+  let open=nearest?.a===a&&nearest.b===b?gateCamera?.back?1:easeStep(Math.min(1,Math.max(0,(29-dist)/17)))*easeStep(Math.min(1,Math.max(0,(span+10-side)/10))):0
+  if(bell&&nearest?.a===a&&nearest.b===b&&bell.a===a&&bell.b===b)open=Math.max(open,bell.value)
   if(open===leaf.last)continue
   leaf.last=open
   const arc=open*1.54,cs=Math.cos(arc),sn=Math.sin(arc)
@@ -3578,6 +3717,12 @@ function buildScene(isStair,capture=false){
   quad([...l,z],[...end,z],[...end,z+h],[...l,z+h],0,1,r)
  }
  function crownDetail(a,b,r,h){
+  // Ombres et bouquets de feuilles sur les arbres existants.
+  for(let j=0;j<7;j++){
+   const phase=a+2.4*j,x=a+Math.cos(phase)*r*.55,y=b+Math.sin(phase)*r*.53
+   ellipsoid(vertices,x+6,y+4,-.17,r*.38,r*.31,.05,0x526f3f,7,2)
+   ellipsoid(vertices,x,y,h+r*(.29+j*.055),r*.39,r*.38,r*.4,[0x448453,0x6da84e,0x9ab648][j%3],6,3)
+  }
   // Les rameaux et les touches de lumière restent dans la couronne existante.
   for(let i=0;i<5;i++){
    const t=a+i*2.4,c=Math.cos(t),s=Math.sin(t),x=a+c*r*.51,y=b+s*r*.51
@@ -5848,6 +5993,12 @@ function buildScene(isStair,capture=false){
     box(t,218.9,5.7,.12,z,8.5,0xfffae7)
     box(t+.45,219.05,4.8,.12,z+2.3,4.8,[0x418fa2,0xf5bd4a,0x778960][i])
     const sun=t+1.4+i*1.1
+    if(view===3){
+     box(t+.45,219.18,4.8,.04,z+2.3,4.8,0x273b63)
+     for(let q=0;q<5;q++)box(t+.8+q*.88,219.27,.17,.06,z+3.1+(q*7+i)%4,.18,0xffefac)
+     ellipsoid(vertices,sun,219.38,z+5,.85,.16,.85,[0xef7144,0x59bdba,0xfbc44a][i],8,4)
+     continue
+    }
     ellipsoid(vertices,sun,219.24,z+5.9,.61,.09,.61,0xffe6a3,8,3)
     for(let j=0;j<2;j++){
      const v=219.25+j*.09
@@ -7114,22 +7265,79 @@ function officePath(end,point){
  }
  return point
 }
+// Un rendez-vous a un repère précis. La visite libre garde la cour entière.
+function byHoops(){return !view&&!selected&&Math.hypot(x-1193,y-689)<=65}
+function atLunch(){return selected===diningRoom&&x>=778&&x<892&&y>=745&&y<=997}
+function basketGoal(){return mondayGoal()==='Cour'||bookRoute==='Cour'||inDay&&day.step===0}
+function guideToHoops(){
+ const d=Math.hypot(x-1559,y-952)
+ if(d<95)return ['Sors par l’ouverture de la rotonde.',1476,886]
+ if(x>=1645&&y>=910&&y<1069)return ['Longe le muret par la pelouse.',1688,1075]
+ if(x>=1470&&y>=940)return ['Contourne la rotonde côté pelouse.',1410,Math.max(y,1075)]
+ if(x>1510&&y>833)return ['Contourne le muret par la gauche.',x,798]
+ if(y>990)return ['Traverse la pelouse vers les paniers.',1320,819]
+ return ['Rejoins le double panier.',1193,689]
+}
+// Repères placés dans les allées entre les rangées du réfectoire.
+function selfGuide(u,v,label){
+ const to=(a,b)=>['Passe par l’allée entre les tables.',a,b]
+ if(y<=737){
+  if(v===696){
+   if(x<781||y>704&&x<808)return to(786,696)
+   return [label,u,v]
+  }
+  if(Math.abs(x-786)>4)return to(786,696)
+  if(v===757)return [label,u,v]
+  return to(786,776)
+ }
+ if(v===757){
+  if(y>990&&(x<822||x>842))return to(832,1002)
+  if(x>=822)return to(832,958)
+  return [label,u,v]
+ }
+ if(v===696){
+  if(x<=789){
+   if(Math.abs(x-786)>3)return to(786,y)
+   return to(786,696)
+  }
+  if(Math.abs(y-776)>3)return to(x,776)
+  return to(786,776)
+ }
+ if(v===879&&x>=876)return [label,u,v]
+ if(v===879&&Math.abs(y-862)<=3)return to(882,862)
+ if(v===1007&&y>=996){
+  if(Math.abs(x-817)>3)return to(817,1002)
+  return [label,u,v]
+ }
+ const lanes=[776,816,862,909,955,1002]
+ const aisle=lanes.reduce((a,b)=>Math.abs(y-a)<Math.abs(y-b)?a:b)
+ const center=x>=821&&x<=842
+ if(!center){
+  if(Math.abs(y-aisle)>3&&x>=788&&x<876)return to(x,aisle)
+  if(Math.abs(y-aisle)>3)return to(x<788?785:882,aisle)
+  return to(832,aisle)
+ }
+ if(v===1007)return to(832,1002)
+ if(Math.abs(y-862)>3)return to(832,862)
+ return to(882,862)
+}
 function directions(goal){
  const target=targets.get(goal),yard=goal==='Cour',r=target?.r,level=yard?0:target?.level
  const annex=r===pavilion||r===jtc
  if(!yard&&!r)return ['Choisis ta destination.']
+ if(selected===diningRoom&&r===diningRoom&&mondayGoal()==='Réfectoire'&&!atLunch()){
+  return selfGuide(786,757,'Entre dans la salle à manger.')
+ }
  if(selected&&(selected===r||selected===pavilion&&r===jtc&&inside(x,y,jtc)))return arrival()
  if(selected===pavilion&&r===jtc&&y<1243)return ['Traverse le hall de l’annexe.',402,1249]
  if(selected===pavilion&&r===jtc)return ['Passe la porte marquée « JTC ».',434,1249]
  if(selected){
   if(onHelix())return ['Remonte vers le CDI.']
-  if(selected===diningRoom&&annex){
-   if(y<727)return x>791?['Longe le hall du réfectoire.',786,696]:['Rejoins la salle à manger.',786,741]
-   if(y<989)return Math.abs(x-833)>9?['Rejoins l’allée entre les tables.',833,y<749?741:Math.min(998,y)]:['Va au fond de la salle à manger.',833,999]
-   return ['Sors par la porte « Chemin du JTC ».',817,1014]
+  if(selected===diningRoom){
+   if(annex)return y>1001&&Math.abs(x-817)<8?['Sors par la porte du JTC.',817,1022]:selfGuide(817,1007,'Va à la porte du fond.')
+   const exit=y>803?879:696
+   return x>880&&Math.abs(y-exit)<9?['Sors par la porte « Cour ».',903,exit]:selfGuide(887,exit,'Rejoins la porte côté cour.')
   }
-  if(selected===diningRoom&&y>899)return Math.abs(x-833)>9?['Rejoins l’allée centrale.',833,y]:['Longe les tables vers la cour.',833,879]
-  if(selected===diningRoom)return ['Sors par la porte « Cour ».',894,y>744?879:696]
   if(selected===pavilion&&inside(x,y,jtc)&&r!==diningRoom&&r!==pavilion)return ['Sors par la porte « Cour » près du tableau.',549,1248]
   if(selected===pavilion&&x>408)return ['Reviens vers le hall.',402,1249]
   if(selected===pavilion)return ['Reviens à la porte du hall de l’annexe.',402,1185]
@@ -7149,7 +7357,10 @@ function directions(goal){
   return officePath(i===2?'Galerie':'Reprographie',['Franchis la porte vers '+target.label+'.',u,v])
  }
  if(!view){
-  if(yard&&inCourt(x,y))return arrival()
+  if(inside(x,y,[895,866,66,26])&&r!==diningRoom&&!annex)return ['Descends les marches vers la cour.',975,879]
+  if(x>=895&&x<1008&&y>=673&&y<=711&&r!==diningRoom&&!annex)return ['Descends les marches vers la cour.',1020,692]
+  if(yard&&inCourt(x,y))return basketGoal()&&!byHoops()?guideToHoops():arrival()
+  if(Math.hypot(x-1559,y-952)<95)return ['Sors par l’ouverture de la rotonde.',1476,886]
   if(x<895&&y>1014&&!jtcPath.some(p=>inside(x,y,p))&&!yardWalk.some(p=>inside(x,y,p)))return ['Rejoins le chemin du JTC.',Math.min(909,Math.max(402,x)),1122]
   if(yardWalk.some(p=>inside(x,y,p))||clearingJTC(x,y)||(y>=1109&&y<=1135&&x>=559&&x<=830&&(yard||r===jtc))){
    if((r===diningRoom||r===pavilion)&&y>=1109&&y<=1135&&(x>830||x<804))return r===diningRoom?['Rejoins le réfectoire.',817,1122]:['Rejoins le hall.',402,1122]
@@ -7184,8 +7395,9 @@ function directions(goal){
   }
   if(yard||annex||r===diningRoom){
    if(x<995&&y<555)return ['Suis l’allée le long de l’externat vers la cour.',1060,509]
-   if(yard)return ['Rejoins les paniers de basket.',1165,610]
-   if(x>1015&&y<670)return ['Rejoins le perron arrondi du réfectoire.',1018,690]
+   if(yard)return guideToHoops()
+   if(x>1015&&Math.abs(y-690)>17)return ['Rejoins le perron arrondi du réfectoire.',1018,690]
+   if(x>943&&Math.abs(y-692)>12)return ['Place-toi devant les marches du perron.',1020,692]
    return ['Monte vers la porte du réfectoire.',897,696]
   }
   if(x<670)return ['Suis l’allée vers l’abri à vélos.',718,504]
@@ -7313,7 +7525,7 @@ function saveStamps(){
 function here(i){
  const g=visits[i][0]
  if(g==='Secrétariat'||g==='Direction')return touring&&view===ADMIN&&!selected&&adminLocation()===g
- return touring&&!crossing&&!flight&&(g==='Cour'?!view&&!selected&&inCourt(x,y):selected?.[4]===g&&!onHelix())
+ return touring&&!crossing&&!flight&&(g==='Cour'?byHoops():selected?.[4]===g&&!onHelix())
 }
 const dayKey='jeanne.journee.1'
 let inDay=false, dayRoute='', day={path:'',step:0}, daySaved=true
@@ -7951,7 +8163,10 @@ function animate(now){
  if(first&&!directory.open&&!guide.open&&!reduced.matches&&classHere()){
   schoolFriend()
   for(const n of classHere())schoolStep(n,seconds)
-  if(!view)for(const n of walkers)walkYard(n,seconds)
+  if(!view){
+   walkYard(dutyStaff[0],seconds)
+   for(const n of walkers)walkYard(n,seconds)
+  }else passStep(dutyStaff[view],seconds,x,y)
   if(view)for(const n of passers[view])passStep(n,seconds,x,y)
   if(view<=1)for(const n of shelterPupils)passStep(n,seconds,view?x:x-766,view?y:y-101)
   if(now-kidsLast>(pref15.light15?100:55)&&!keys.size&&!joyX&&!joyY&&Math.hypot(dx,dy)<6){kidsLast=now;draw()}
@@ -8134,7 +8349,7 @@ function trail16(stairScene,loc){
   gl.uniform1f(gl.getUniformLocation(program,'lane16'),lane)
  }
 }
-let doorTrace15=null,restStart15=0,gaze15=0
+let drift26=null,doorTrace15=null,restStart15=0,gaze15=0
 function point15(){
  const panel=ui('bearing15')
  if(!destination||!touring||!first||crossing||flight||!ui('pointer15').checked||mission15()){panel.hidden=true;return}
@@ -8144,12 +8359,12 @@ function point15(){
  else if(u!=null){
   const dist=Math.hypot(u-x,v-y)
   const stair=instruction.includes('par l’escalier')
-  const near=stair&&Math.abs(u-x)<=18&&y>=230
+  const near=stair&&Math.abs(u-x)<=(view===2?7:16)&&y>=230
   const dx=near?0:u-x,dy=near?1:v-y
   const delta=Math.atan2(dy,dx)-yaw
   angle=Math.atan2(Math.sin(delta),Math.cos(delta))
   arrow='↑'
-  if(near&&Math.abs(angle)<.55)action=instruction.startsWith('Monte')?'Avance pour monter':'Recule pour descendre'
+  if(near&&Math.abs(angle)<.55)action=instruction.startsWith('Monte')?'Avance pour monter':'Avance pour descendre'
   else if(atLift()&&viaLift&&instruction.includes('ascenseur'))action='Appelle l’ascenseur'
   else if(Math.abs(angle)>2.38)action='Fais demi-tour'
   else if(Math.abs(angle)>.43)action=angle<0?'À gauche':'À droite'
@@ -8166,10 +8381,31 @@ function point15(){
    if(now<t.until&&Math.abs(d)>6&&d*Math.cos(yaw)>0.42*Math.abs(d))action='Porte dépassée · demi-tour'
   }else doorTrace15=null
  }else action=instruction.includes('confirmer')?'Ouvre Mes repères':'Retour à la visite'
- const name=targets.get(destination)?.label||destination
+ let name=targets.get(destination)?.label||destination
+ if(destination==='Cour'&&basketGoal())name='Paniers de basket'
+ if(destination==='Réfectoire'&&mondayGoal()==='Réfectoire')name='Salle à manger'
+ const level=targets.get(destination)?.level
+ if(!selected&&view>=1&&view<=3&&level>=1&&level<=3&&level!==view){
+  name+=' · '+labels[level]
+  if(instruction.includes('par l’escalier')&&action==='Tout droit')action=view===2?(level<view?'Escalier · côté droit':'Escalier · côté gauche'):'Vers l’escalier'
+ }
+ if(action==='Tout droit'){
+  if(instruction.includes('rotonde'))action='Longe le muret'
+  else if(instruction.includes('porte du préau'))action='Porte du préau'
+  else if(instruction.includes('milieu du préau'))action='Au centre du préau'
+  else if(instruction.includes('hall du self'))action='Longe le hall'
+  else if(instruction.includes('salle à manger'))action='Vers les tables'
+ }
  const gap=u==null?0:Math.hypot(u-x,v-y)
  const steps=Math.round(gap/(view===ADMIN?5:!view&&!selected?18:9))
- const range=steps>2?'≈ '+steps+' pas au repère':''
+ let range=steps>2?'≈ '+steps+' pas au repère':''
+ const mark=[destination,view,selected?.[4],u,v].join('/')
+ if(!drift26||drift26.mark!==mark||u==null)drift26={mark,best:gap}
+ else{
+  drift26.best=Math.min(drift26.best,gap)
+  if(gap>drift26.best+(view||selected?15:38)&&Math.abs(angle)>1.65)range='Tu t’éloignes du repère'
+ }
+ if(action==='Tout droit'&&instruction.includes('entre les tables'))action='Suis l’allée'
  if(ui('range16').textContent!==range)ui('range16').textContent=range
  if(ui('hint15').textContent!==action)ui('hint15').textContent=action
  if(ui('goal15').textContent!==name)ui('goal15').textContent=name
@@ -8633,7 +8869,7 @@ function mondayWalk(){
   const u=start+dir*Math.min(dist,progress),v=view?240+dy*Math.max(0,progress-dist):518+i*11
   if(!footprint(u,v))continue
   const n=figurant([1,3,0][i],u,v,paused?Math.atan2(dy*19,end-u):progress>dist?dy*Math.PI/2:dir<0?Math.PI:0,paused?'listen':'lesson',[0xbc5a31,0x287a79,0x6a4899][i])
-  n.phase=age*6;n.walk=paused?0:.95;n.alpha16=Math.min(1,progress/10,(len-progress)/9,Math.max(0,(Math.hypot(x-u,y-v)-5)/9))
+  n.passing=true;n.phase=age*6;n.walk=paused?0:.95;n.alpha16=Math.min(1,progress/10,(len-progress)/9,Math.max(0,(Math.hypot(x-u,y-v)-5)/9))
   list.push(n)
  }
  return list
@@ -8658,7 +8894,7 @@ function monSound(){
  refresh()
 }
 
-function monHere(k){return k==='Cour'?here(0):touring&&!flight&&!crossing&&!onHelix()&&selected===targets.get(k)?.r}
+function monHere(k){return k==='Cour'?here(0):k==='Réfectoire'?touring&&!flight&&!crossing&&atLunch():touring&&!flight&&!crossing&&!onHelix()&&selected===targets.get(k)?.r}
 function monPlace(k){return /^\d+$/.test(k)?'Salle '+k:k}
 function monPage(title,line){
  page(title,line)
@@ -8698,7 +8934,7 @@ function monTask(){
  const [time,code,key,name]=mondayPlan()[monday.step],title=time+' · '+name
  if(!monHere(key)){
   const level=targets.get(key)?.level
-  const hint=key==='Cour'?'Retrouve les paniers de basket dans la cour.':key==='Réfectoire'?'Depuis la cour, cherche le perron arrondi du réfectoire.':'Rejoins la salle '+key+' '+['','au rez-de-chaussée','au premier étage','au deuxième étage'][level]+'.'
+  const hint=key==='Cour'?'Retrouve les paniers de basket dans la cour.':key==='Réfectoire'?'Entre par le perron arrondi et rejoins les tables de la salle à manger.':'Rejoins la salle '+key+' '+['','au rez-de-chaussée','au premier étage','au deuxième étage'][level]+'.'
   monPage(title,hint+' Sur place, touche « Participer ».')
   bookButton('Me guider · '+monPlace(key),()=>{dayRoute=destination=key;book.close();renewRoute();ui('locator').click()})
   bookButton('Je cherche sans aide',()=>{destination=dayRoute='';book.close();renewRoute()})
