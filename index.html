@@ -422,11 +422,16 @@ body.big15 #pass17,body.big15 #pass17 button{font-size:18px}
 #weekGrid :is(button,div){min-height:60px;padding:8px 12px;font-size:16px}
 #weekGrid em{padding:7px}
 }
+#welcome #mondayStart,#edt #mondayWeek,#tools15 #mondayMenu{background:#ffcf61;color:#14374b;font-weight:800}
+#book #pages button.earned:disabled{opacity:1;color:white}
+#book #pages button.later:disabled{opacity:1;color:#36505c;background:#e4ecec}
+#book #pages p[role=status]{margin:0;color:#155a55;font-weight:bold}
+#book #pages p:empty{display:none}
 </style>
 <header><div><strong>Collège Jean Jaurès</strong> <small>Gençay · La rentrée de Jeanne</small></div>
 <nav aria-label="Vues"></nav><div id="switch"><button id="visitRooms" aria-haspopup="dialog">Pièces</button><button id="cameraButton">Caméra</button><button id="eyes">Jeanne</button><button id="mode">Plan</button></div><button id="options15" aria-haspopup="dialog">☰ Menu</button>
 <dialog id="tools15"  aria-labelledby="title15"><div class="top15"><strong id="title15">Ma visite</strong><button id="return15">Fermer ×</button></div>
-<button id="menu17">★ Passeport 6e</button><button id="collection15">Mes découvertes</button><button id="weekMenu">Mon emploi du temps</button><button id="day15">Ma première journée</button><button id="book15">Carnet de rentrée</button>
+<button id="menu17">★ Passeport 6e</button><button id="collection15">Mes découvertes</button><button id="mondayMenu">Vivre un lundi en 6e</button><button id="weekMenu">Mon emploi du temps</button><button id="day15">Ma première journée</button><button id="book15">Carnet de rentrée</button>
 <div id="mobile15"></div>
 <h3>Confort de jeu</h3>
 <label><input type="checkbox" id="trail16" checked> Empreintes lumineuses</label><label><input type="checkbox" id="pointer15" checked> Boussole de guidage</label>
@@ -451,10 +456,10 @@ body.big15 #pass17,body.big15 #pass17 button{font-size:18px}
 <div id="floors"><button data-floor="3"><b>2</b> Sciences · salles 20 à 26</button><button data-floor="2"><b>1</b> CDI · salles 10 à 18</button><button data-floor="1"><b>0</b> Vie scolaire · cour</button></div>
 <button id="stepOut">Sortir ici</button></dialog>
 <button hidden id="arrive17">★ Continuer le passeport</button>
-<dialog id="edt" aria-labelledby="edtTitle"><header><h2 id="edtTitle">Mon emploi du temps · 6e</h2><button id="closeWeek">Fermer ×</button></header><p>Choisis un cours avec une salle ↗ pour voir le chemin depuis ta position.</p><div id="dayTabs"></div><div id="weekGrid"></div><p>AA, AB, AP1 et AP2 désignent des groupes. Vérifie le tien avant de choisir un cours. Le signe ≈ indique une heure approximative.</p><p>Exemple de semaine en sixième. Les ateliers de « Ma première journée » suivent leur propre programme.</p></dialog><dialog id="pass17" aria-labelledby="heading17"><div class="top17"><b>★ PASSEPORT 6e</b><button id="close17">Fermer ×</button></div><div id="progress17"></div><h2 tabindex="-1" id="heading17"></h2><section id="body17"></section><div id="feedback17" role="status"></div><div id="next17"></div></dialog><dialog id="welcome" aria-labelledby="gameName"><div class="poster">
+<dialog id="edt" aria-labelledby="edtTitle"><header><h2 id="edtTitle">Mon emploi du temps · 6e</h2><button id="closeWeek">Fermer ×</button></header><p><button id="mondayWeek">Vivre un lundi en 6e</button></p><p>Choisis un cours avec une salle ↗ pour voir le chemin depuis ta position.</p><div id="dayTabs"></div><div id="weekGrid"></div><p>AA, AB, AP1 et AP2 désignent des groupes. Vérifie le tien avant de choisir un cours. Le signe ≈ indique une heure approximative.</p><p>Exemple de semaine en sixième. Les ateliers de « Ma première journée » suivent leur propre programme.</p></dialog><dialog id="pass17" aria-labelledby="heading17"><div class="top17"><b>★ PASSEPORT 6e</b><button id="close17">Fermer ×</button></div><div id="progress17"></div><h2 tabindex="-1" id="heading17"></h2><section id="body17"></section><div id="feedback17" role="status"></div><div id="next17"></div></dialog><dialog id="welcome" aria-labelledby="gameName"><div class="poster">
 <div class="tag">COLLÈGE JEAN JAURÈS · GENÇAY</div>
 <h1 id="gameName">Jeanne<br><em>au collège</em></h1>
-<p class="modes"><button id="startDay">Ma première journée</button><button id="startBook">☆ Carnet de rentrée</button></p>
+<p class="modes"><button id="mondayStart">Vivre un lundi en 6e</button><button id="startDay">Ma première journée</button><button id="startBook">☆ Carnet de rentrée</button></p>
 <div id="actions17"><button id="continue17" hidden>Reprendre</button><button id="begin">Commencer la visite <span>➜</span></button><button id="start17">★ Passeport 6e</button></div>
 <div class="options"><button id="theme" aria-pressed="false">♫ Musique</button><button id="wide">⛶ Plein écran</button></div>
 <div id="introHint" aria-live="polite"></div></div><canvas id="portrait" aria-hidden="true"></canvas></dialog>
@@ -6460,10 +6465,11 @@ function drawPortrait(){
  g.translate(c.width,0);g.scale(-1,1);g.drawImage(claraAtlas,a,b,w,h,(c.width-w*s)/2,c.height-h*s,w*s,h*s)
 }
 function homeScreen(){
+ if(monday)ui('mondayStart').textContent=monday.step===7?'Bilan du lundi':'Reprendre lundi · '+monday.step+'/7'
  ui('startDay').textContent=day.path&&day.step>0&&day.step<6?'Reprendre ma journée · '+day.step+'/6':'Ma première journée'
  save17();refresh17();stop();welcome.showModal();drawPortrait();draw()
 }
-ui('begin').onclick=()=>{clearDayRoute();inDay=false;enrolled=false;destination='';active17=false;first=!flatOnly;follow=true;touring=true;change(0);welcome.close()}
+ui('begin').onclick=()=>{playingMonday=false;clearDayRoute();inDay=false;enrolled=false;destination='';active17=false;first=!flatOnly;follow=true;touring=true;change(0);welcome.close()}
 welcome.onclose=()=>{stop();draw()}
 window.addEventListener('resize',()=>{if(welcome.open)drawPortrait()})
 ui('intro').onclick=()=>{guide.close();ui('begin').firstChild.textContent='Reprendre la visite ';homeScreen()}
@@ -6866,6 +6872,7 @@ function dayTask(){
  bookButton('Programme de la journée',schedule)
 }
 function openDay(local=false){
+ if(playingMonday){playingMonday=false;clearDayRoute()}
  end17()
  if(!inDay&&bookRoute===destination){destination='';radarStamp=''}
  inDay=true;enrolled=false;stop()
@@ -6879,6 +6886,14 @@ function openDay(local=false){
 ui('startDay').onclick=ui('guideDay').onclick=()=>openDay()
 
 function syncBook(){
+ if(playingMonday){
+  const btn=ui('openBook')
+  btn.hidden=!!(flight||crossing||!touring)||atLift()
+  const t=monday&&mondayPlan()[monday.step]
+  const label=!monday?'Choisir mon groupe':!t?'★ Bilan du lundi':monHere(t[2])?'Participer · '+t[0]:t[0]+' · '+monPlace(t[2])
+  if(btn.textContent!==label)btn.textContent=label
+  return
+ }
  if(inDay){
   const btn=ui('openBook')
   btn.hidden=!!(flight||crossing||!touring)||atLift()
@@ -6942,6 +6957,7 @@ function detail(i){
  bookButton('Toutes les étapes',contents)
 }
 function showBook(local=false){
+ if(playingMonday){playingMonday=false;clearDayRoute()}
  end17()
  if(inDay){clearDayRoute();inDay=false}
  ui('bookBar').setAttribute('aria-label','Étoiles du carnet')
@@ -6951,9 +6967,9 @@ function showBook(local=false){
  book.showModal();book.scrollTop=0
 }
 ui('startBook').onclick=ui('guideBook').onclick=()=>showBook()
-ui('openBook').onclick=()=>inDay?openDay(true):showBook(true)
+ui('openBook').onclick=()=>playingMonday?(stop(),monTask(),book.showModal()):inDay?openDay(true):showBook(true)
 ui('leaveBook').onclick=()=>book.close()
-book.onclose=()=>{stop();draw()}
+book.onclose=()=>{if(playingMonday&&!monday)playingMonday=false;stop();draw()}
 
 function refreshTalk(){
  if(mission15()){speak.hidden=true;speak.dataset.person='';return}
@@ -7667,7 +7683,7 @@ function save17(){
  const id=selected?.[4]||''
  if(selected&&targets.get(id)?.r!==selected)return
  const back=returnSpot&&{x:returnSpot.x,y:returnSpot.y,yaw:returnSpot.yaw,pitch:returnSpot.pitch,viaDoor:!!returnSpot.viaDoor}
- write17(key17,{view,x,y,yaw,pitch,facing,follow,first,id,back,destination,viaLift,active17,label:ui('place').textContent.replace(/^Jeanne · /,'')})
+ write17(key17,{view,x,y,yaw,pitch,facing,follow,first,id,back,destination,viaLift,active17,playingMonday,label:ui('place').textContent.replace(/^Jeanne · /,'')})
 }
 function refresh17(){
  const v=read17(key17)
@@ -7689,6 +7705,7 @@ function restore17(){
  }
  viaLift=!!v.viaLift;ui('useLift').checked=viaLift
  destination=v.destination==='Cour'||targets.get(v.destination)?.r?v.destination:''
+ playingMonday=!!(monday&&v.playingMonday);if(playingMonday)dayRoute=destination
  active17=!!v.active17&&destination===goals17[current17()]&&!!destination
  welcome.close();renewRoute()
 }
@@ -7758,6 +7775,7 @@ function finish17(i,why){
  push17(panel17,'Voir le passeport',overview17)
 }
 function travel17(i){
+ if(playingMonday){playingMonday=false;clearDayRoute()}
  if(flight||crossing){message17('Termine la montée ou la descente avant de repartir.');return}
  clearDayRoute();inDay=false;enrolled=false
  active17=true;destination=goals17[i];touring=true;first=!flatOnly;follow=true
@@ -7993,7 +8011,102 @@ ui('weekMenu').onclick=ui('weekGuide').onclick=openWeek
 ui('closeWeek').onclick=()=>edt.close()
 edt.onclose=()=>{stop();draw()}
 
+const mondayKey='jeanne.lundi.1'
+let monday=read17(mondayKey),monSaved=true
+if(![1,2].includes(monday?.group)||!Number.isInteger(monday.step)||monday.step<0||monday.step>7)monday=null
+var playingMonday=false
+const monActivities={
+ aide:['Ton cahier de textes est ouvert. Tu as des maths en salle 08. Que vérifies-tu pour choisir le bon horaire ?',['La couleur de ta trousse','Ton groupe AP1 ou AP2'],1,'Cherche les deux cases bleues du lundi.','AP1 commence à 10 h 40 et AP2 à 9 h 25.'],
+ math:['On prépare quatre îlots de six élèves. Combien faut-il de chaises ?',['24','10','18'],0,'Compte de six en six, quatre fois.','Quatre fois six font vingt-quatre. Range ta trousse avant de sortir.'],
+ break:['Retrouve les paniers de basket. Si un camarade te donne rendez-vous au pied du poteau central, combien de paniers peux-tu y voir ?',['Un','Deux','Trois'],1,'Regarde des deux côtés du poteau.','Le double panier est un repère facile à retrouver dans la cour.'],
+ lunch:['Tu as terminé ton repas. Un camarade ne sait plus où aller pour le premier cours de l’après-midi. Que lui dis-tu ?',['Au rez-de-chaussée, salle 08','Au premier, salle 14','Au deuxième, salle 26'],2,'À 13 h 30, tu as anglais. Les salles qui commencent par 2 sont au deuxième étage.','Vous pouvez rejoindre la cour ensemble et remonter vers la salle 26.'],
+ en:['Une nouvelle élève te demande « Where is the library? ». Quel lieu cherche-t-elle ?',['Le CDI','Le réfectoire','La cour'],0,'Elle aimerait emprunter un livre.','« The library is on the first floor. » Le CDI est au premier étage, comme ta prochaine salle.'],
+ fr:['Dans « Les élèves descendent les marches », quel est le verbe conjugué ?',['élèves','descendent','marches'],1,'Essaie de mettre la phrase au futur. Quel mot change ?','Demain, les élèves descendront les marches. Pour la musique, reste à cet étage.'],
+ music:['Bats deux fois des mains, marque une pause, puis frappe encore deux fois. Combien de frappes as-tu jouées ?',['Trois','Cinq','Quatre'],2,'Le silence ne compte pas comme une frappe.','Deux frappes, un silence et deux frappes. La dernière sonnerie retentit !']
+}
+function mondayPlan(){
+ const items=[]
+ for(const [a,b,code,g] of weekGrid[0]){
+  if(code==='choir')continue
+  if(g&&g!=='AP'+monday.group){items.push([bell[a],'break','Cour','Défi dans la cour']);continue}
+  const [name,key]=subjects[code]
+  items.push([bell[a],code,key,name+(g?' · '+g:'')])
+ }
+ items.splice(3,0,[bell[6],'lunch','Réfectoire','Déjeuner'])
+ return items
+}
+function monHere(k){return k==='Cour'?here(0):touring&&!flight&&!crossing&&!onHelix()&&selected===targets.get(k)?.r}
+function monPlace(k){return /^\d+$/.test(k)?'Salle '+k:k}
+function monPage(title,line){
+ page(title,line)
+ const n=monday?.step||0
+ ui('total').textContent='Lundi · '+n+' / 7'
+ ui('bookBar').max=7;ui('bookBar').value=n;ui('bookBar').setAttribute('aria-label','Étapes du lundi')
+ ui('saving').textContent=monSaved?'Ta progression reste dans ce navigateur.':'Progression disponible pendant cette visite.'
+}
+function monPause(){
+ playingMonday=false;clearDayRoute();book.close();renewRoute()
+}
+function monSetup(){
+ monPage('Un lundi en 6e','À 8 h 30, commence par l’aide aux devoirs. Choisis ton groupe de maths. Pendant le créneau de l’autre groupe, le jeu te propose un défi dans la cour. Jeanne déjeune au collège et ne suit pas la chorale. Avance à ton rythme !')
+ for(const group of [2,1])bookButton('AP'+group+' · Maths à '+(group===2?bell[2]:bell[4]),()=>{
+  monday={group,step:0};monSaved=write17(mondayKey,monday)
+  first=!flatOnly;follow=true;touring=true;change(0);monList()
+ })
+ if(monday)bookButton('Garder ma progression',monList)
+}
+function monList(){
+ const done=monday.step===7
+ monPage(done?'16h30 · Bravo, Jeanne !':'Mon lundi · AP'+monday.group,done?'Tu as terminé tes cinq cours, trouvé la cour et déjeuné au réfectoire. Tu as parcouru les trois niveaux de l’externat !':'Touche l’étape jaune pour commencer ou reprendre. Sur place, touche « Participer ». Aucun chrono.')
+ mondayPlan().forEach(([time,code,key,name],i)=>{
+  const b=bookButton((i<monday.step?'✓ ':'')+time+' · '+name,monTask)
+  const tag=document.createElement('small');tag.textContent=monPlace(key);b.append(tag)
+  if(i!==monday.step){b.disabled=true;b.className=i<monday.step?'earned':'later'}
+ })
+ bookButton(done?'Rejouer le lundi':'Changer de groupe et recommencer…',monSetup)
+ bookButton('Visite libre',monPause)
+}
+function monTask(){
+ if(!monday)return monSetup()
+ if(monday.step===7)return monList()
+ const [time,code,key,name]=mondayPlan()[monday.step],title=time+' · '+name
+ if(!monHere(key)){
+  const level=targets.get(key)?.level
+  const hint=key==='Cour'?'Retrouve les paniers de basket dans la cour.':key==='Réfectoire'?'Depuis la cour, cherche le perron arrondi du réfectoire.':'Rejoins la salle '+key+' '+['','au rez-de-chaussée','au premier étage','au deuxième étage'][level]+'.'
+  monPage(title,hint+' Sur place, touche « Participer ».')
+  bookButton('Me guider · '+monPlace(key),()=>{dayRoute=destination=key;book.close();renewRoute();ui('locator').click()})
+  bookButton('Je cherche sans aide',()=>{destination=dayRoute='';book.close();renewRoute()})
+ }else{
+  const [prompt,answers,correct,hint,reply]=monActivities[code]
+  monPage(title,prompt)
+  const tip=document.createElement('p');tip.setAttribute('role','status')
+  answers.forEach((answer,i)=>bookButton(answer,()=>{
+   if(!monHere(key))return monTask()
+   if(i!==correct){tip.textContent=hint;return}
+   clearDayRoute();monday.step++;monSaved=write17(mondayKey,monday);save17()
+   const next=mondayPlan()[monday.step]
+   monPage('✓ '+name,reply)
+   bookButton(next?'Suite · '+next[0]+' · '+next[3]:'16h30 · Mon bilan',monTask)
+   if(next)bookButton('Voir ma journée',monList)
+  }))
+  ui('pages').append(tip)
+ }
+ bookButton('Voir ma journée',monList)
+ bookButton('Pause · Visite libre',monPause)
+}
+function startMonday(){
+ if(welcome.open){if(monday&&read17(key17)?.playingMonday)restore17();else ui('begin').click()}
+ if(edt.open)edt.close()
+ if(guide.open)guide.close()
+ end17();clearDayRoute();inDay=enrolled=false;destination='';playingMonday=true;stop()
+ if(monday)monList();else monSetup()
+ book.showModal()
+}
+ui('mondayStart').onclick=ui('mondayMenu').onclick=ui('mondayWeek').onclick=startMonday
+if(monday)ui('mondayStart').textContent=monday.step===7?'Bilan du lundi':'Reprendre lundi · '+monday.step+'/7'
+
 function openViewpoint(hash){
+ if(hash==='#lundi'){startMonday();return}
  if(hash==='#edt'){if(!touring)ui('begin').click();openWeek();return}
  if(hash==='#vue-cour'||hash==='#vue-cdi'){
   const cdi=hash==='#vue-cdi'
