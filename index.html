@@ -267,9 +267,81 @@ body:has(#welcome[open]) :is(header,footer),main:has(#welcome[open])>:not(canvas
 #guideDay{min-height:44px;width:100%;margin-top:5px}
 #pages .later{background:#f8f2df;color:#40536a}
 @media(max-aspect-ratio:4/5){#welcome .modes{justify-content:center;gap:4px}}
+#quickPlaces{display:none}
+@media(max-width:620px),(max-height:460px){
+ #quickPlaces{display:block}
+ #landmarks{z-index:6;flex-direction:column;align-items:end;gap:4px;right:6px;top:6px}
+ #landmarks button{min-height:40px}
+ #landmarks:not(.expanded) [data-spot]{display:none}
+ #landmarks.expanded{background:#173650ef;border-radius:13px;padding:5px}
+ #landmarks.expanded button{width:100%}
+ #speak{max-width:calc(100% - 155px);white-space:normal;height:auto}
+ #speak:before{display:none}
+}
+#tools15,#album15{box-sizing:border-box;max-height:90dvh;overflow:auto;touch-action:pan-y;color:#143453;background:#fff9e9;border:3px solid #163650;border-radius:20px;padding:14px;width:min(410px,94vw)}
+#tools15::backdrop,#album15::backdrop{background:#10263fb8}
+.top15{display:flex;align-items:center;justify-content:space-between;position:sticky;top:-14px;background:#fff9e9;padding:5px 0;z-index:2}
+#tools15 button,#album15 button,#tools15 label{min-height:44px;touch-action:pan-y;white-space:normal;margin:3px 0;font-size:15px}
+#tools15>button,#mobile15>button{width:100%}
+#mobile15 nav,#mobile15 #switch,#mobile15 #art{display:flex;flex-wrap:wrap;width:100%;margin:5px 0;gap:4px}
+#mobile15 button{flex:1 1 43%;padding:5px}
+#tools15 label{display:flex;gap:10px;align-items:center}
+#tools15 input{width:20px;height:20px;accent-color:#147465}
+#medals15 article{padding:10px;margin:9px 0;border-radius:12px;background:#e6e5dc;display:flex;align-items:center;gap:12px}
+#medals15 .won{background:#ffe5a0;border-left:5px solid #15776f}
+#medals15 small,#save15{color:#354e61;font-size:14px}
+#medals15 span{font-size:26px}
+#collection15,#return15,#back15{background:#126859;color:white}
+#bearing15{position:absolute;z-index:4;bottom:9px;left:50%;transform:translateX(-50%);background:#102f4bf5;border-radius:15px;display:flex;align-items:center;padding:7px 12px;color:#fff8e4;gap:9px;max-width:48%;font-weight:750;pointer-events:none}
+#bearing15 b{font-size:26px;color:#ffda64;line-height:1;text-align:center}
+#bearing15 small{color:#ffdc81;font-size:12px}
+#arrival{top:auto;bottom:22%;padding:5px 10px}
+main:has(#bearing15:not([hidden])) #arrival{display:none}
+#options15{order:6}
+body.big15 :is(#speech,#line,#routeStep,#whereNext,#choices button,#pages button,#note,#medals15 small,#tools15 label){font-size:18px;line-height:1.35}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #208aca;outline-offset:3px}
+@media(max-width:700px),(max-height:500px){
+ body>header{display:flex;justify-content:space-between;flex-wrap:nowrap;padding:3px 9px;gap:4px}
+ body>header>div:first-child{display:block;flex:1;text-align:left}
+ body>header>div:first-child strong{display:block;font-size:15px;letter-spacing:0}
+ body>header>div:first-child small{display:none}
+ header #options15{min-height:40px;font-size:14px}
+ #landmarks{display:none}
+ #tools15 #landmarks{position:static;display:grid;grid-template-columns:1fr 1fr;max-width:100%;gap:5px}
+ #tools15 #landmarks [data-spot]{display:block}
+ #tools15 #quickPlaces{display:none}
+ #speak{max-width:80%;min-height:42px}
+ #openBook{min-height:42px}
+ #bearing15{font-size:13px;bottom:12px;max-width:48%}
+ footer #place{font-size:13px}
+}
+@media(max-width:530px){
+ #bearing15{top:7px;bottom:auto;width:max-content;max-width:90%;font-size:14px;padding:5px 10px}
+ main:has(#bearing15:not([hidden])) :is(#speak,#callLift){top:63px}
+ #bearing15 small{font-size:12px}
+}
+@media(max-height:430px){#arrival{bottom:8%}#bearing15{max-width:40%;bottom:3px;padding:4px 9px}}
+
+#tools15 #title15{display:block;font-size:18px;color:#183852}#tools15 .top15{justify-content:space-between}
+#album15 #albumTitle15{display:block;color:#183852;font-size:17px}
+#album15 small{display:block!important;line-height:1.35;white-space:normal;margin-top:3px}
+#bearing15{top:auto}
+#bearing15 #goal15,#bearing15 #hint15{display:block;line-height:1.32}
+@media(max-width:700px) and (min-height:431px){#bearing15{top:7px;bottom:auto}}
+@media(max-height:430px){#bearing15{top:auto;bottom:5px}}
 </style>
 <header><div><strong>Collège Jean Jaurès</strong> <small>Gençay · La rentrée de Jeanne</small></div>
-<nav aria-label="Vues"></nav><div id="switch"><button id="visitRooms" aria-haspopup="dialog">Pièces</button><button id="cameraButton">Caméra</button><button id="eyes">Jeanne</button><button id="mode">Plan</button></div></header>
+<nav aria-label="Vues"></nav><div id="switch"><button id="visitRooms" aria-haspopup="dialog">Pièces</button><button id="cameraButton">Caméra</button><button id="eyes">Jeanne</button><button id="mode">Plan</button></div><button id="options15" aria-haspopup="dialog">☰ Menu</button>
+<dialog id="tools15" aria-labelledby="title15"><div class="top15"><strong id="title15">Ma visite</strong><button id="return15">Fermer ×</button></div>
+<button id="collection15">Mes découvertes</button><button id="day15">Ma première journée</button><button id="book15">Carnet de rentrée</button>
+<div id="mobile15"></div>
+<h3>Confort de jeu</h3>
+<label><input type="checkbox" id="pointer15" checked> Boussole de guidage</label>
+<label><input type="checkbox" id="calm15"> Réduire les mouvements</label>
+<label><input type="checkbox" id="light15"> Rendu léger</label>
+<label><input type="checkbox" id="large15"> Texte agrandi</label>
+<button id="home15">Écran d’accueil</button></dialog>
+<dialog id="album15" aria-labelledby="albumTitle15"><div class="top15"><strong id="albumTitle15">Mes découvertes</strong><button id="back15">Fermer ×</button></div><div id="medals15"></div><small id="save15"></small></dialog></header>
 <main><canvas aria-label="Maquette du collège. Utiliser les flèches ou faire glisser le doigt pour avancer."></canvas>
 <canvas id="lens" aria-label="Dans les yeux de Jeanne. Glisser pour regarder autour de soi."></canvas>
 <div id="pad" aria-label="Déplacement">
@@ -278,7 +350,7 @@ body:has(#welcome[open]) :is(header,footer),main:has(#welcome[open])>:not(canvas
 <button data-key="ArrowLeft" aria-label="Tourner à gauche">↶</button>
 <button data-key="ArrowDown" aria-label="Reculer">↓</button>
 <button data-key="ArrowRight" aria-label="Tourner à droite">↷</button>
-</div><div id="landmarks" hidden><button data-spot="#administration">Administration</button><button data-spot="#vie-scolaire">Vie scolaire</button><button data-spot="#cour">Cour</button><button data-spot="#refectoire">Réfectoire</button></div><aside><button id="plus" aria-label="Agrandir">+</button><button id="minus" aria-label="Réduire">−</button><button id="fit" aria-label="Vue entière">⤢</button></aside><button id="openBook" hidden aria-haspopup="dialog">Carnet</button><dialog id="book" aria-labelledby="bookHeading"><div class="bar"><strong>★ <span id="total"></span></strong><button id="leaveBook">Continuer la visite</button></div><progress id="bookBar" max="6" aria-label="Étoiles gagnées"></progress><h2 id="bookHeading"></h2><p id="line" aria-live="polite"></p><div id="pages"></div><small id="saving"></small></dialog>
+</div><div id="landmarks" hidden><button id="quickPlaces" aria-expanded="false">Lieux ▾</button><button data-spot="#administration">Administration</button><button data-spot="#vie-scolaire">Vie scolaire</button><button data-spot="#cour">Cour</button><button data-spot="#refectoire">Réfectoire</button></div><aside><button id="plus" aria-label="Agrandir">+</button><button id="minus" aria-label="Réduire">−</button><button id="fit" aria-label="Vue entière">⤢</button></aside><button id="openBook" hidden aria-haspopup="dialog">Carnet</button><dialog id="book" aria-labelledby="bookHeading"><div class="bar"><strong>★ <span id="total"></span></strong><button id="leaveBook">Continuer la visite</button></div><progress id="bookBar" max="6" aria-label="Étoiles gagnées"></progress><h2 id="bookHeading"></h2><p id="line" aria-live="polite"></p><div id="pages"></div><small id="saving"></small></dialog>
 <button hidden id="callLift" aria-haspopup="dialog">↕ Ascenseur</button>
 <dialog id="cabin" aria-labelledby="liftTitle">
 <div class="car"><div id="floorDisplay" aria-live="polite"></div><div class="rail"></div></div>
@@ -292,7 +364,7 @@ body:has(#welcome[open]) :is(header,footer),main:has(#welcome[open])>:not(canvas
 <button id="begin">Commencer la visite <span>➜</span></button>
 <div class="options"><button id="theme" aria-pressed="false">♫ Musique</button><button id="wide">⛶ Plein écran</button></div>
 <div id="introHint" aria-live="polite"></div></div><canvas id="portrait" aria-hidden="true"></canvas></dialog>
-<div id="arrival" hidden role="status"></div>
+<div id="bearing15" hidden><b id="arrow15" aria-hidden="true">↑</b><div><small id="goal15"></small><span id="hint15"></span></div></div><div id="arrival" hidden role="status"></div>
 <button id="speak" hidden aria-haspopup="dialog"></button>
 <dialog id="chat" aria-labelledby="speaker">
 <div class="chatTop"><strong id="speaker"></strong><button id="bye">Merci, à bientôt !</button></div>
@@ -1276,7 +1348,9 @@ function staffQuad(out){
 }
 let worldVertices=0
 const cameraButton=document.getElementById('cameraButton')
-const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+const motionSystem=matchMedia('(prefers-reduced-motion: reduce)')
+let motion15=false
+const reduced={get matches(){return motionSystem.matches||motion15}}
 cameraButton.onclick=()=>{
  stop()
  follow=!follow
@@ -1486,7 +1560,11 @@ function schoolStep(n,dt){
  if(!paused&&left<.01){n.dir*=-1;n.delay=2.7+n.id*.47}
 }
 function schoolModel(out,n,time){
- const [shirt,jeans,hair,skin,bag]=uniformsKids[n.id],scale=[.99,1.025,.96,1,.97][n.id]
+ const [topColor,jeans,hair,skin,bag]=uniformsKids[n.id],scale=[.99,1.025,.96,1,.97][n.id]
+ const act=n.activity,shirt=n.color||topColor,seated=act==='read'||act==='sit'||act==='eat'
+ const cycle=time%4.8,shoot=act==='basket'?Math.max(0,Math.min(1,cycle/.58,(2.25-cycle)/.65)):0
+ const talk=act==='chat'||act==='listen'||act==='sit'
+ const gesture=talk?Math.max(0,Math.sin(time*1.76+(act==='chat'?0:Math.PI))):0
  const start=out.length,beat=Math.sin(n.phase)*n.walk
  const warm=reduced.matches?0:n.warm||0
  const elapsed=2.65-(n.salute||0)
@@ -1511,7 +1589,7 @@ function schoolModel(out,n,time){
   }
  }
  oval(0,0,.15,4.4,5.3,.09,view?0xa89885:0x937f72,8,2)
- const z=15+bounce
+ const z=(seated?11.2:15)+bounce
  block(0,0,z,2.1,3.55,3.65,shirt)
  oval(0,0,z+3.54,2.18,2.64,.52,0xffefcf,8,3)
  block(2.14,0,z-.2,.09,1.08,1.08,bag)
@@ -1524,7 +1602,7 @@ function schoolModel(out,n,time){
  block(-4.92,0,z-.21,.08,2.4,.15,0xffdb94)
  for(const s of [-1,1]){
   const swing=beat*s,lift=Math.max(0,-s*Math.cos(n.phase))*n.walk*1.65
-  const foot=3.55*swing,knee=foot*.48+lift*.95
+  const foot=seated?3.9:3.55*swing,knee=seated?4.6:foot*.48+lift*.95
   limb(0,s*1.93,z-3,knee,s*1.93,6.6+lift*.35,1.62,jeans)
   limb(knee,s*1.93,6.6+lift*.35,foot,s*1.93,2.2+lift,1.48,jeans)
   block(foot+.72,s*1.93,1.38+lift,2.24,1.51,.91,shirt)
@@ -1532,6 +1610,22 @@ function schoolModel(out,n,time){
   block(foot+2.55,s*1.93,1.33+lift,.6,1.47,.52,0xffeed9)
   block(foot,s*1.93,3.2+lift,1.61,1.62,.47,0x527098)
   block(2.16,s*2.72,z+.97,.23,.44,2.83,bag)
+  if(seated||act==='basket'||talk){
+   let hand=3.7,alt=z-3.5,elbow=z-1.6
+   if(act==='read'){hand=5;alt=z+1+.21*Math.sin(time*2);elbow=z-1}
+   if(act==='eat'){const bite=s>0?Math.max(0,Math.sin(time*1.36+n.id))**3:0;alt=z+.7+4.1*bite;hand=6-2*bite;elbow=z+.15}
+   if(act==='basket'){hand=4.2;alt=z+1+7*shoot;elbow=z-.2+4.2*shoot}
+   if(talk&&s===1){hand=3.4+gesture*2;alt=z-3+gesture*5.2}
+   limb(0,s*4.3,z+2,2,s*4.3,elbow,1.1,shirt)
+   limb(2,s*4.3,elbow,hand,s*4.3,alt,.85,skin)
+   oval(hand,s*4.3,alt,1,1,1.15,skin)
+   if(act==='read'){
+    block(5.1,s*2.15,alt,1.6,2.1,.42,0x327887)
+    block(5.1,s*2.15,alt+.47,1.46,2,.095,0xfff0cc)
+    for(let i=0;i<3;i++)block(4.5+i*.62,s*2.12,alt+.59,.05,1.32,.04,0x876c5b)
+   }
+   continue
+  }
   const a=s===(n.id%2?1:-1)?wave:0
   const shoulder=a*1.38,ex=-1.6*swing+3.45*Math.sin(shoulder),ez=z+2-3.6*Math.cos(shoulder)
   const curl=.29+a*(2.62+.31*Math.sin(elapsed*12))
@@ -1541,6 +1635,21 @@ function schoolModel(out,n,time){
   oval(hx,s*4.3,hz,1.13,1.09,1.25+.36*a,skin)
   if(a>.06)oval(hx+.05,s*3.35,hz+.28,.57,.53,.73*a,skin)
   block(2.42,s*2.72,z+1,.08,.51,.28,0xffcf72)
+ }
+ if(act==='basket'){
+  // Tir, passage dans le cercle, rebond au sol et retour aux mains.
+  let f=5,h=z+1+7*shoot
+  if(cycle>=.58&&cycle<1.78){
+   const t=(cycle-.58)/1.2;f=5+33.8*t;h=23+23*t+75*t*(1-t)
+  }else if(cycle>=1.78&&cycle<2.46){
+   const t=(cycle-1.78)/.68;f=38.8-6*t*t;h=46-29.5*t-13.8*t*t
+  }else if(cycle>=2.46&&cycle<3.65){
+   const t=(cycle-2.46)/1.19;f=32.8-27.8*t;h=2.7+13.3*t+39*t*(1-t)
+  }
+  oval(f,0,h,2.68,2.68,2.68,0xef722c,10,6)
+  oval(f,0,h,2.72,.13,2.72,0x723421,10,5)
+  oval(f,0,h,.14,2.72,2.72,0x723421,10,5)
+  oval(f,0,.2,2.35,2.35,.09,0x988474,8,2)
  }
  const head=out.length
  oval(.2,0,z+7,4.1,4.35,4.68,skin,10,7)
@@ -1566,7 +1675,7 @@ function schoolModel(out,n,time){
  if(n.id===2)oval(-2,0,z+13,2.55,2.8,2.55,hair)
  if(n.id===4){oval(0,0,z+11,4.85,5,2.7,bag);block(4,0,z+9.47,2.65,3.65,.34,bag)}
  const glance=reduced.matches?0:(n.look||0)+.075*(1-warm)*Math.sin(time+n.id)
- const pitchHead=.13*nod+.027*beat
+ const pitchHead=.13*nod+.027*beat+(act==='read'?.32:talk?.08*gesture:act==='basket'?-.27*shoot:0)
  const c=Math.cos(n.facing)*scale,s=Math.sin(n.facing)*scale,C=Math.cos(n.facing+glance)*scale,S=Math.sin(n.facing+glance)*scale
  for(let i=start;i<out.length;i+=8){
   if(i>=head&&pitchHead){
@@ -1579,21 +1688,60 @@ function schoolModel(out,n,time){
   out[i+7]=82
  }
 }
+// Le canal alpha contient la profondeur utilisée par le contour illustré.
+function drawFaded(firstVertex,size,opacity){
+ if(opacity<=.005)return
+ if(opacity<.995){
+  gl.enable(gl.BLEND)
+  gl.blendColor(0,0,0,opacity)
+  gl.blendFunc(gl.CONSTANT_ALPHA,gl.ONE_MINUS_CONSTANT_ALPHA)
+ }
+ gl.drawArrays(gl.TRIANGLES,firstVertex,size)
+ if(opacity<.995)gl.disable(gl.BLEND)
+}
+// Figurants attachés au mobilier existant. Les identités de la journée restent réservées aux guides.
+const figurant=(id,x,y,facing,activity,color)=>({...pupil(id,x,y,x,y,0,0,facing),activity,color})
+const yardLife=[
+ figurant(0,1264,689,Math.PI,'basket',0xf17743),
+ figurant(3,1439,436,1.57,'read',0x375d94),
+ figurant(1,1456,436,1.96,'sit',0x9976b7),
+ figurant(2,1324,588,.42,'chat',0x278e79),
+ figurant(4,1343,595,3.54,'listen',0xdf763c)]
+const lunchLife=[figurant(3,814,791,Math.PI,'eat',0x5979ad),figurant(1,794,791,0,'eat',0xb95446),figurant(0,849,831,0,'eat',0x218b90)]
+function extras15(){
+ if(!schoolVisible||flight||crossing)return null
+ if(selected===diningRoom)return lunchLife
+ if(selected?.[4]==='CDI'){
+  const seat=furnished.get(selected)?.items.find(t=>t.k==='pouf')
+  return seat?[figurant(1,seat.x+seat.l/2,seat.y+seat.d/2,Math.PI/2,'read',0x197e86)]:null
+ }
+ return !view&&!selected?yardLife:null
+}
 function drawClass(eye){
- const group=classHere()
+ const visitors=extras15(),base=classHere()
+ const group=visitors?[...(base||[]),...visitors]:base
  if(!group)return
- const verts=[],time=reduced.matches?0:performance.now()/1000
+ const verts=[],ranges=[],time=reduced.matches?0:performance.now()/1000
  for(const n of group){
   const a=n.x-eye[0],b=n.y-eye[1]
+  if(n.activity&&a*a+b*b>(pref15.light15?48000:180000))continue
   const depth=a*Math.cos(eye[3])+b*Math.sin(eye[3])
   if(Math.hypot(a,b)<10||depth<3||Math.abs(b*Math.cos(eye[3])-a*Math.sin(eye[3]))>depth*width/(2*eye[5])+14)continue
+  const offset=verts.length/8
+  const side=Math.abs(b*Math.cos(eye[3])-a*Math.sin(eye[3]))
+  const reach=Math.hypot(x-eye[0],y-eye[1])
+  const between=easeStep(Math.max(0,Math.min(1,(reach-depth)/11)))
+  const across=easeStep(Math.max(0,Math.min(1,(16-side)/10)))
+  const opacity=easeStep(Math.max(0,Math.min(1,(depth-6)/12)))*(1-.91*between*across)
+  if(opacity<.01)continue
   schoolModel(verts,n,time)
+  ranges.push([offset,verts.length/8-offset,opacity,depth])
  }
  if(!verts.length)return
  if(!kidsBuffer)kidsBuffer=gl.createBuffer()
  bindMesh(kidsBuffer)
  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.DYNAMIC_DRAW)
- gl.drawArrays(gl.TRIANGLES,0,verts.length/8)
+ for(const [offset,size,alpha] of ranges.sort((a,b)=>b[3]-a[3]))drawFaded(offset,size,alpha)
  bindMesh(roomMesh)
 }
 
@@ -1695,12 +1843,13 @@ function paintScene(uniform,visible,exterior,info,eye){
  gl.uniform1f(uniform('styleB'),golden?1:0)
  gl.uniform4f(uniform('dog'),aska.x,aska.y,aska.a,aska.rise)
  gl.uniform4f(uniform('paws'),aska.step,aska.gait,aska.sniff,reduced.matches?0:aska.interest||0)
+ gl.uniform1f(uniform('skyTime'),reduced.matches?0:performance.now()*.001)
  gl.uniform1f(uniform('breeze'),reduced.matches?0:performance.now()*.0034)
  gl.uniform2f(uniform('resolution'),w,h)
  gl.uniform1i(uniform('painted'),3);gl.uniform1i(uniform('shadeMap'),4)
  use(3,null)
  renderWindow(uniform,info,eye,w,h,use,start)
- gl.uniform1f(uniform('showHero'),visible?1:0)
+ gl.uniform1f(uniform('showHero'),visible?heroAlpha:0)
  if(exterior){
   if(!solarTarget)solarTarget=surface(2048,2048,false)
   if(solarTarget.mode!==golden){
@@ -1711,7 +1860,8 @@ function paintScene(uniform,visible,exterior,info,eye){
   use(4,solarTarget.tex)
  }
  start(0,screenTarget.fb,w,h)
- gl.drawArrays(gl.TRIANGLES,0,visible?count:worldVertices)
+ gl.drawArrays(gl.TRIANGLES,0,worldVertices)
+ if(visible)drawFaded(worldVertices,count-worldVertices,heroAlpha)
  drawClass(eye)
  start(1,null,w,h)
  use(3,screenTarget.tex)
@@ -1733,7 +1883,7 @@ function initCamera(){
  uniform vec3 camera, body;
  uniform vec4 deputy, deputyUV;
  uniform vec4 office;
- uniform float greeting,liftDoor;
+ uniform float greeting,liftDoor,aisle;
  uniform vec4 axes, motion, dog, paws;
  uniform float pass, styleB, breeze;
  uniform vec2 spriteSize;
@@ -1772,7 +1922,7 @@ function initCamera(){
   if(uv.x== -4.)world.z-=greeting*smoothstep(.57,1.,point.z)*.68;
   if(uv.x== -1.&&uv.y!=82.&&point.z>21.&&breeze>0.&&tint.g>tint.r*1.075&&tint.g>tint.b*1.12&&
     point.x>775.&&(point.y>445.||point.y<100.)&&uv.y> -1.5){
-   float wave=.81*sin(breeze+point.x*.035+point.y*.019)+.22*sin(1.7*breeze+point.z*.1);
+   float wave=1.13*sin(breeze*.61+point.x*.035+point.y*.019)+.34*sin(1.25*breeze+point.z*.1);
    world.x+=wave*smoothstep(21.,84.,point.z);
   }
   if(uv.x== -1. && uv.y>=61. && uv.y<=70.){
@@ -1829,6 +1979,8 @@ function initCamera(){
   }
   if(uv.x== -1.&&(uv.y==83.||uv.y==84.))world.x+=(uv.y==83.?-8.8:8.8)*liftDoor;
   vec3 p=world-camera;
+  // Élargissement optique transversal. Jeanne reste à l’échelle et au centre.
+  if(uv.x>=-1.)p.y+=aisle*(world.y-body.y);
   float front=dot(p.xy,axes.xy);
   float right=dot(p.xy,vec2(-axes.y,axes.x));
   float d=front*axes.z+p.z*axes.w;
@@ -1858,6 +2010,7 @@ function initCamera(){
  uniform vec3 body;
  uniform vec4 material;
  uniform float outside, showHero;
+ uniform float skyTime;
  varying vec3 color, world;
  varying vec2 tex;
  varying float dist;
@@ -1882,7 +2035,7 @@ uniform float styleB,pass;
   float t=clamp(d.z,0.,1.);
   vec2 pa=vec2(atan(d.y,d.x),d.z);
   vec2 uv=floor(pa*310.)/310.;
-  vec2 v=uv*vec2(4.5,17.);
+  vec2 v=uv*vec2(4.5,17.)+vec2(skyTime*.011,0.);
   float n=.66*cloud(v)+.23*cloud(v*2.7)+.11*cloud(v*6.);
   float sun=length(d-normalize(vec3(-.43,-1.,.535)));
   if(styleB<.5){
@@ -2112,6 +2265,9 @@ uniform float styleB,pass;
     c*=vec3(.94,.955,.99)+glow*.095;
     c+=mix(vec3(.18,.139,.062),vec3(.29,.145,.044),styleB)*beam*(.78+.22*glow);
     c+=vec3(.035,.044,.048)*glow;
+    float ceiling=smoothstep(39.,42.4,world.z);
+    c=mix(c,c*vec3(.82,.87,.94)+glow*vec3(.102,.083,.05),ceiling);
+    c*=1.-.085*(1.-smoothstep(.0,2.6,inward))*(1.-smoothstep(.0,3.8,world.z));
     if(tex.y> -1.5&&c.r>c.b*1.23&&c.g<c.r*.91&&world.z>1.){
      vec2 uvWood=floor(vec2(world.x*3.,world.y*2.))*.33;
      float vein=sin(uvWood.x*.35+uvWood.y*.23+world.z*.8);
@@ -2140,14 +2296,14 @@ uniform float styleB,pass;
    vec2 offset=world.xy-deputy.xy;
    c*=.64+.36*smoothstep(.15,1.,length(offset/vec2(6.7,3.8)));
   }
-  if(showHero>.5&&abs(world.z-body.z)<1.){
+  if(showHero>.001&&abs(world.z-body.z)<1.){
    vec2 delta=world.xy-body.xy;
    float f=clamp(dot(delta,sunSlope())/dot(sunSlope(),sunSlope()),0.,21.);
    float radius=length((delta-sunSlope()*f)/vec2(5.,4.));
    float penumbra=smoothstep(0.,21.,f);
    float castAmount=(1.-smoothstep(.42,1.17+penumbra*.52,radius))*(1.-penumbra*.4);
-   c*=1.-castAmount*mix(.12,.34,outside);
-   c*=.62+.38*smoothstep(.3,1.,length(delta/vec2(7.,4.)));
+   c*=1.-castAmount*mix(.12,.34,outside)*showHero;
+   c*=1.-showHero*.38*(1.-smoothstep(.3,1.,length(delta/vec2(7.,4.))));
   }
   c*=1.+paper;
   float fog=outside>.5?smoothstep(215.,1150.,dist):smoothstep(100.,610.,dist)*.47;
@@ -3142,6 +3298,7 @@ function buildScene(isStair,capture=false){
       const thick=1.56+.11*((j+i)%4),base=i*7+.65
       piece(j,.45,thick,deep-.9,base,4.18+(i+j)%3,color)
       if(id==='cdi'){
+       if((j+i)%4===0)piece(j+.16,.32,thick-.32,deep-.64,base+1.5,.25,0xf0af42)
        for(const edge of [.4,deep-.47]){
         piece(j+.14,edge,thick-.28,.08,base+.5,.63,0xffedc2)
         if((i+j)%3)piece(j+.16,edge,thick-.32,.08,base+3.1,.16,0xffdf8d)
@@ -3185,6 +3342,13 @@ function buildScene(isStair,capture=false){
      box(x+.4,y+.4,l-.8,d-.8,9.17,.82,steel)
      slab(x+.025,y+.025,l-.05,d-.05,9.96,.84,c)
      if(k==='table'){
+      if(seed%5===0){
+       const u=X-2.7,v=Y-1
+       box(u,v,1.9,3.6,10.82,.38,colors[seed%7])
+       box(u+.12,v+.15,1.68,3.36,11.2,.18,0xffedcc)
+       box(u,v,1.9,3.6,11.38,.13,colors[seed%7])
+       box(u+.25,v+.56,1.38,.39,11.52,.04,white)
+      }
       if(seed%4!==1)stationery(X+(l>d?1.8:0),Y+(l<d?2.36:0),10.8,seed)
       if(l<d)box(x+.95,y+.82,.86,d-1.64,7.85,1.46,0x60758a)
      }
@@ -3578,6 +3742,7 @@ function buildScene(isStair,capture=false){
     box(x0+face*.15,b+2,.26,1,16,15,0x80b6c3)
     box(x0+face*.16,b+13.55,.27,.39,0,34,0x586371)
     box(x0+face*.24,b+1,.24,11.8,3,2.2,0x677987)
+    box(x0+face*.24,b+1,.24,11.8,23.1,.32,0xc1dbce)
     box(x0+face*.24,b+1,.24,11.8,14.4,.56,0xf5e2c7)
     box(x0+face*.24,b+1,.24,11.8,29.3,1.68,0x80b6c3)
     if(i===0){
@@ -3656,6 +3821,8 @@ function buildScene(isStair,capture=false){
   }
   for(let j=0;j<197;j+=9)tile(u+j,v,.34,80,45.68,0xb99473)
   tile(u,v,197,80,45.8,0xffebc6)
+  for(const off of [0,1.2,2.5])tile(u+7,v-42+off,183,1.24,.146,[0x635265,0x816c72,0x9b827a][off===0?0:off<2?1:2])
+  for(const a of posts)tile(u+a-.8,v+18,5.6,10,.15,0x8e7670)
   for(let i=0;i<80;i+=16)tile(u,v+i,197,.32,.11,0x937e78)
   for(let i=0;i<197;i+=24)tile(u+i,v,.33,80,.12,0x937e78)
   for(const a of posts){
@@ -4186,11 +4353,20 @@ function buildScene(isStair,capture=false){
    const [,b,w,,name]=room
    const side=b>=262?-1:1
    for(const [center,line] of plaques(room)){
+   // Plaque suspendue double face, sans obstacle à hauteur de marche.
+   const code=room===workshop?'01':name.match(/^\d\d/)?.[0]||(['CDI','CPE'].includes(name)?name:'')
+   if(code&&row<55&&!(view===1&&center>=324&&center<=521)){
+    const pos=line+side*6.2
+    box(center-.44,pos-5.3,.88,10.6,29.8,6.65,0x19354c)
+    box(center-.48,pos-5.32,.96,10.64,29.5,.4,0xffcb61)
+    for(const dir of [-1,1])sign(center+dir*.52,pos,30,10.2,6.2,code,-dir,true)
+   }
    const color=room===ulis?0xe5a51b:view===3?0x274d78:0x259c9c
    box(center-10,line-.55,20,1.1,0,32,0xecefe6)
    box(center-9,line-.7,18,1.4,0,31,color)
    box(center+side*5,line-.9,3,1.8,14,1,0xf6ce88)
-   if(view===1&&center>324&&center<521)sign(center,line+2,16,19,3.8,name,side)
+   if(code&&name===code)sign(center,line+side*1.35,21.2,7.6,5.1,name,side)
+   else if(view===1&&center>324&&center<521)sign(center,line+2,16,19,3.8,name,side)
    else if(room===workshop)sign(center,line+2,33,30,5,'01 · Arts plastiques',side)
    else sign(center,line+(view===1&&b<262?2:side),33,Math.min(w-2,name==='Salle Germain Brillant'?27:60,Math.max(14,name.length*2.7)),6,name,side)
    }
@@ -4317,7 +4493,13 @@ function buildScene(isStair,capture=false){
     box(u,247,1,14,0,35,0xd18c52)
     box(u-.1,249,1.2,9,16,14,0x94b7c1)
    }
-   for(let j=0;j<7;j++)box(stair.x-15,260.6,30,.5,3+j*3,1.25,0xb8cdda)
+   for(let j=0;j<6;j++){
+    const front=249+j*2,z=(j+1)*2.25
+    box(stair.x-16,front,32,2.1,0,z,0x637b93)
+    box(stair.x-16,front,32,2.1,z,.16,0xc0cdd1)
+    box(stair.x-16,front-.05,32,.43,z+.16,.12,j===0||j===5?0xffc859:0xfff6df)
+   }
+   for(const dx of [-15,15])quad([stair.x+dx,249,15],[stair.x+dx,261,28.5],[stair.x+dx,261,29.6],[stair.x+dx,249,16.1],0xffc27a)
    sign(stair.x,260,25,17,4.6,view===1?'↑ 1er étage':view===2?'↑ 2e   ↓ RDC':'↓ 1er étage',-1)
   }
  }
@@ -4349,16 +4531,16 @@ function renderEyes(){
   }
   sceneKey=key
  }
- let a=x,b=y,z=view===ADMIN?18.7:view||selected?19:24,heading=yaw,tilt=pitch
+ let xStep=0,a=x,b=y,z=view===ADMIN?18.7:view||selected?19:24,heading=yaw,tilt=pitch
  if(isStair){
   const dir=crossing?.direction??flight.direction
   const t=crossing?easeStep(Math.min(1,(performance.now()-crossing.start)/850)):1
   const progress=dir>0?t:1-t
-  a=-9+progress*58
+  a=-9+progress*58;xStep=a
   b=0
   z=19+Math.min(24,Math.max(0,a*.6+2))
   heading=dir>0?0:Math.PI
-  tilt=dir>0 ? .11 : -.57
+  tilt=dir>0 ? -.14 : -.54
  }
  const uniform=name=>gl.getUniformLocation(program,name)
  const onSteps=!view&&!selected&&inside(x,y,[891,673,118,38])
@@ -4375,7 +4557,7 @@ function renderEyes(){
  const lift=walkAmount&&!isStair&&!reduced.matches?.34*Math.abs(Math.sin(stride*1.35)):0
  gl.uniform3f(uniform('body'),a,b,baseZ+lift)
  if(claraReady){
-  const [index,flip]=poseClara(avatarHeading-heading,posed||walkAmount||crossing)
+  const [index,flip]=poseClara(avatarHeading-heading+(walkAmount||posed||isStair||reduced.matches?0:gaze15),posed||walkAmount||crossing)
   const [sx,sy,sw,sh]=poses[index],size=(index===1||index===2?26:29)*(view===ADMIN?.745:1)
   gl.uniform4f(uniform('motion'),(sx+(flip?sw:0))/2048,sy/2048,(flip?-sw:sw)/2048,sh/2048)
   gl.uniform2f(uniform('spriteSize'),size*sw/sh,size)
@@ -4385,6 +4567,10 @@ function renderEyes(){
  gl.uniform4f(uniform('material'),1+(r-mean)/500,1+(g-mean)/500,1+(blue-mean)/500,view===ADMIN ? .028 : contrast*.012)
  gl.uniform1f(uniform('layer'),isStair?7:[2,5,8,9,5][view])
  gl.uniform1f(uniform('outside'),!view&&!selected&&!isStair?1:0)
+ heroAlpha=1
+ const corridor=view>=1&&view<=3&&!isStair&&!selected
+ const hallMix=corridor?easeStep(Math.max(0,Math.min(1,(34-Math.abs(y-240))/12))):0
+ gl.uniform1f(uniform('aisle'),.08*hallMix)
  let visible=!welcome.open&&follow&&claraReady&&!onHelix()
  let focal=officeItems(selected)||view===ADMIN?Math.max(width*.455,height*.54):Math.max(width*.53,height*.61)
  if(onHelix()||selected?.[4]==='CDI'&&x>=195)focal=height*.59
@@ -4395,7 +4581,7 @@ function renderEyes(){
   const cosine=Math.cos(heading),sine=Math.sin(heading)
   const mobileFollow=touchPad&&!isStair&&Math.min(innerWidth,innerHeight)<=600
   const normalDistance=!view&&!selected&&!isStair?Math.min(126,Math.max(43,68*focal/height)):Math.min(102,Math.max(35,47*focal/height))
-  const targetDistance=normalDistance*(mobileFollow?(width<height?1.19:1.15):1)
+  const targetDistance=normalDistance*(1+.16*hallMix)*(mobileFollow?(width<height?1.19:1.15):1)
   let space=targetDistance
   if(!isStair){
    for(let d=1;d<targetDistance;d+=1){
@@ -4409,11 +4595,24 @@ function renderEyes(){
    }
   }else space=Math.min(43,heading===0?a+28:99-a)
   const clock=performance.now()
-  if(armTime&&!isStair&&armLength>=24&&space>armLength)
+  if(armTime&&!isStair&&(corridor||selected||armLength>=24)&&space>armLength)
    space=approach(armLength,space,11,Math.min(.08,(clock-armTime)/1000))
-  armMoving=space>=24&&space<targetDistance-.25&&space>armLength+.002
+  armMoving=(corridor||selected||space>=24)&&space<targetDistance-.25&&space>armLength+.002
   armTime=clock;armLength=space
-  if(space>=24){
+  if(corridor||selected&&!onHelix()){
+   // La caméra rejoint les yeux de Jeanne quand le mur se rapproche.
+   const blend=easeStep(Math.max(0,Math.min(1,(space-7)/15)))
+   const retreat=space*blend
+   heroAlpha=easeStep(Math.max(0,Math.min(1,(space-15)/15)))
+   visible=visible&&heroAlpha>.005
+   a-=retreat*cosine;b-=retreat*sine
+   const high=selected?(view===ADMIN?24:28):Math.min(35,30+.06*space)
+   z=baseZ+19+(high-19)*blend
+   const wide=Math.min(focal,height*Math.max(space,22)/46)*(width<height?.9:.96)
+   const framing=-Math.atan2(high-2,Math.max(22,space))+Math.atan(.33*height/wide)
+   focal+=(wide-focal)*blend
+   tilt=pitch+blend*framing
+  }else if(space>=24){
    a-=space*cosine
    b-=space*sine
    z=baseZ+(view===ADMIN?Math.min(28,18+.15*space):Math.min(35,21+.15*space))
@@ -4427,7 +4626,10 @@ function renderEyes(){
     focal=Math.min(focal,height*space/(view===ADMIN?36:46))
     tilt=-Math.atan2(z-baseZ-2,space)+Math.atan(.365*height/focal)+Math.max(outside?-.34:-.24,Math.min(outside?.34:.24,pitch))
    }
-   if(isStair)tilt=Math.min(-.16,tilt)
+   if(isStair){
+    const landing=easeStep(Math.max(0,Math.min(1,(xStep-30)/19)))
+    tilt=heading===0?-.09-.19*landing:-.54
+   }
   }else visible=false
  }
  gl.uniform1f(uniform('showHero'),visible?1:0)
@@ -4521,6 +4723,7 @@ function throughDoor(dx,dy){
  }
  return false
 }
+let heroAlpha=1
 let drive=0,spin=0,armLength=0,armTime=0,armMoving=false
 const easeStep=t=>t*t*(3-2*t)
 const approach=(a,b,k,dt)=>reduced.matches?b:b+(a-b)*Math.exp(-k*dt)
@@ -4637,7 +4840,7 @@ function climb(direction,automatic=false){
  if(!stair||crossing)return
  if(!flight&&(view+direction<1||view+direction>3))return
  stop()
- if(!touring||matchMedia('(prefers-reduced-motion: reduce)').matches){
+ if(!touring||reduced.matches){
   finishFlight(direction)
   if(automatic&&flight)finishFlight(direction)
   return
@@ -4693,8 +4896,8 @@ function enterRoom(room){
  if(separate(room)||view===ADMIN){y=b+h*.76;aim(-Math.PI/2)}
  if(room===diningRoom){x=876;y=696;aim(Math.PI)}
  if(room===pavilion){x=402;y=1197;aim(Math.PI/2)}
- pitch=-.08
- if(furnished.has(room)){pitch=-.19;if(room===workshop)aim(-2.16);if(room[4]==='14')aim(-1.28);if(room===ulis){aim(2.18);pitch=-.42};if(room[4]==='CDI')aim(-1.63)}
+ pitch=room===diningRoom?-.22:-.08
+ if(furnished.has(room)){pitch=-.22;if(room[4]==='16')aim(yaw+.24);if(room===workshop)aim(-2.16);if(room[4]==='14')aim(-1.28);if(room===ulis){aim(2.18);pitch=-.42};if(room[4]==='CDI')aim(-1.63)}
  if(room[4]===tech)aim(-.31)
  if(room[4]==='Salle Germain Brillant')aim(x<600?-.59:Math.PI+.59)
  if(room[4]==='Surveillants'){x=room[0]+15;y=room[1]+4;aim(Math.PI/2);pitch=-.11}
@@ -4833,7 +5036,11 @@ function finishFlight(direction){
   zoom=1
   flight={stair,direction}
  }
- aim(stair===stairs[0]?0:Math.PI)
+ const level15=destination==='Cour'?1:targets.get(destination)?.level
+ const next15=level15===ADMIN||level15===0?1:level15
+ const onward15=!flight&&!viaLift&&next15&&next15!==view
+ aim(onward15?Math.PI/2:stair===stairs[0]?0:Math.PI)
+ if(onward15)facing=Math.PI/2
  x=stair.x
  y=240
  stop()
@@ -5024,6 +5231,7 @@ function drawPortrait(){
  g.translate(c.width,0);g.scale(-1,1);g.drawImage(claraAtlas,a,b,w,h,(c.width-w*s)/2,c.height-h*s,w*s,h*s)
 }
 function homeScreen(){
+ ui('startDay').textContent=day.path&&day.step>0&&day.step<6?'Reprendre ma journée · '+day.step+'/6':'Ma première journée'
  stop();welcome.showModal();drawPortrait();draw()
 }
 ui('begin').onclick=()=>{if(inDay){clearDayRoute();inDay=false}welcome.close()}
@@ -5196,15 +5404,18 @@ function directions(goal){
   if(yard||r===diningRoom){
    if(x<995&&y<555)return ['Suis l’allée le long de l’externat vers la cour.',1060,509]
    if(yard)return ['Rejoins les paniers de basket.',1165,610]
-   if(x>1015&&y<635)return ['Rejoins le perron arrondi du réfectoire.',1018,690]
+   if(x>1015&&y<670)return ['Rejoins le perron arrondi du réfectoire.',1018,690]
    return ['Monte vers la porte du réfectoire.',897,696]
   }
   if(x<670)return ['Suis l’allée vers l’abri à vélos.',718,504]
+  if(x>1008&&y>450&&Math.abs(x-1188)>18)return ['Rejoins le préau depuis la cour.',1188,494]
   if(x>1008&&y>365)return ['Passe sous le préau entre les poteaux et poursuis vers le couloir.',1188,366]
+  if(y>320&&x<855)return ['Longe l’abri à vélos vers les drapeaux.',747,286]
   return ['Entre sous le grand auvent, côté vie scolaire.',850,286]
  }
  const floor=level===ADMIN||!level?1:level
  if(y>263&&x<221&&!(floor===1&&r?.[1]===300))return ['Rejoins le couloir en longeant les bureaux.',186,241]
+ if(view===1&&y>250&&x>324&&x<521&&!(yard||r===diningRoom))return ['Rejoins le milieu du préau.',421,240]
  if(view!==floor){
   if(viaLift)return ['Appelle l’ascenseur et choisis « '+labels[floor]+' ».',liftX[view],222]
   const st=stairs.reduce((a,b)=>Math.abs(a.x-x)<Math.abs(b.x-x)?a:b)
@@ -5216,7 +5427,12 @@ function directions(goal){
   return ['Traverse le préau vers la cour.',420,338]
  }
  const [u,v]=plaque(r)
- return ['Cherche la porte « '+target.label+' »'+(v===300?' dans le hall de la vie scolaire.':v===218?' en haut du plan.':' en bas du plan.'),u,v]
+ if(view===1&&v===300&&x>218)return ['Rejoins le hall de la vie scolaire.',186,241]
+ const angle=first?yaw:facing,dx=u-x,dy=v-y
+ const along=dx*Math.cos(angle)+dy*Math.sin(angle),across=dy*Math.cos(angle)-dx*Math.sin(angle)
+ const side=across<0?'à gauche':'à droite'
+ const where=Math.abs(dx)<12?(along<0?'Retourne-toi vers la porte':Math.abs(across)<6?'Avance vers la porte':'Tourne '+side+' vers la porte'):dx*Math.cos(angle)<-3?'Fais demi-tour pour retrouver la porte':'Suis le couloir vers la porte'
+ return [where+' « '+target.label+' »'+(v===300?' dans le hall de la vie scolaire.':'.'),u,v]
 }
 function renewRoute(){
  radarStamp='';ui('routeCard').hidden=!destination
@@ -5242,9 +5458,11 @@ function showTalk(text,choices){
  if(chat.open)ui('choices').firstElementChild?.focus({preventScroll:true})
 }
 speak.onclick=()=>{
+ if(mission15()){openDay(true);return}
  const id=availableStaff()
  if(!id||chat.open)return
  stop()
+ if(id!=='peer')discover15(id)
  const peer=id==='peer'
  const [title,hello,role,question,answer,place,invite]=peer?peers[helper.id]:peopleTalk[id]
  ui('speaker').textContent=title
@@ -5355,13 +5573,15 @@ function dayTask(){
  const [time,k,title,hint,prompt,a,reply,b,second]=agenda()[day.step]
  const goal=visits[k][0]
  if(!here(k)){
-  dayPage(time+' · '+title,hint+' Sur place, touche « Rencontre ».')
+  dayPage(time+' · '+title,hint+' Sur place, touche le bouton pour parler.')
   bookButton('Afficher le trajet',()=>{dayRoute=destination=goal;radarStamp='';book.close();ui('locator').click()})
   bookButton('Je cherche sans aide',()=>{destination=dayRoute=radarStamp='';book.close()})
  }else{
   dayPage(time+' · '+title,prompt)
   for(const [label,response] of [[a,reply],[b,second]])bookButton(label,()=>{
+   if(day.step===1)discover15('cpe')
    day.step++;clearDayRoute();saveDay()
+   if(day.step===6)discover15('day')
    dayPage('✓ '+title,response)
    if(day.step<6)bookButton('Suite · '+agenda()[day.step][2],dayTask)
    bookButton(day.step===6?'Voir mon bilan':'Mon emploi du temps',schedule)
@@ -5386,7 +5606,7 @@ function syncBook(){
   const btn=ui('openBook')
   btn.hidden=!!(flight||crossing||!touring)||atLift()
   const k=[0,1,day.path==='14'?4:6,3,9,5][day.step]
-  const label=!day.path?'Choisir mon atelier':day.step===6?'★ Bilan':here(k)?'✦ Rencontre':'Journée '+(day.step+1)+'/6'
+  const label=!day.path?'Choisir mon atelier':day.step===6?'★ Bilan':here(k)?(mission15()==='le CPE'?'Parler au CPE':'Parler à '+mission15()):'Journée '+(day.step+1)+'/6'
   if(btn.textContent!==label)btn.textContent=label
   return
  }
@@ -5458,6 +5678,7 @@ ui('leaveBook').onclick=()=>book.close()
 book.onclose=()=>{stop();draw()}
 
 function refreshTalk(){
+ if(mission15()){speak.hidden=true;speak.dataset.person='';return}
  const id=availableStaff()
  if(speak.dataset.person===id&&id!=='peer')return
  speak.dataset.person=id;speak.hidden=!id
@@ -5577,7 +5798,7 @@ function draw(){
   }
   lastArea=area
  }
- refreshTalk();syncBook()
+ observe15();refreshTalk();syncBook();point15()
  ui('callLift').hidden=!atLift()
  updateRadar()
  document.getElementById("landmarks").hidden=!first||!!view||!!selected
@@ -5637,7 +5858,7 @@ function draw(){
  }
  const landing=stairStatus()
  const location=onHelix()?'Colimaçon · '+(spiralStep===20?'Arrivée à vérifier · ↓ Remonter':'↑ Descendre · ↓ Remonter'):selected===pavilion?'Annexe · '+(x<377?(y>1261&&x>346?'Petit local':wingNames[0]):x>426?(y>1272&&x<470?'Petit local':wingNames[1]):'Espace central'):selected===diningRoom?(y<737?'Réfectoire · Entrée':x<775||x<802&&y>942?'Restauration · Locaux annexes':'Réfectoire · Salle à manger'):selected===ulis?'09 · ULIS · Aska, chienne de médiation':selected?'Visite · '+(selected===workshop?'01 · Arts plastiques':selected[4]==='14'?'14 · Musique':selected[4]==='Labo SVT'?'Collections de biologie':selected[4]):view===ADMIN?'Administration · '+adminLocation():underCover()?'Préau':view===1&&x<220?'Hall · Vie scolaire':view?labels[view]+' · Couloir':inside(x,y,[893,673,117,38])?'Perron du réfectoire':inside(x,y,[665,262,193,194])?'Entrée vie scolaire':x<405?'Portillon':x>1000?'Cour': 'Allée'
- document.getElementById('place').textContent=(first?'Jeanne · ':'')+(crossing?'Escalier':landing||location)
+ document.getElementById('place').textContent=(first?'Jeanne · ':'')+(crossing?(crossing.direction===1?'↑ ':'↓ ')+labels[crossing.low+(crossing.direction===1?1:0)]:landing||location)
  document.getElementById('note').textContent=touring&&!landing&&!crossing&&!onHelix()?(selected?separate(selected)||view===ADMIN?'Accès à confirmer · Mes repères pour sortir':'Point vert sur le mini-plan · Sortie':underCover()?'Vers les escaliers par les portes latérales':view===ADMIN?'Point vert · Sortie vers l’allée':view?'↕ Escaliers · Avance vers les portes':x<405?(touchPad?'Pousse le joystick vers le haut pour avancer':'Appuie sur ↑ pour avancer'):'Mes repères pour retrouver le portail'):selected===pavilion?'Noms et accès extérieurs à vérifier':selected===diningRoom?'Répartition estimée · Locaux annexes à vérifier':selected?(wcBays.includes(selected)?'Seuil indicatif · Intérieur à vérifier':selected===adminPreviews[3]?'Volume estimé · Retour à la mini-attente':selected[4]===tech?'Renfoncement de technologie · Machines indicatives':selected[4]==='Salle Germain Brillant'?'Anciennes salles 04 et 05 · Accès à vérifier':officeItems(selected)?'Mobilier et proportions estimés':separate(selected)||view===ADMIN?'Volume estimé · Liaison à vérifier':'Proportions du plan · Porte indicative'):underCover()?'Toilettes entre les étagères · Portes vitrées vers les couloirs':view===ADMIN?(adminLocation().startsWith('WC ')?'Intérieur à vérifier':adminLocation()==='Palier vitré'?'Direction · Sanitaires · Mini-attente':adminLocation().startsWith('Sanitaires')?'WC · Cafetière · Porte ouverte vers la mini-attente':adminLocation()==='Mini-attente'?'Assistante sociale et PsyEN':adminLocation().startsWith('Psychologue')?'Mobilier estimé · Retour par l’attente':adminLocation()==='Direction'?'Principale et principal adjoint':inside(x,y,[357,90,45,43])?'Gestion · Secrétaire Général':y<233?'Accès aux pièces fermées à vérifier':adminLocation()==='Accueil'?'Secrétariat à gauche · Direction à droite':'Dimensions estimées'):crossing?"Volée en cours":landing?(flight?'↑ Monter · ↓ Descendre':'Face à l’escalier, ↑ pour monter ou ↓ pour descendre'):!view&&inside(x,y,[893,673,117,38])?'Intérieur à vérifier':officeItems(selected)?'Mobilier et proportions estimés':selected?'Position de la porte à vérifier':first&&view?'Avance vers une porte pour la franchir':notes[view]
 }
 function inside(a,b,[u,v,w,h]){
@@ -5774,9 +5995,9 @@ canvas.onpointerup=e=>{
 canvas.onpointercancel=stop
 window.onblur=stop
 window.onkeydown=e=>{
- if(directory.open||guide.open||chat.open||cabin.open||welcome.open||book.open)return
+ if(tools15.open||album15.open||directory.open||guide.open||chat.open||cabin.open||welcome.open||book.open)return
  if(atLift()&&(e.key==='Enter'||e.code==='KeyA')&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&e.target.tagName!=='BUTTON'){e.preventDefault();liftMenu();return}
- if(e.code==='KeyP'&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&availableStaff()){e.preventDefault();speak.click();return}
+ if(e.code==='KeyP'&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&(mission15()||availableStaff())){e.preventDefault();(mission15()?ui('openBook'):speak).click();return}
  if(e.key==='Escape'&&selected){spiralStep=null;stop();go();return}
  if(first&&['KeyQ','KeyE'].includes(e.code))keys.add(e.code)
  if(e.key.startsWith('Arrow')){
@@ -5856,7 +6077,7 @@ document.addEventListener('visibilitychange',()=>{
  }
 })
 function animate(now){
- if(book.open||chat.open||welcome.open||cabin.open){previous=now;requestAnimationFrame(animate);return}
+ if(tools15.open||album15.open||book.open||chat.open||welcome.open||cabin.open){previous=now;requestAnimationFrame(animate);return}
  atmosphere?.tick()
  const seconds=Math.min(.05,(now-previous)/1000)
  const distance=seconds*(view===ADMIN?68:view?145:300)
@@ -5866,8 +6087,9 @@ function animate(now){
  if(first&&!directory.open&&!guide.open&&!reduced.matches&&classHere()){
   schoolFriend()
   for(const n of classHere())schoolStep(n,seconds)
-  if(now-kidsLast>55&&!keys.size&&!joyX&&!joyY&&Math.hypot(dx,dy)<6&&classHere().some(n=>Math.hypot(x-n.x,y-n.y)<(view?245:520))){kidsLast=now;draw()}
+  if(now-kidsLast>(pref15.light15?100:55)&&!keys.size&&!joyX&&!joyY&&Math.hypot(dx,dy)<6&&classHere().some(n=>Math.hypot(x-n.x,y-n.y)<(view?245:520))){kidsLast=now;draw()}
  }
+ if(first&&selected&&schoolVisible&&!guide.open&&!directory.open&&!reduced.matches&&now-kidsLast>(pref15.light15?110:66)&&(selected===diningRoom||selected[4]==='CDI')&&!keys.size&&!joyX&&!joyY){kidsLast=now;draw()}
  const moving=Math.hypot(dx,dy)>6
  const vx=moving?dx:joyX||keys.has('ArrowRight')-keys.has('ArrowLeft')
  const vy=moving?dy:joyY||keys.has('ArrowDown')-keys.has('ArrowUp')
@@ -5906,6 +6128,10 @@ function animate(now){
   (selected?.[4]==='Surveillants'||view===ADMIN&&Math.hypot(x-329,y-313)<87)){lastFlags=now;draw()}
  if(first&&lightWall&&!directory.open&&!guide.open&&!reduced.matches&&!length&&now-lastFlags>210){lastFlags=now;draw()}
  if(first&&!view&&!selected&&!reduced.matches&&!directory.open&&now-lastFlags>75&&(Math.hypot(x-840,y-350)<290||x>950&&y>430)&&!walkAmount&&!length){lastFlags=now;draw()}
+ if(length||walkAmount||!first||!follow||reduced.matches||flight||crossing||directory.open||guide.open)restStart15=now
+ const phase15=(now-restStart15)%11000
+ const look15=phase15>5400&&phase15<6650?.61:0
+ if(gaze15!==look15){gaze15=look15;draw()}
  if(!first&&!length)drive=0
  if(!first&&!length&&walkAmount){walkAmount=0;draw()}
  requestAnimationFrame(animate)
@@ -5913,17 +6139,132 @@ function animate(now){
 document.getElementById('plus').onclick=()=>{zoom=Math.min(6,zoom*1.5);draw()}
 document.getElementById('minus').onclick=()=>{zoom=Math.max(touring ? .65 : 1,zoom/1.5);draw()}
 document.getElementById('fit').onclick=()=>{if(touring)previousCamera=first;zoom=1;touring=false;draw()}
-new ResizeObserver(()=>{
+const seen15=new Set(),pref15={}
+let durable15=true
+try{
+ for(const key of JSON.parse(localStorage.getItem('jeanne.badges.1')||'[]'))seen15.add(key)
+ Object.assign(pref15,JSON.parse(localStorage.getItem('jeanne.confort.1')||'{}'))
+}catch{durable15=false}
+function discover15(key){
+ if(seen15.has(key))return
+ seen15.add(key)
+ try{localStorage.setItem('jeanne.badges.1',JSON.stringify([...seen15]))}catch{durable15=false}
+}
+function medals15(){
+ const rooms=[...seen15].filter(key=>key.startsWith('room/')).length
+ const staff=['cpe','aide','sec','adj'].filter(key=>seen15.has(key)).length
+ const badges=[
+ ['🧭','Exploratrice',rooms>=3,'Entre dans trois salles de classe différentes ('+Math.min(3,rooms)+'/3).'],
+ ['🤝','Premiers contacts',staff>=2,'Parle à deux adultes différents ('+Math.min(2,staff)+'/2).'],
+ ['📚','Curieuse',seen15.has('CDI'),'Trouve le CDI au premier étage.'],
+ ['🐾','Amie des animaux',seen15.has('Aska'),'Approche doucement Aska en salle 09.'],
+ ['🎒','Prête pour la sixième',seen15.has('day'),'Termine ta première journée.']]
+ ui('medals15').replaceChildren()
+ for(const [icon,title,done,hint] of badges){
+  const card=document.createElement('article')
+  card.className=done?'won':''
+  card.innerHTML='<span>'+icon+'</span><div><b>'+title+'</b><small>'+(done?'✓ Obtenu':hint)+'</small></div>'
+  ui('medals15').append(card)
+ }
+ ui('save15').textContent=durable15?'Tes découvertes restent dans ce navigateur.':'Découvertes conservées pendant cette visite.'
+}
+const compact15=matchMedia('(max-width:700px),(max-height:500px)')
+const tools15=ui('tools15'),album15=ui('album15')
+const slots15=[nav,ui('switch'),ui('art'),ui('landmarks')].map(e=>{
+ const marker=document.createComment('place');e.before(marker);return [e,marker]
+})
+function layout15(){
+ for(const [el,marker] of slots15)if(compact15.matches)ui('mobile15').append(el);else marker.after(el)
+}
+layout15();compact15.addEventListener('change',layout15)
+ui('options15').onclick=()=>{stop();tools15.showModal();tools15.scrollTop=0}
+tools15.addEventListener('click',e=>{if(e.target.closest('button'))tools15.close()},true)
+ui('day15').onclick=()=>openDay()
+ui('book15').onclick=()=>showBook()
+ui('home15').onclick=()=>homeScreen()
+ui('collection15').onclick=()=>{medals15();album15.showModal()}
+ui('back15').onclick=()=>album15.close()
+tools15.onclose=album15.onclose=()=>{stop();draw()}
+function prefs15(){
+ motion15=!!pref15.calm15
+ document.body.classList.toggle('big15',!!pref15.large15)
+}
+for(const key of ['pointer15','calm15','light15','large15']){
+ const el=ui(key)
+ el.checked=pref15[key]??el.checked
+ el.onchange=()=>{
+  pref15[key]=el.checked
+  try{localStorage.setItem('jeanne.confort.1',JSON.stringify(pref15))}catch{}
+  prefs15();size15();draw()
+ }
+}
+prefs15()
+if(day.step===6)discover15('day')
+if(day.path&&day.step>0&&day.step<6)ui('startDay').textContent='Reprendre ma journée · '+day.step+'/6'
+function mission15(){
+ if(!inDay||!day.path||day.step>=6)return ''
+ const k=[0,1,day.path==='14'?4:6,3,9,5][day.step]
+ return here(k)?['Sam','le CPE',day.path==='14'?'Noa':'Charlie','Lou','Sam','Camille'][day.step]:''
+}
+function observe15(){
+ if(!touring||!selected||crossing||flight)return
+ const name=selected[4]
+ if(/^\d/.test(name)||name==='Salle Germain Brillant'||selected===workshop)discover15('room/'+name)
+ if(name==='CDI')discover15('CDI')
+ if(selected===ulis&&Math.hypot(x-aska.x,y-aska.y)<24)discover15('Aska')
+}
+let doorTrace15=null,restStart15=0,gaze15=0
+function point15(){
+ const panel=ui('bearing15')
+ if(!destination||!touring||!first||crossing||flight||!ui('pointer15').checked||mission15()){panel.hidden=true;return}
+ const [instruction,u,v]=directions(destination)
+ let action=instruction,arrow='•',angle=0
+ if(instruction.startsWith('Tu y')){action='Tu y es !';arrow='✓'}
+ else if(u!=null){
+  const dist=Math.hypot(u-x,v-y)
+  const stair=instruction.includes('par l’escalier')
+  const near=stair&&Math.abs(u-x)<=18&&y>=230
+  const dx=near?0:u-x,dy=near?1:v-y
+  const delta=Math.atan2(dy,dx)-yaw
+  angle=Math.atan2(Math.sin(delta),Math.cos(delta))
+  arrow='↑'
+  if(near&&Math.abs(angle)<.55)action=instruction.startsWith('Monte')?'Avance pour monter':'Recule pour descendre'
+  else if(atLift()&&viaLift&&instruction.includes('ascenseur'))action='Appelle l’ascenseur'
+  else if(Math.abs(angle)>2.38)action='Fais demi-tour'
+  else if(Math.abs(angle)>.43)action=angle<0?'À gauche':'À droite'
+  else action=dist<28&&instruction.includes('porte')?'Franchis la porte':'Tout droit'
+  if(!selected&&view>=1&&view<=3&&instruction.includes('porte')&&targets.get(destination)?.level===view){
+   const now=performance.now(),key=destination+'|'+u+'|'+v
+   if(doorTrace15?.key!==key||now-doorTrace15.time>850)doorTrace15={key,side:0,until:0}
+   const d=x-u,t=doorTrace15
+   if(Math.abs(d)>6){
+    if(t.side*d<0&&Math.abs(d)<21)t.until=now+1700
+    t.side=Math.sign(d)
+   }
+   t.time=now
+   if(now<t.until&&Math.abs(d)>6&&d*Math.cos(yaw)>0.42*Math.abs(d))action='Porte dépassée · demi-tour'
+  }else doorTrace15=null
+ }else action=instruction.includes('confirmer')?'Ouvre Mes repères':'Retour à la visite'
+ const name=targets.get(destination)?.label||destination
+ if(ui('hint15').textContent!==action)ui('hint15').textContent=action
+ if(ui('goal15').textContent!==name)ui('goal15').textContent=name
+ ui('arrow15').style.transform='rotate('+angle.toFixed(2)+'rad)'
+ if(ui('arrow15').textContent!==arrow)ui('arrow15').textContent=arrow
+ panel.hidden=false
+}
+
+function size15(){
  width=canvas.parentElement.clientWidth
  height=canvas.parentElement.clientHeight
  const ratio=Math.min(2,devicePixelRatio)
- lens.width=width*Math.min(1.5,ratio)
- lens.height=height*Math.min(1.5,ratio)
+ lens.width=width*Math.min(pref15.light15?1:1.5,ratio)
+ lens.height=height*Math.min(pref15.light15?1:1.5,ratio)
  canvas.width=width*ratio
  canvas.height=height*ratio
  ctx.setTransform(ratio,0,0,ratio,0,0)
  draw()
-}).observe(canvas.parentElement)
+}
+new ResizeObserver(size15).observe(canvas.parentElement)
 change(0)
 const viewpoints={'#lou':[1186,599,-1.66],'#charlie':[1365,648,1.57],'#noa':[1080,728,1.18],'#camille':[1104,808,-1.57],'#camarades':[1160,602,-1.44],'#cour':[1141,654,-1.23],'#administration':[434,529,-Math.PI/2-.067],'#vie-scolaire':[675,286,0],'#refectoire':[1260,692,Math.PI]}
 function previewPlan(){
@@ -6018,7 +6359,7 @@ function openViewpoint(hash){
  if(['#plan-annexe','#plan-restauration'].includes(hash)){jumpRoom(0,hash==='#plan-annexe'?pavilion:diningRoom);first=false;touring=false;zoom=1;draw();return}
  if(['#annexe','#restauration','#salle-a-manger'].includes(hash)){
   jumpRoom(0,hash==='#annexe'?pavilion:diningRoom)
-  if(hash==='#salle-a-manger'){x=827;y=776;aim(1.38);pitch=-.09;draw()}
+  if(hash==='#salle-a-manger'){x=827;y=776;aim(1.38);pitch=-.21;draw()}
   return
  }
  if(['#annexe-06','#placards-cdi','#sortie-cdi','#colimacon'].includes(hash)){
@@ -6149,7 +6490,16 @@ function openViewpoint(hash){
  draw()
 }
 window.addEventListener('hashchange',()=>openViewpoint(window.location.hash))
+function foldPlaces(open){
+ ui('landmarks').classList.toggle('expanded',open)
+ ui('quickPlaces').setAttribute('aria-expanded',String(open))
+ ui('quickPlaces').textContent=open?'Fermer ×':'Lieux ▾'
+}
+document.addEventListener('pointerdown',e=>{if(ui('landmarks').classList.contains('expanded')&&!ui('landmarks').contains(e.target))foldPlaces(false)})
+document.addEventListener('keydown',e=>{if(e.key==='Escape')foldPlaces(false)})
 document.getElementById('landmarks').onclick=e=>{
+ if(e.target===ui('quickPlaces'))return foldPlaces(!ui('landmarks').classList.contains('expanded'))
+ foldPlaces(false)
  if(e.target.dataset.spot)openViewpoint(e.target.dataset.spot)
 }
 openViewpoint(window.location.hash)
