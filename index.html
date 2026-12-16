@@ -875,10 +875,24 @@ const furniture=[
  [613,80,20,30,'worktop'],[602,84,10,11,'redGuest'],[602,97,10,11,'redGuest'],
  [635,85,12,12,'redSeat'],[656,95,4,27,'radiator']
 ]
+// Implantation indicative, profondeur mesurée depuis le mur du fond.
+const adminWC=[[489,220,38,35],[529,220,37,35]]
+function wcFittings([a,b,w,h],office=false){
+ const x=a+w/2,y=office?b+h:b,t=office?-1:1
+ return {x,y,t,parts:[[x-3.6,y+(office?-10:0),7.2,10],[a+w-5.3,y+(office?-16:7),5.3,9]]}
+}
+function wcPlan(r,office=false){
+ const {parts}=wcFittings(r,office)
+ for(const q of parts){
+  const [a,b,w,h]=q
+  rect(...q,'#629594');rect(a+.45,b+.45,w-.9,h-.9,'#ffffff')
+  rect(a+w*.25,b+h*.3,w*.5,h*.4,'#a9dde3')
+ }
+}
 function adminClear(a,b,checkFurniture=true){
  const hits=zone=>inside(a,b,zone)
  return adminZones.some(zone=>zone[4]!=='À vérifier'&&hits(zone))&&
-  !partitions.some(hits)&&(!checkFurniture||!furniture.some(hits))
+  !partitions.some(hits)&&(!checkFurniture||(!furniture.some(hits)&&!adminWC.some(r=>hits(r)&&wcFittings(r,true).parts.some(hits))))
 }
 function adminLocation(){
  return adminZones.find(zone=>inside(x,y,zone))?.[4]||'Administration'
@@ -889,6 +903,7 @@ function adminPlan(){
    const dark=name==='Accueil'||name==='Dégagement'
    rect(u,v,w,h,name==='À vérifier'?'#bccbc8':dark?'#959599':'#fff5dc')
   }
+  for(const r of adminWC)wcPlan(r,true)
   for(const zone of partitions)rect(...zone,'#35535a')
   for(const [u,v,w,h,kind] of furniture){
    const tone=kind.startsWith('red')?'#ba353f':kind.startsWith('blue')?'#345e87':
@@ -3323,7 +3338,49 @@ function buildScene(isStair,capture=false){
   quad(pt(4,20,.46),pt(11,20,.46),pt(7.5,26,.46),pt(4,20,.46),0xbf5545)
   quad(pt(5,20.6,.6),pt(10,20.6,.6),pt(7.5,24.7,.6),pt(5,20.6,.6),0xf9eedf)
  }
+ function bathroom(r,office=false){
+  const [a,b,w,h]=r,{x,y,t}=wcFittings(r,office)
+  const white=0xfffdf5,shade=0xd4e1e2,steel=0x647588,blue=0x368e96
+  const block=(u,v,l,d,z,k,c)=>box(x+u,y+t*v-(t<0?d:0),l,d,z,k,c)
+  const oval=(u,v,z,l,d,k,c)=>ellipsoid(vertices,x+u,y+t*v,z,l,d,k,c,14,6)
+  if(!office){
+   tile(a,b,w,h,0,0xadc2c3);tile(a,b,w,h,36,0xf5f6ef)
+   box(a-1,b,w+2,1,0,36,0xefece0)
+   for(const u of [a-1,a+w])box(u,b,1,h,0,36,0xf4f3e8)
+   box(a,b+h,w,1,0,36,0xe1eae9)
+   tile(x-4,b+8,8,3,35.8,0xfffcea)
+  }
+  for(let i=0;i<w;i+=5)for(let j=0;j<h;j+=5)
+   tile(a+i,b+j,Math.min(w-i,5)-.12,Math.min(h-j,5)-.12,.08,0xdbe5e1)
+  const rear=office?0:1
+  for(let j=0;j<4;j++)for(let i=0;i<w;i+=5)
+   block(i-w/2,rear,Math.min(w-i,5)-.09,.16,.2+j*4,3.9,j===3?blue:0xbadad6)
+  // Réservoir et cuvette, lunette en relief.
+  block(-3.2,1.2,6.4,2.4,.15,10.8,shade)
+  block(-3.4,1.1,6.8,2.65,10.9,.45,white)
+  oval(0,2.4,11.4,.66,.45,.16,steel)
+  oval(0,6,.16,3.9,4.7,.06,0x9cadad)
+  block(-2,3.3,4,4.6,.2,3,shade)
+  oval(0,6.1,3.6,3.45,3.85,2.1,white)
+  oval(0,6.1,5.25,3.55,3.93,.62,0xc0cfd2)
+  oval(0,6.1,5.51,3.45,3.86,.59,white)
+  oval(0,6.1,5.96,2.42,2.81,.23,0x709298)
+  oval(0,6.1,6.08,1.99,2.32,.16,0xacd5db)
+  block(-6.5,rear+.2,2.6,1.6,7,2.6,steel)
+  block(-6.2,rear+.8,2,1.4,6.5,2.5,white)
+  // Lave-mains à droite, miroir et mitigeur.
+  const e=w/2
+  block(e-2,10,2,3,.2,10,shade)
+  block(e-5.25,7,5.25,9,9.5,1.65,white)
+  oval(e-3,11.5,11.15,1.95,3,.2,0x91b6bf)
+  oval(e-3,11.5,11.35,.38,.38,.07,steel)
+  block(e-1,11.2,.65,.65,11,2.4,steel)
+  block(e-2.6,11.2,2,.65,13,.4,steel)
+  block(e-.35,7,.35,9,15,12,blue)
+  block(e-.43,7.4,.1,8.2,15.4,11.2,0xb7dbe9)
+ }
  function administration(){
+  for(const r of adminWC)bathroom(r,true)
   const pale=0xd9e4cd,metal=0x46525b,wood=0xb4764c,trim=0xa9b4b1
   for(const [u,v,w,h,name] of adminZones){
    if(name==='À vérifier'){box(u,v,w,h,0,40,0xcad3cf);continue}
@@ -4891,7 +4948,8 @@ function buildScene(isStair,capture=false){
   }
   box(40,-25,62,78,0,24,0xf2e5ce)
  }else if(selected){
-  if(special(selected))wingVolume(selected)
+  if(wcBays.includes(selected))bathroom(selected)
+  else if(special(selected))wingVolume(selected)
   else if(officeItems(selected))serviceRoom(selected)
   else if(selected===ulis)ulisRoom()
   else {roomVolume(selected);if(furnished.has(selected))classroom(selected)}
@@ -7085,7 +7143,7 @@ function inside(a,b,[u,v,w,h]){
 function alleyGrade(a){return Math.max(-6,Math.min(0,(a-850)*6/460))}
 function rise(a){return Math.max(0,Math.min(23,(a-600)*23/270))}
 function walkable(a,b,cameraOnly=false){
- if(wcBays.includes(selected))return inside(a,b,[selected[0]+2,selected[1]+2,selected[2]-4,selected[3]-4])
+ if(wcBays.includes(selected))return (cameraOnly||!wcFittings(selected).parts.some(q=>inside(a,b,q)))&&inside(a,b,[selected[0]+2,selected[1]+2,selected[2]-4,selected[3]-4])
  if(special(selected))return wing(selected).clear(a,b,cameraOnly)
  if(selected&&view===ADMIN)return inside(a,b,[selected[0]+3,selected[1]+3,selected[2]-6,selected[3]-6])
  if(view===ADMIN)return adminFits(a,b)
@@ -7784,6 +7842,7 @@ function previewPlan(){
  }
  const [a,b,w,h]=selected
  rect(a,b,w,h,'#ffdf95')
+ if(wcBays.includes(selected))wcPlan(selected)
 
 }
 function previewNear(){
