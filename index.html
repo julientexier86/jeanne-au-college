@@ -2186,11 +2186,66 @@ function extras15(){
  })
  return court.concat(walkers)
 }
+// Les figurants restent hors des collisions et des dialogues de Jeanne.
+function passingPupil(id,color,speed,left,right,lane,start,dir,side){
+ const n=pupil(id,start,lane,dir>0?right:left,lane,speed,0,dir>0?0:Math.PI)
+ return Object.assign(n,{color,activity:'walk',left,right,lane,dir,side,passing:true})
+}
+const passers=[[],[
+ passingPupil(3,0xcd6644,15,139,283,230,179,1,-1),
+ passingPupil(1,0x297979,17,348,482,250,375,-1,1),
+ passingPupil(4,0x628644,14,353,501,234,468,-1,-1),
+ passingPupil(2,0x8452a4,16,545,700,230,576,1,-1)
+],[
+ passingPupil(0,0x26867c,16,168,340,230,214,1,-1),
+ passingPupil(3,0xef9045,14,196,370,250,363,-1,1),
+ passingPupil(4,0x336cb2,17,391,628,230,432,1,-1),
+ passingPupil(2,0xb64969,15,415,633,250,579,-1,1)
+],[
+ passingPupil(1,0x3e779d,15,218,382,231,323,-1,-1),
+ passingPupil(2,0xd46644,17,282,434,251,308,1,1),
+ passingPupil(0,0x6a9944,16,396,634,230,588,-1,-1),
+ passingPupil(3,0x92529c,14,470,632,250,491,1,1)
+]]
+// Le préau partage les mêmes élèves des deux côtés du changement de coordonnées.
+const shelterPupils=[
+ passingPupil(0,0x358a91,14,348,493,271,369,1,-1),
+ passingPupil(1,0xe19939,16,346,410,300,394,-1,-1),
+ passingPupil(3,0xbc536a,13,436,496,300,464,1,-1),
+ passingPupil(4,0x5474ba,17,355,490,323,406,1,1)
+]
+function passStep(n,dt,px,py){
+ const ahead=(px-n.x)*n.dir,near=Math.abs(py-n.lane)<14&&ahead>-9&&ahead<52
+ const edge=near?(n.lane===300?6:3):0
+ n.y=approach(n.y,n.lane+n.side*edge,8,dt)
+ const yieldWay=near&&ahead>0&&ahead<23&&Math.abs(py-n.y)<10
+ const end=n.dir>0?n.right:n.left,left=Math.abs(end-n.x)
+ n.delay=Math.max(0,n.delay-dt)
+ const angle=n.delay>0?-n.side*Math.PI/2:n.dir>0?0:Math.PI
+ const turn=Math.atan2(Math.sin(angle-n.facing),Math.cos(angle-n.facing))
+ n.facing+=Math.max(-4*dt,Math.min(4*dt,turn))
+ n.look=approach(n.look||0,near?-n.side*n.dir*.32:0,6,dt)
+ const pace=yieldWay||n.delay>0||Math.abs(turn)>.6?0:Math.min(1,.17+left/9)
+ n.walk=approach(n.walk,pace,12,dt)
+ if(yieldWay||n.delay>0)return
+ const step=Math.min(left,dt*n.speed*n.walk)
+ n.x+=n.dir*step;n.phase+=step*.42
+ if(step===left){n.dir*=-1;n.delay=.85+n.id*.31}
+}
+function passingGroup(){
+ if(view>3)return []
+ const group=view?passers[view].slice():[]
+ if(view===1)group.push(...shelterPupils)
+ else if(!view&&Math.hypot(x-1188,y-399)<550)
+  for(const n of shelterPupils)group.push({...n,x:n.x+766,y:n.y+101})
+ return group
+}
 function drawClass(eye,raster){
  const seats=seatedClass(selected),others=extras15(),visitors=seats.length?[...(others||[]),...seats]:others,base=classHere()
 
  const group=playingMonday&&base?[...base,...(visitors||[]),...mondayWalk()]:visitors?[...(base||[]),...visitors]:base?[...base,...bellGroup16()]:null
  if(!group)return
+ if(base)group.push(...passingGroup())
  const verts=[],ranges=[],time=reduced.matches?0:performance.now()/1000
  for(const n of group){
   const a=n.x-eye[0],b=n.y-eye[1]
@@ -2202,7 +2257,8 @@ function drawClass(eye,raster){
   const reach=Math.hypot(x-eye[0],y-eye[1])
   const between=easeStep(Math.max(0,Math.min(1,(reach-depth)/11)))
   const across=easeStep(Math.max(0,Math.min(1,(16-side)/10)))
-  const opacity=(n.alpha16??1)*easeStep(Math.max(0,Math.min(1,(depth-6)/12)))*(1-.91*between*across)
+  const proximity=n.passing?easeStep(Math.max(0,Math.min(1,(Math.hypot(n.x-x,n.y-y)-7)/12))):1
+  const opacity=proximity*(n.alpha16??1)*easeStep(Math.max(0,Math.min(1,(depth-6)/12)))*(1-.91*between*across)
   if(opacity<(raster?.28:.01))continue
   if(n.seatIndex!=null){
    const phase=time*.74+n.seatIndex*2.7
@@ -7896,7 +7952,9 @@ function animate(now){
   schoolFriend()
   for(const n of classHere())schoolStep(n,seconds)
   if(!view)for(const n of walkers)walkYard(n,seconds)
-  if(now-kidsLast>(pref15.light15?100:55)&&!keys.size&&!joyX&&!joyY&&Math.hypot(dx,dy)<6&&(!view||classHere().some(n=>Math.hypot(x-n.x,y-n.y)<245))){kidsLast=now;draw()}
+  if(view)for(const n of passers[view])passStep(n,seconds,x,y)
+  if(view<=1)for(const n of shelterPupils)passStep(n,seconds,view?x:x-766,view?y:y-101)
+  if(now-kidsLast>(pref15.light15?100:55)&&!keys.size&&!joyX&&!joyY&&Math.hypot(dx,dy)<6){kidsLast=now;draw()}
  }
  if(first&&selected&&(schoolVisible||selected===musicRoom)&&!guide.open&&!directory.open&&!reduced.matches&&now-kidsLast>(pref15.light15?110:66)&&(selected===diningRoom||selected===musicRoom||lessonTeacher()||classSeats.get(selected)?.length||selected[4]==='CDI')&&!keys.size&&!joyX&&!joyY){kidsLast=now;draw()}
  const moving=Math.hypot(dx,dy)>6
