@@ -458,6 +458,43 @@ body.big15 #pass17,body.big15 #pass17 button{font-size:18px}
  #bearing15{top:6px;bottom:auto;left:8px;transform:none;max-width:35%;font-size:12px}
  body.right17 #bearing15{left:auto;right:8px}
 }
+#guide{overscroll-behavior:contain;touch-action:pan-x pan-y;max-height:92dvh;padding:14px}
+#guide .guideTop{position:sticky;top:-14px;background:#fff7df;padding:5px 0;z-index:3}
+#guide #switch27{display:flex;gap:4px;padding:4px;background:#d9e8dd;border-radius:14px;margin:6px 0}
+#guide #switch27 button{flex:1;background:transparent;box-shadow:none;border:0;border-radius:10px;padding:5px}
+#guide #switch27 button[aria-pressed=true]{background:#126859;color:white}
+#guide button,#guide #routePick{min-height:44px}
+#guide #routePick{width:100%;font-size:16px;margin:4px 0}
+#guide #guideTitle{margin:8px 0;font-size:18px}
+#guide #find27{margin-top:10px}
+#guide #leave27{width:100%}
+#guide #mapView16{background:#78ad82}
+#guide #mapView16 #detailMap{max-height:none;touch-action:pan-x pan-y}
+#guide #magnify27:not([hidden]){display:flex;gap:6px;margin:5px 0}
+#guide #focus27{flex:1}
+#guide #minus27,#guide #plus27{min-width:48px;font-size:21px}
+#guide #key16{font-size:12px}
+#guide #tasks27 button{width:100%;margin-bottom:8px;font-size:15px}
+#guide #soundSwitch[aria-pressed=true]{background:#126859;color:white}
+#guide.wide16 #find27{display:none}
+#guide.wide16 #mapView16{max-height:47dvh}
+#guide.wide16 #guideTitle{font-size:15px}
+#guide #prefs input{touch-action:pan-y;height:32px}
+@media(max-height:500px) and (min-width:560px){
+ #guide{width:min(97vw,830px);padding:10px 14px;max-height:96dvh}
+ #guide .guideTop{position:static;width:43%;padding:0}
+ #guide #switch27{position:absolute;top:5px;right:14px;width:50%;box-sizing:border-box}
+ #guide:not(.wide16) #map27{display:grid;grid-template-columns:45% 1fr;gap:0 16px}
+ #guide #map27[hidden]{display:none}
+ #guide #guideTitle{grid-column:span 2}
+ #guide #find27{margin:0}
+ #guide.wide16 #mapView16{max-height:43dvh}
+ #guide.wide16 #guideTitle,#guide.wide16 #key16{display:none!important}
+ #guide.wide16 #plan27{margin-top:10px;display:grid;grid-template-columns:1fr 200px;gap:0 10px}
+ #guide.wide16 #mapView16{grid-row:span 3}
+ #guide.wide16 .help16{margin:0}
+ #guide.wide16 #rescue16{grid-column:span 2;grid-row:4}
+}
 </style>
 <header><div><strong>Collège Jean Jaurès</strong> <small>Gençay · La rentrée de Jeanne</small></div>
 <nav aria-label="Vues"></nav><div id="switch"><button id="visitRooms" aria-haspopup="dialog">Pièces</button><button id="cameraButton">Caméra</button><button id="eyes">Jeanne</button><button id="mode">Plan</button></div><button id="options15" aria-haspopup="dialog">☰ Menu</button>
@@ -500,10 +537,10 @@ body.big15 #pass17,body.big15 #pass17 button{font-size:18px}
 <p id="speech" aria-live="polite"></p>
 <div id="choices"></div>
 </dialog><button id="locator" aria-label="Ouvrir mes repères" aria-haspopup="dialog"><canvas id="radar" width="264" height="144" aria-hidden="true"></canvas><span>Mes repères</span></button>
-<dialog id="guide" aria-labelledby="guideTitle"><div class="guideTop"><b>MES REPÈRES</b><button id="resume">Continuer</button></div><h2 id="guideTitle"></h2><div id="mapView16"><canvas id="detailMap" width="528" height="288" aria-label="Plan de ta position"></canvas></div><div class="help16"><button id="lost16" aria-expanded="false">Je suis perdu</button><button id="zoom16" aria-pressed="false">Agrandir le plan</button></div>
+<dialog id="guide" aria-label="Mes repères"><div class="guideTop"><b>MES REPÈRES</b><button id="resume">Continuer</button></div><div id="switch27" role="group" aria-label="Rubriques des repères"><button data-pane="map27" aria-pressed="true">Plan</button><button data-pane="tasks27" aria-pressed="false">Activités</button><button data-pane="settings27" aria-pressed="false">Réglages</button></div><section id="map27"><h2 id="guideTitle"></h2><div id="plan27"><div id="mapView16"><canvas id="detailMap" width="528" height="288" aria-label="Plan de ta position"></canvas></div><div class="help16"><button id="lost16" aria-expanded="false">Je suis perdu</button><button id="zoom16" aria-pressed="false">Agrandir le plan</button></div>
 <div id="rescue16" hidden><div id="advice16"></div><button id="center16">Recentrer la vue</button><button id="yard16">Me guider vers la cour</button><button id="gate16">Repartir du portail</button></div>
-<small class="key16" id="key16"></small>
-<button id="weekGuide">Mon emploi du temps</button><button id="guideDay">Je vis ma rentrée</button><button id="guideBook">★ Mes défis de sixième</button><label for="routePick"><b>Où veux-tu aller ?</b></label><select id="routePick"><option value="">Choisir un lieu…</option><option>Cour</option></select><label style="display:block;padding:7px"><input type="checkbox" id="useLift"> Passer par l’ascenseur</label><div id="routeCard" hidden><strong id="routeTitle"></strong><p id="routeStep"></p><button id="shortcut" hidden>Accès direct</button> <button id="forget">Effacer le trajet</button></div><p id="whereNext"></p><div id="shortcuts"><button id="leaveRoom">Revenir au couloir</button><button id="centerView">Recentrer la vue</button><button id="openPlan">Voir le plan</button><button id="schoolButton" aria-pressed="true">Masquer les élèves</button><button id="soundSwitch" aria-pressed="false">Son coupé</button><button id="homeGate">Retour au portail</button></div><div id="prefs"><button id="music" aria-pressed="false">♫ Musique coupée</button><button id="full">⛶ Plein écran</button><label>Volume <input type="range" min="0" max="100" value="60" id="loud"></label><button id="intro">Écran d’accueil</button></div><div id="fullHint" role="status"></div><p id="howTo"></p></dialog></main>
+<div id="magnify27" hidden><button id="minus27" aria-label="Réduire le zoom">−</button><button id="focus27">Sur Jeanne</button><button id="plus27" aria-label="Augmenter le zoom">+</button></div><small class="key16" id="key16"></small></div><div id="find27">
+<label for="routePick"><b>Où veux-tu aller ?</b></label><select id="routePick"><option value="">Choisir un lieu…</option><option>Cour</option></select><label style="display:block;padding:7px"><input type="checkbox" id="useLift"> Passer par l’ascenseur</label><div id="routeCard" hidden><strong id="routeTitle"></strong><p id="routeStep"></p><button id="shortcut" hidden>Accès direct</button> <button id="forget">Effacer le trajet</button></div><p id="whereNext"></p><button id="leave27">Recentrer la vue</button><button id="leaveRoom">Revenir au couloir</button></div></section><section id="tasks27" hidden><h2>Ma journée au collège</h2><button id="weekGuide">Mon emploi du temps</button><button id="guideDay">Je vis ma rentrée</button><button id="guideBook">★ Mes défis de sixième</button></section><section id="settings27" hidden><h2>Son et affichage</h2><div id="shortcuts"><button id="centerView">Recentrer la vue</button><button id="openPlan">Voir le plan</button><button id="schoolButton" aria-pressed="true">Masquer les élèves</button><button id="soundSwitch" aria-pressed="false">Activer les sons</button><button id="homeGate">Retour au portail</button></div><div id="prefs"><button id="music" aria-pressed="false">♫ Musique coupée</button><button id="full">⛶ Plein écran</button><label>Volume <input type="range" min="0" max="100" value="60" id="loud"></label><button id="intro">Écran d’accueil</button></div><div id="fullHint" role="status"></div><p id="howTo"></p></section></dialog></main>
 <footer><button id="action" hidden></button><div id="stairs" hidden><button id="down"></button> <button id="up"></button></div><div><div id="place"></div><div id="note"></div></div>
 <div id="art" role="group" aria-label="Ambiance graphique"><button data-style="C" title="C · Bande dessinée" aria-label="C · Bande dessinée"><i></i>C · BD</button><button data-style="B" title="B · Lumière dorée" aria-label="B · Lumière dorée"><i></i>B · Doré</button></div><div><small id="help">Flèches ou glisser · Entrée pour passer · M monter, D descendre</small></div></footer>
 <dialog id="roomsDialog" aria-labelledby="roomsTitle"><div class="top"><h2 id="roomsTitle">Visiter une pièce</h2><button id="closeRooms">Fermer</button></div><p>Choisis un lieu pour y aller directement. Les lieux marqués d’une étoile ont un accès à confirmer. Pour revenir au départ, ouvre Mes repères puis Retour au portail.</p><div id="roomList"></div></dialog>
@@ -1508,7 +1545,8 @@ function steer(e){
  const b=stick.getBoundingClientRect(),u=e.clientX-b.left-b.width/2,v=e.clientY-b.top-b.height/2
  const radius=b.width*.295,len=Math.hypot(u,v),scale=Math.min(1,radius/(len||1))
  thumb.style.transform='translate3d('+u*scale+'px,'+v*scale+'px,0)'
- const power=Math.max(0,(Math.min(1,len/radius)-.15)/.85)
+ const raw=Math.max(0,(Math.min(1,len/radius)-.135)/.865)
+ const power=raw*(.42+.58*raw)
  const axis=t=>Math.sign(t)*Math.max(0,(Math.abs(t)/(len||1)-.14)/.86)
  const ax=axis(u),ay=axis(v),amount=power/(Math.hypot(ax,ay)||1)
  joyX=ax*amount;joyY=ay*amount
@@ -2372,11 +2410,11 @@ function drawClass(eye,raster){
   const offset=verts.length/8
   const side=Math.abs(b*Math.cos(eye[3])-a*Math.sin(eye[3]))
   const reach=Math.hypot(x-eye[0],y-eye[1])
-  const between=easeStep(Math.max(0,Math.min(1,(reach-depth)/11)))
-  const across=easeStep(Math.max(0,Math.min(1,(16-side)/10)))
+  const between=smoothstep26(-3,9,reach-depth)
+  const across=1-smoothstep26(6,touchPad?20:16,side)
   const proximity=n.passing?easeStep(Math.max(0,Math.min(1,(Math.hypot(n.x-x,n.y-y)-8)/(n.staffWalk?24:13)))):1
   const sight=n.passing?1-.84*(1-smoothstep26(5,13,side))*(1-smoothstep26(22,52,depth-reach)):1
-  const opacity=sight*proximity*(n.alpha16??1)*easeStep(Math.max(0,Math.min(1,(depth-6)/12)))*(1-.91*between*across)
+  const opacity=sight*proximity*(n.alpha16??1)*easeStep(Math.max(0,Math.min(1,(depth-6)/12)))*(1-.97*between*across)
   if(opacity<(raster?.28:.01))continue
   if(n.seatIndex!=null){
    const phase=time*.74+n.seatIndex*2.7
@@ -3617,6 +3655,7 @@ function animateLeaves(){
   let open=nearest?.a===a&&nearest.b===b?gateCamera?.back?1:easeStep(Math.min(1,Math.max(0,(29-dist)/17)))*easeStep(Math.min(1,Math.max(0,(span+10-side)/10))):0
   if(bell&&nearest?.a===a&&nearest.b===b&&bell.a===a&&bell.b===b)open=Math.max(open,bell.value)
   if(open===leaf.last)continue
+  if(open>.28&&!(leaf.last>.28)&&dist<38&&side<22)atmosphere?.door(a,b)
   leaf.last=open
   const arc=open*1.54,cs=Math.cos(arc),sn=Math.sin(arc)
   for(let i=0;i<buf.length;i+=8){
@@ -6383,7 +6422,10 @@ function renderFromEye(){
   const cosine=Math.cos(heading),sine=Math.sin(heading)
   const mobileFollow=touchPad&&!isStair&&Math.min(innerWidth,innerHeight)<=600
   const normalDistance=!view&&!selected&&!isStair?Math.min(126,Math.max(37,55*focal/height)):Math.min(102,Math.max(35,47*focal/height))
-  const targetDistance=normalDistance*(1+.16*hallMix)*(mobileFollow?(width<height?1.19:1.15):1)
+  const narrow=mobileFollow&&(selected||view===ADMIN)
+  const span=selected?Math.min(selected[2],selected[3]):64
+  const comfort=narrow?Math.min(1.05,.72+.33*smoothstep26(29,82,span)):1
+  const targetDistance=normalDistance*(1+.16*hallMix)*(mobileFollow?(width<height?1.19:1.15)*comfort:1)
   let space=targetDistance
   if(!isStair){
    const obstructed=d=>{
@@ -6399,12 +6441,17 @@ function renderFromEye(){
      const mid=(lo+hi)*.5
      if(obstructed(mid))hi=mid;else lo=mid
     }
-    space=Math.max(0,lo-(mobileFollow&&view===ADMIN?6:.22))
+    space=Math.max(0,lo-(mobileFollow?(view===ADMIN?6:2.1):.22))
     break
    }
   }else space=Math.min(43,heading===0?a+28:99-a)
   const clock=performance.now()
   // Rapprochement immédiat au mur, retour amorti avec une petite zone de stabilité.
+  if(mobileFollow&&armTime&&!gateCamera&&space<targetDistance&&stickSpeed<0){
+   // Anticiper le mur en reculant, sans jamais dépasser la distance libre.
+   const margin=Math.min(2,space*.07)
+   space=Math.max(0,space-margin*Math.abs(stickSpeed)*smoothstep26(0,12,targetDistance-space))
+  }
   const available=space
   if(armTime&&!isStair&&space>armLength){
    const dt=Math.max(0,Math.min(.06,(clock-armTime)/1000))
@@ -6551,6 +6598,7 @@ function walkPace(){
 let walked=0
 function passGate(g,p,q){
  const {d,rot,level,room}=g
+ atmosphere?.door(d.a,d.b)
  if(room&&room!==selected){
   returnSpot={x:d.a-10*d.n,y:d.b-10*d.m,yaw:Math.atan2(d.m,d.n),pitch:0,room,viaDoor:true}
   if(room[4]==='CPE')resetCpe()
@@ -6615,11 +6663,11 @@ function moveEyes(seconds){
  const held=key=>Number(keys.has(key)||Array.from(walking.values()).includes(key))
  const steering=finger!==null
  const turn=steering?joyX*(.48+.52*Math.abs(joyX)):held('ArrowRight')-held('ArrowLeft')
- stickSpeed=steering?approach(stickSpeed,-joyY,24,seconds):0
+ stickSpeed=steering?approach(stickSpeed,-joyY,Math.abs(joyY)>Math.abs(stickSpeed)?14:26,seconds):0
  if(!joyY&&Math.abs(stickSpeed)<.01)stickSpeed=0
  const forward=steering?stickSpeed:held('ArrowUp')-held('ArrowDown')
  const side=held('KeyE')-held('KeyQ')
- drive=forward||side?approach(drive,1,16,seconds):0
+ drive=forward||side?approach(drive,1,steering?11:16,seconds):0
  if(steering){
   spin=approach(spin,turn,turn===0?24:10,seconds)
   if(!turn&&Math.abs(spin)<.008)spin=0
@@ -7729,7 +7777,9 @@ function updateRadar(detail=false){
  if(detail)ui('key16').textContent='✓ Salles visitées en turquoise · ★ Prochain repère violet · '+[...seen15].filter(k=>k.startsWith('visited/')).length+' lieux découverts'
  const indoor=!!selected,admin=view===ADMIN
  const [a,b,w,h]=indoor?(selected===ulis?[563,262,76,79]:selected?.[4]===tech?[681,118,167,162]:selected):admin?[218,63,445,289]:view?[40,60,820,310]:[230,72,1560,1270]
- const s=Math.min(236/w,120/h),X=u=>132+(u-a-w/2)*s,Y=v=>72+(v-b-h/2)*s
+ const local=touchPad&&!detail&&!indoor
+ const s=local?(admin?.62:view?.72:.29):Math.min(236/w,120/h)
+ const X=u=>132+(u-(local?x:a+w/2))*s,Y=v=>72+(v-(local?y:b+h/2))*s
  if(detail&&guide.classList.contains('wide16'))requestAnimationFrame(()=>{
   const e=ui('mapView16')
   e.scrollLeft=e.scrollWidth*X(x)/264-e.clientWidth/2
@@ -7783,15 +7833,24 @@ function updateRadar(detail=false){
  }else{
   for(const p of bendsJTC){c.beginPath();for(const [a,b] of p)c.lineTo(X(a),Y(b));c.closePath();c.fillStyle='#f9ebce';c.fill()}
   for(const f of lawns)block(f,'#abd39a')
+  c.beginPath();c.arc(X(1559),Y(952),88*s,0,Math.PI*2);c.fillStyle='#eddbb6';c.fill()
+  for(const [u,v] of groveJTC){c.beginPath();c.arc(X(u),Y(v),local?3:1.55,0,Math.PI*2);c.fillStyle='#41825b';c.fill()}
   for(const f of paths)block(f,'#f9ebce')
   for(const f of buildings)block(f,'#d7e7ea',true)
+  if(local||detail){
+   c.fillStyle='#386d8c';c.fillRect(X(1193)-3,Y(689)-2,6,4)
+   if(detail&&guide.classList.contains('wide16')){caption(1559,1088,'Rotonde');caption(1193,586,'Paniers')}
+  }
   if(seen15.has('visited/0/JTC'))block(jtc,'#65d8c6',true)
   if(seen15.has('visited/0/'+diningRoom[4]))block(diningRoom,'#65d8c6',true)
-  spot(549,1248);spot(402,1185);spot(817,1014);caption(442,1260,'Annexe · JTC');spot(390,505);spot(850,286);spot(418,296);spot(1188,418);for(const v of mealExits)spot(897,v);caption(418,120,'Administration');caption(1260,180,'Externat');caption(1270,713,'Cour');caption(680,935,'Réfectoire');caption(350,703,'Portail')
+  spot(549,1248);spot(402,1185);spot(817,1014);caption(442,1260,'Annexe · JTC');spot(390,505);spot(850,286);spot(418,296);spot(1188,418);for(const v of mealExits)spot(897,v);caption(418,120,'Administration');caption(1260,180,'Externat');caption(1270,775,'Cour');caption(680,935,'Réfectoire');caption(350,703,'Portail')
  }
  if(destination){
   const [,u,v]=directions(destination)
-  if(u!=null)spot(u,v,'#7437aa','★')
+  if(u!=null){
+   const f=local?Math.max(1,Math.abs(X(u)-132)/119,Math.abs(Y(v)-72)/59):1
+   spot(local?x+(u-x)/f:u,local?y+(v-y)/f:v,'#7437aa','★')
+  }
  }
  c.save();c.translate(Math.max(10,Math.min(254,X(x))),Math.max(10,Math.min(134,Y(y))));c.rotate(angle);if(detail)c.scale(.64,.64)
  c.beginPath();c.moveTo(20,0);c.lineTo(-10,-11);c.lineTo(-6,0);c.lineTo(-10,11);c.closePath()
@@ -7808,7 +7867,22 @@ function tip(){
  if(view)return 'Rejoins un point bleu pour changer d’étage. Au premier étage, avance à gauche pour descendre ou à droite pour monter. Au deuxième, avance pour descendre. Tu peux aussi toucher le bouton de l’étage proposé.'
  return 'Le portail est à gauche du plan. Suis l’allée vers la cour. Les points verts indiquent les passages. Avance vers les portes pour entrer.'
 }
+let zoom27=1
+const nav27=Array.from(guide.querySelectorAll('[data-pane]'))
+function pane27(id){
+ for(const b of nav27){
+  const active=b.dataset.pane===id
+  ui(b.dataset.pane).hidden=!active
+  b.setAttribute('aria-pressed',String(active))
+ }
+ if(guide.classList.contains('wide16'))scalePlan27(1)
+ guide.scrollTop=0
+}
+for(const b of nav27)b.onclick=()=>pane27(b.dataset.pane)
+ui('leave27').onclick=()=>ui('centerView').click()
 ui('locator').onclick=()=>{
+ pane27('map27')
+ ui('leave27').hidden=flatOnly||onHelix()
  ui('rescue16').hidden=true;ui('lost16').setAttribute('aria-expanded','false');stop();updateRadar(true);ui('guideTitle').textContent=nearby()?labels[view]+' · '+nearby().landings[view-1]:ui('place').textContent.replace(/^Jeanne · /,'')
  routePick.value=destination;ui('routeCard').hidden=!destination
  if(destination){
@@ -8086,41 +8160,100 @@ function soundscape(ctx){
  for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1
  const breeze=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),bed=ctx.createGain()
  breeze.buffer=noise;breeze.loop=true;breeze.connect(filter);filter.connect(bed);bed.connect(master);breeze.start()
- function note(a,b,amp,duration,delay=0,hiss=false){
+ function stereo(node,pan){
+  if(!ctx.createStereoPanner){node.connect(master);return null}
+  const p=ctx.createStereoPanner();p.pan.value=pan;node.connect(p);p.connect(master);return p.pan
+ }
+ function note(a,b,amp,duration,delay=0,hiss=false,pan=0){
   const t=ctx.currentTime+delay,voice=hiss?ctx.createBufferSource():ctx.createOscillator(),gain=ctx.createGain()
   const tone=hiss?ctx.createBiquadFilter():voice
   if(hiss){voice.buffer=noise;voice.connect(tone);tone.type='bandpass'}
   tone.frequency.setValueAtTime(a,t);tone.frequency.exponentialRampToValueAtTime(b,t+duration)
   gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(amp,t+.014)
   gain.gain.exponentialRampToValueAtTime(.00001,t+duration)
-  tone.connect(gain);gain.connect(master);voice.start(t);voice.stop(t+duration+.01)
+  tone.connect(gain);if(pan)stereo(gain,pan);else gain.connect(master)
+  voice.start(t,hiss?Math.random()*1.7:0);voice.stop(t+duration+.01)
  }
- let area='',next=0,step=0,last=stride
- return {ctx,master,bell16(){
+ // Bribes de voix sans paroles, calculées une seule fois.
+ const rate=12000,voices=ctx.createBuffer(1,rate*9,rate),wave=voices.getChannelData(0)
+ for(let j=0;j<20;j++){
+  const base=118+Math.random()*145
+  let start=Math.floor(Math.random()*wave.length)
+  for(let k=0;k<11;k++){
+   const len=Math.floor(rate*(.09+.18*Math.random())),f=base*(.85+.29*Math.random()),slope=Math.random()*.24-.12
+   const level=.018+.035*Math.random(),vowel=Math.random()*2+2
+   for(let i=0;i<len;i++){
+    const u=i/len,p=6.283185*f*i/rate*(1+u*slope)
+    wave[(start+i)%wave.length]+=level*Math.sin(Math.PI*u)**2*(.55*Math.sin(p)+Math.sin(2*p)+.62*Math.sin(3*p)+.28*Math.sin(Math.round(vowel+2)*p)+.25*data[i])
+   }
+   start+=len+Math.floor(rate*(k%4===3?.6:.018))
+  }
+ }
+ const crowd=ctx.createBufferSource(),wall=ctx.createBiquadFilter(),voicesGain=ctx.createGain()
+ crowd.buffer=voices;crowd.loop=true;crowd.connect(wall);wall.connect(voicesGain);voicesGain.gain.value=bed.gain.value=0
+ const position=stereo(voicesGain,0);crowd.start()
+ function direction(a,b){return ((b-y)*Math.cos(yaw)-(a-x)*Math.sin(yaw))/Math.max(28,Math.hypot(a-x,b-y))}
+ function surface27(){
+  if(view||selected||underCover()||flight||crossing)return 'carrelage'
+  return lawn(x,y)&&!paths.some(p=>inside(x,y,p))&&!clearingJTC(x,y)&&Math.hypot(x-1559,y-952)>90?'herbe':'bitume'
+ }
+ let area='',next=0,step=0,last=stride,progress=0,foot=1,mix=0,latch=-2
+ return {ctx,master,door(a,b){
+  const t=ctx.currentTime
+  if(ctx.state!=='running'||t-latch<1.1)return
+  latch=t
+  const p=direction(a,b)*.62,v=.094/(1+Math.hypot(x-a,y-b)/55)
+  note(1850,440,v,.085,0,true,p);note(245,135,v*.43,.14,.05,false,p)
+  note(540,760,v*.38,.42,.09,true,p)
+ },bell16(){
   if(ctx.state==='running')for(const [i,tone] of [659,784,880,659].entries())note(tone,tone,.032,.87,i*.29)
  },tick(){
   if(ctx.state!=='running')return
-  const t=ctx.currentTime,zone=selected===diningRoom?'repas':selected?.[4]==='CDI'?'lecture':view===ADMIN?'admin':!view&&!selected?'cour':!selected?'couloir':selected===ulis?'aska':'classe'
+  const t=ctx.currentTime,zone=selected===diningRoom?'repas':selected?.[4]==='CDI'?'lecture':view===ADMIN?'admin':underCover()?'preau':!view&&!selected?'cour':!selected?'couloir':selected===ulis?'aska':'classe'
   const out=zone==='cour'
   if(area!==zone){
-   area=zone;next=t+1.5
+   area=zone;next=t+1.5;mix=0
    filter.frequency.setTargetAtTime(out?1050:zone==='lecture'?340:530,t,.4)
-   bed.gain.setTargetAtTime(out?.115:zone==='repas'?.094:.047,t,.45)
+   bed.gain.setTargetAtTime(out?.082:zone==='lecture'?.014:.036,t,.45)
+  }
+  if(t>=mix){
+   mix=t+.2
+   let near=500,pan=0
+   const level=({cour:.32,repas:.46,couloir:.22,preau:.3})[zone]||0
+   if(level&&schoolVisible){
+    for(const people of [classHere(),extras15(),selected?null:passingGroup()]){
+     if(!people)continue
+     for(const n of people){
+      const d=Math.hypot(n.x-x,n.y-y)
+      if(d<near){near=d;pan=direction(n.x,n.y)}
+     }
+    }
+   }
+   position?.setTargetAtTime(pan*.42,t,.26)
+   wall.frequency.setTargetAtTime(490+1350/(1+near/80),t,.3)
+   voicesGain.gain.setTargetAtTime(schoolVisible?level*(.25+.75/(1+near/90)):0,t,.32)
   }
   if(t>next){
-   next=t+5+Math.random()*8
-   if(out){const f=1750+Math.random()*550;note(f,f*1.52,.012,.2);note(f*1.28,f,.01,.23,.22)}
-   if(zone==='lecture'||zone==='admin'){note(1050,3200,.027,.41,0,true);note(2600,900,.032,.44,.17,true)}
-   if(zone==='couloir')for(let i=0;i<5;i++)note(450,125,.025,.17,i*.39,true)
+   next=t+(zone==='repas'?1.9+Math.random()*3:5+Math.random()*8)
+   const p=Math.random()*1.4-.7
+   if(out){const f=1750+Math.random()*550;note(f,f*1.52,.012,.2,0,false,p);note(f*1.28,f,.01,.23,.22,false,p)}
+   if(zone==='lecture'||zone==='admin'){note(1050,3200,.021,.41,0,true,p);note(2600,900,.024,.44,.17,true,p)}
+   if(zone==='couloir'&&schoolVisible)for(let i=0;i<5;i++)note(450,125,.025,.17,i*.39,true,p*(1-i*.4))
    if(zone==='classe'){note(2300,1450,.017,.26,0,true);note(1850,2360,.016,.32,.32,true)}
    if(zone==='aska')for(let i=0;i<4;i++)note(780,390,.021,.085,i*.17,true)
-   if(zone==='admin'){for(let i=0;i<6;i++)note(820,280,.028,.067,i*.13,true)}
-   if(zone==='repas'){note(1330,1325,.012,.29);note(2050,2040,.006,.26,.09)}
+   if(zone==='admin')for(let i=0;i<6;i++)note(820,280,.028,.067,i*.13,true)
+   if(zone==='repas'){const f=1060+Math.random()*510;note(f,f*.99,.019,.36,0,false,p);note(f*1.57,f*1.56,.012,.26,.09,false,p);note(3100,600,.05,.22,.11,true,p)}
   }
-  if(stride!==last&&t>step){
-   step=t+.355;note(out?730:460,155,.085,.18,0,true);note(126,65,.029,.125)
+  const delta=Math.abs(stride-last);last=stride
+  progress=delta>5?0:progress+delta
+  if(delta&&progress>=2.6&&t>=step){
+   progress%=2.6;step=t+.19;foot=-foot
+   const s=surface27(),p=foot*.13,f=.92+.15*Math.random()
+   if(s==='herbe'){note(3600*f,760,.116,.28,0,true,p);note(790,370,.083,.19,.04,true,p)}
+   else if(s==='bitume'){note(1260*f,270,.115,.2,0,true,p);note(1950,510,.058,.11,.06,true,p)}
+   else{note(620*f,185,.12,.16,0,true,p);note(970,210,.047,.18,.068,true,-p)}
+   note(134*f,63,s==='herbe'?.018:.036,.14)
   }
-  last=stride
  }}
 }
 soundSwitch.onclick=async()=>{
@@ -8131,7 +8264,7 @@ soundSwitch.onclick=async()=>{
   else await ctx.suspend()
   setGameVolume()
   soundSwitch.setAttribute('aria-pressed',String(enable))
-  soundSwitch.textContent=enable?'Son activé':'Son coupé'
+  soundSwitch.textContent=enable?'Couper les sons':'Activer les sons'
  }catch{soundSwitch.textContent='Son indisponible'}
 }
 document.addEventListener('visibilitychange',()=>{
@@ -8312,14 +8445,25 @@ ui('lost16').onclick=()=>{
  ui('advice16').textContent='Tu es ici · '+ui('guideTitle').textContent+'. '+(destination?directions(destination)[0]+' ':'')+tip()
  if(!panel.hidden)panel.scrollIntoView({block:'nearest'})
 }
-ui('zoom16').onclick=()=>{
- const wide=guide.classList.toggle('wide16')
- ui('zoom16').textContent=wide?'Réduire le plan':'Agrandir le plan'
+function scalePlan27(level){
+ zoom27=Math.max(1,Math.min(4,level))
+ const wide=zoom27>1,canvas=ui('detailMap')
+ guide.classList.toggle('wide16',wide)
+ ui('zoom16').textContent=wide?'Plan complet':'Agrandir le plan'
  ui('zoom16').setAttribute('aria-pressed',String(wide))
- ui('detailMap').width=wide?1056:528;ui('detailMap').height=wide?576:288
- updateRadar(true);ui('mapView16').scrollIntoView({block:'nearest'})
- if(wide)ui('key16').textContent='Fais glisser le plan pour l’explorer. '+ui('key16').textContent
+ ui('magnify27').hidden=!wide
+ ui('minus27').disabled=zoom27===1
+ ui('plus27').disabled=zoom27===4
+ canvas.style.width=wide?'max(100%,'+(zoom27*360)+'px)':''
+ canvas.width=wide?528*zoom27:792;canvas.height=canvas.width*144/264
+ updateRadar(true)
+ guide.scrollTop=0
+ if(wide)ui('key16').textContent='Fais glisser le plan pour l’explorer.'
 }
+ui('zoom16').onclick=()=>scalePlan27(zoom27===1?2:1)
+ui('plus27').onclick=()=>scalePlan27(zoom27+1)
+ui('minus27').onclick=()=>scalePlan27(zoom27-1)
+ui('focus27').onclick=()=>updateRadar(true)
 ui('center16').onclick=()=>ui('centerView').click()
 ui('gate16').onclick=()=>ui('homeGate').click()
 ui('yard16').onclick=()=>chooseRoute('Cour',()=>{guide.close();draw()})
@@ -8415,6 +8559,7 @@ function point15(){
 }
 
 const pass17=ui('pass17'),panel17=ui('body17'),key17='jeanne.position.1'
+let calm27=0
 let ready17=false,running17=false,active17=false,cap17=1.5,sum17=0,count17=0,reset17=0
 let done17=new Set(),choice17=new Set(),meal17=0,adult17=0
 function read17(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}}
@@ -8435,9 +8580,11 @@ function quality17(now,gap){
  if(pref15.light15||pref15.auto17===false||!first||guide.open||directory.open||document.hidden||crossing||flight||!(walkAmount||keys.size||joyX||joyY)||gap>200||gap<2||now<reset17)return
  sum17+=gap
  if(++count17<55)return
- const ms=sum17/count17,next=ms>32?Math.max(.8,cap17-.25):ms<20?Math.min(1.5,cap17+.25):cap17
+ const ms=sum17/count17
+ calm27=ms<20?calm27+1:0
+ const next=ms>32?Math.max(.85,cap17-.2):calm27>=(touchPad?4:2)?Math.min(1.5,cap17+.15):cap17
  sum17=count17=0
- if(next!==cap17&&(!touchPad||next<cap17)){cap17=next;reset17=now+4500;size15()}
+ if(next!==cap17){calm27=0;cap17=next;reset17=now+(touchPad?8000:4500);size15()}
 }
 function fade17(){
  if(!reduced.matches&&running17&&!pref15.light15){
