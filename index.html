@@ -1304,6 +1304,7 @@ function pawn(a,b){
 
 const lens=document.querySelector('#lens')
 function getCamera(){
+ if(new URLSearchParams(location.search).get('lite')==='1')return null
  for(const antialias of [true,false]){
   try{
    const context=lens.getContext('webgl',{antialias,alpha:true})
@@ -1312,10 +1313,10 @@ function getCamera(){
  }
  return null
 }
-let gl=getCamera(),recoverView=false,closeMap=!gl
+let gl=getCamera(),flatOnly=false
 const eyes=document.querySelector('#eyes')
 const pad=document.querySelector('#pad')
-let first=!!gl, yaw=0, pitch=0, sceneKey='', program, atlas, count=0
+let first=!flatOnly, yaw=0, pitch=0, sceneKey='', program, atlas, count=0
 let look=null
 const walking=new Map()
 const stick=document.getElementById('stick'),thumb=stick.querySelector('i')
@@ -1445,10 +1446,7 @@ const reduced={get matches(){return motionSystem.matches||motion15}}
 cameraButton.onclick=()=>{
  if(crossing)return
  stop()
- if(!gl){
-  touring=true;first=false;zoom=1;closeMap=!closeMap;recoverView=false
-  draw();return
- }
+ if(flatOnly){touring=true;zoom=zoom>1?1:2;draw();return}
  follow=!first||!follow
  first=true
  touring=true
@@ -2559,21 +2557,100 @@ function setupCamera(reload){
   return true
  }catch(error){
   console.warn('Caméra 3D',error)
-  gl=null;first=false;closeMap=true
+  gl=null
   return false
  }
 }
-setupCamera(false)
+// Rendu de secours en perspective sur Canvas 2D. Géométrie commune aux deux moteurs.
+const lite=document.createElement('canvas')
+lite.hidden=true;lite.setAttribute('aria-label','Visite 3D légère · Glisser pour regarder')
+lens.after(lite)
+const pen=lite.getContext('2d',{alpha:false})
+let meshLite,depthLite,pixelsLite,signsLite
+function prepareLite(){
+ sceneKey='';meshLite=null
+ atlas=document.createElement('canvas');atlas.width=512;atlas.height=4096
+}
+function drawLite(a,b,z,heading,tilt,focal,visible,bodyX,bodyY,groundZ,avatarHeading,isStair,hallMix){
+ const ratio=Math.min(1,660/Math.max(width,height))
+ const W=Math.max(1,Math.round(width*ratio)),H=Math.max(1,Math.round(height*ratio))
+ if(!pixelsLite||lite.width!==W||lite.height!==H){
+  lite.width=W;lite.height=H
+  pixelsLite=pen.createImageData(W,H);depthLite=new Float32Array(W*H)
+ }
+ const out=new Uint32Array(pixelsLite.data.buffer),depth=depthLite
+ depth.fill(0)
+ const co=Math.cos(heading),si=Math.sin(heading),ct=Math.cos(tilt),st=Math.sin(tilt),F=focal*ratio
+ const sky=!view&&!selected&&!isStair
+ for(let j=0;j<H;j++){
+  const t=j/H
+  out.fill(sky?0xff000000|((243+7*t)<<16)|((176+65*t)<<8)|(85+158*t):0xffe6efef,j*W,(j+1)*W)
+ }
+ function triangle(A,B,C,color,sign){
+  const ax=A.X,ay=A.Y,bx=B.X,by=B.Y,cx=C.X,cy=C.Y
+  const x0=Math.max(0,Math.ceil(Math.min(ax,bx,cx))),x1=Math.min(W-1,Math.floor(Math.max(ax,bx,cx)))
+  const y0=Math.max(0,Math.ceil(Math.min(ay,by,cy))),y1=Math.min(H-1,Math.floor(Math.max(ay,by,cy)))
+  if(x0>x1||y0>y1)return
+  const det=(by-cy)*(ax-cx)+(cx-bx)*(ay-cy)
+  if(Math.abs(det)<.01)return
+  const ux=(by-cy)/det,uy=(cx-bx)/det,vx=(cy-ay)/det,vy=(ax-cx)/det
+  for(let j=y0;j<=y1;j++){
+   let u=(x0-cx)*ux+(j-cy)*uy,v=(x0-cx)*vx+(j-cy)*vy
+   for(let i=x0,k=j*W+x0;i<=x1;i++,k++,u+=ux,v+=vx){
+    if(u<-.00001||v<-.00001||u+v>1.00001)continue
+    const l=u*A.q,m=v*B.q,n=(1-u-v)*C.q,q=l+m+n
+    if(q<depth[k])continue
+    depth[k]=q
+    out[k]=sign?signsLite[(((l*A.v+m*B.v+n*C.v)*4096/q)|0)*512+(((l*A.u+m*B.u+n*C.u)*512/q)|0)]||color:color
+   }
+  }
+ }
+ const V=meshLite,near=1.1,P=[{},{},{}],poly=[]
+ for(let i=0;i<V.length;i+=24){
+  if(V[i+6]<-1)continue
+  let mask=31
+  for(let j=0,k=i;j<3;j++,k+=8){
+   const p=P[j],dx=V[k]-a,dy=V[k+1]-b+.08*hallMix*(V[k+1]-bodyY),dz=V[k+2]-z,front=dx*co+dy*si
+   p.d=front*ct+dz*st;p.r=F*(dy*co-dx*si);p.h=F*(front*st-dz*ct)
+   p.u=V[k+6];p.v=V[k+7]
+   mask&=(p.d<near?1:0)|(p.r<-W*.5*p.d?2:0)|(p.r>W*.5*p.d?4:0)|(p.h<-H*.5*p.d?8:0)|(p.h>H*.5*p.d?16:0)
+  }
+  if(mask)continue
+  poly.length=0
+  for(let j=0;j<3;j++){
+   const p=P[j],s=P[(j+1)%3]
+   if(p.d>=near)poly.push(p)
+   if((p.d<near)!==(s.d<near)){
+    const t=(near-p.d)/(s.d-p.d)
+    poly.push({d:near,r:p.r+t*(s.r-p.r),h:p.h+t*(s.h-p.h),u:p.u+t*(s.u-p.u),v:p.v+t*(s.v-p.v)})
+   }
+  }
+  for(const p of poly){p.q=1/p.d;p.X=W*.5+p.r*p.q;p.Y=H*.5+p.h*p.q}
+  const color=0xff000000|(Math.min(255,V[i+5]*255)<<16)|(Math.min(255,V[i+4]*255)<<8)|Math.min(255,V[i+3]*255)
+  for(let j=2;j<poly.length;j++)triangle(poly[0],poly[j-1],poly[j],color,V[i+6]>=0&&V[i+7]>=0&&V[i+7]<1)
+ }
+ pen.putImageData(pixelsLite,0,0)
+ if(visible){
+  const [index,flip]=poseClara(avatarHeading-heading,posed||walkAmount||crossing)
+  const [sx,sy,sw,sh]=poses[index],size=(index===1||index===2?26:29)*(view===ADMIN?.745:1)
+  const front=(bodyX-a)*co+(bodyY-b)*si,dz=groundZ-z,d=front*ct+dz*st
+  if(d<near)return
+  const top=H*.5+F*(front*st-(dz+size)*ct)/Math.max(near,d+size*st)
+  const h=H*.5+F*(front*st-dz*ct)/d-top,w=h*sw/sh
+  pen.save();pen.globalAlpha=heroAlpha;pen.translate(W*.5,top);pen.scale(flip?-1:1,1)
+  pen.drawImage(claraAtlas,sx,sy,sw,sh,-w/2,0,w,h);pen.restore()
+ }
+}
+if(!setupCamera(false))prepareLite()
 loadClara().catch(error=>console.error('Clara',error))
 lens.addEventListener('webglcontextlost',e=>{
- e.preventDefault()
- recoverView=recoverView||first;gl=null;first=false;closeMap=true
- stop();draw()
+ e.preventDefault();gl=null;prepareLite();stop();draw()
 })
 lens.addEventListener('webglcontextrestored',()=>{
  gl=getCamera()
- first=setupCamera(true)&&recoverView&&touring
- recoverView=false;draw()
+ if(!setupCamera(true))prepareLite()
+ else {meshLite=signsLite=pixelsLite=depthLite=null;flatOnly=false}
+ draw()
 })
 function buildScene(isStair,capture=false){
  const vertices=[]
@@ -4701,6 +4778,11 @@ function buildScene(isStair,capture=false){
   }
  }
  if(!view&&!selected&&!isStair)for(let k=0;k<vertices.length;k+=8)vertices[k+2]+=alleyGrade(vertices[k])
+ if(!gl){
+  meshLite=new Float32Array(vertices)
+  signsLite=new Uint32Array(ink.getImageData(0,0,512,Math.min(4096,Math.max(1,row*64))).data.buffer)
+  return
+ }
  if(capture||(!view&&!selected&&!isStair&&!campusMesh)){
   const buffer=gl.createBuffer()
   gl.bindBuffer(gl.ARRAY_BUFFER,buffer)
@@ -4752,6 +4834,8 @@ function renderEyes(){
  const npc=inCpe?cpe:deputy
  if(inCpe&&!follow&&cpe.portrait)z+=5*Math.max(0,1-Math.hypot(x-145,y-328)/9)
  const lift=walkAmount&&!isStair&&!reduced.matches?.34*Math.abs(Math.sin(stride*1.35)):0
+ const bodyX=a,bodyY=b
+ if(gl){
  gl.uniform3f(uniform('body'),a,b,baseZ+lift)
  trail16(isStair,uniform('trail16'))
  if(claraReady){
@@ -4765,10 +4849,11 @@ function renderEyes(){
  gl.uniform4f(uniform('material'),1+(r-mean)/500,1+(g-mean)/500,1+(blue-mean)/500,view===ADMIN ? .028 : contrast*.012)
  gl.uniform1f(uniform('layer'),isStair?7:[2,5,8,9,5][view])
  gl.uniform1f(uniform('outside'),!view&&!selected&&!isStair?1:0)
+ }
  heroAlpha=1
  const corridor=view>=1&&view<=3&&!isStair&&!selected
  const hallMix=corridor?easeStep(Math.max(0,Math.min(1,(34-Math.abs(y-240))/12))):0
- gl.uniform1f(uniform('aisle'),.08*hallMix)
+ if(gl)gl.uniform1f(uniform('aisle'),.08*hallMix)
  let visible=!welcome.open&&follow&&claraReady&&!onHelix()
  let focal=officeItems(selected)||view===ADMIN?Math.max(width*.455,height*.54):Math.max(width*.53,height*.61)
  if(onHelix()||selected?.[4]==='CDI'&&x>=195)focal=height*.59
@@ -4836,6 +4921,7 @@ function renderEyes(){
   tilt+=Math.atan2(z-baseZ-2,distance16)-Math.atan2(z-baseZ-2+rise16,distance16)
   z+=rise16
  }
+ if(!gl)return drawLite(a,b,z,heading,tilt,focal,visible,bodyX,bodyY,baseZ+lift,avatarHeading,isStair,hallMix)
  gl.uniform1f(uniform('showHero'),visible?1:0)
  gl.viewport(0,0,lens.width,lens.height)
  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
@@ -5009,7 +5095,7 @@ for(const button of pad.querySelectorAll('button')){
  button.onlostpointercapture=button.onpointerup=button.onpointercancel=e=>walking.delete(e.pointerId)
 }
 lens.onpointerdown=e=>{
- lens.setPointerCapture(e.pointerId)
+ e.currentTarget.setPointerCapture(e.pointerId)
  look=[e.clientX,e.clientY,yaw,pitch,e.pointerId]
 }
 lens.onpointermove=e=>{
@@ -5019,17 +5105,12 @@ lens.onpointermove=e=>{
  draw()
 }
 lens.onpointerup=lens.onpointercancel=lens.onlostpointercapture=e=>{if(look?.[4]===e.pointerId)look=null}
+for(const key of ['onpointerdown','onpointermove','onpointerup','onpointercancel','onlostpointercapture'])lite[key]=lens[key]
 eyes.onclick=()=>{
  if(crossing)return
  stop()
- if(!gl){
-  gl=getCamera()
-  if(!setupCamera(true)){
-   notice('3D indisponible · Utilise le zoom en 2,5D')
-   return
-  }
-  follow=true;recoverView=false
- }else if(!first){follow=false;pitch=0}
+ if(flatOnly){location.assign(location.pathname+'?lite=1');return}
+ if(!first){follow=false;pitch=0}
  first=!first
  touring=true
  zoom=1
@@ -5200,7 +5281,7 @@ action.onclick=go
 mode.onclick=()=>{
  if(crossing)return
  if(touring)previousCamera=first
- first=!touring&&previousCamera&&!!gl
+ first=!touring&&previousCamera&&!flatOnly
  stop()
  touring=!touring
  zoom=1
@@ -5214,7 +5295,7 @@ function tour(){
  }else{
   scale=zoom*(view?Math.max(width/950,Math.min(width/340,height/270)):Math.max(width/1320,Math.min(width/615,height/540)))
   if(special(selected))scale=zoom*Math.min(width/274,height/217)
-  if(!gl&&closeMap)scale*=2.15
+  if(flatOnly)scale*=1.6
   left=width*(view||special(selected) ? .5 : .38)-(x-skew*y)*scale
   top=height*.55-y*depth*scale
  }
@@ -5446,7 +5527,7 @@ function homeScreen(){
  ui('startDay').textContent=day.path&&day.step>0&&day.step<6?'Reprendre ma journée · '+day.step+'/6':'Ma première journée'
  save17();refresh17();stop();welcome.showModal();drawPortrait();draw()
 }
-ui('begin').onclick=()=>{clearDayRoute();inDay=false;enrolled=false;destination='';active17=false;first=!!gl;follow=true;touring=true;change(0);welcome.close()}
+ui('begin').onclick=()=>{clearDayRoute();inDay=false;enrolled=false;destination='';active17=false;first=!flatOnly;follow=true;touring=true;change(0);welcome.close()}
 welcome.onclose=()=>{stop();draw()}
 window.addEventListener('resize',()=>{if(welcome.open)drawPortrait()})
 ui('intro').onclick=()=>{guide.close();ui('begin').firstChild.textContent='Reprendre la visite ';homeScreen()}
@@ -6009,13 +6090,13 @@ ui('locator').onclick=()=>{
  ui('whereNext').textContent=tip()
  ui('leaveRoom').hidden=!selected
  ui('leaveRoom').textContent=selected&&(separate(selected)||view===ADMIN)?'Retour à la visite':'Retour au couloir'
- ui('centerView').hidden=!gl||onHelix()
+ ui('centerView').hidden=flatOnly||onHelix()
  ui('howTo').textContent='La flèche rouge indique ta position et ta direction. '+(touchPad?'Déplace le joystick à gauche. Glisse le doigt sur le décor pour regarder autour de toi.':'Utilise les flèches pour marcher et tourner. Fais glisser la souris pour regarder autour de toi.')
  guide.showModal();guide.scrollTop=0
 }
 ui('resume').onclick=()=>guide.close()
-ui('homeGate').onclick=()=>{guide.close();first=!!gl;follow=true;touring=true;change(0)}
-ui('centerView').onclick=()=>{guide.close();stop();first=!!gl;closeMap=true;follow=true;touring=true;aim(facing);draw()}
+ui('homeGate').onclick=()=>{guide.close();first=!flatOnly;follow=true;touring=true;change(0)}
+ui('centerView').onclick=()=>{guide.close();stop();first=!flatOnly;follow=true;touring=true;aim(facing);draw()}
 ui('leaveRoom').onclick=()=>{guide.close();spiralStep=null;stop();go()}
 ui('openPlan').onclick=()=>{guide.close();mode.click()}
 
@@ -6034,12 +6115,13 @@ function draw(){
  updateRadar()
  document.getElementById("landmarks").hidden=!first||!!view||!!selected
  document.getElementById('visitRooms').disabled=!!crossing
- lens.hidden=!first
+ lens.hidden=!first||!gl
+ lite.hidden=!first||!!gl
  canvas.hidden=first
  cameraButton.disabled=!!crossing
- cameraButton.textContent=!gl?(closeMap?'Élargir':'Rapprocher'):first&&follow?'Vue subjective':'Suivre Jeanne'
+ cameraButton.textContent=flatOnly?(zoom>1?'Élargir':'Rapprocher'):first&&follow?'Vue subjective':'Suivre Jeanne'
  eyes.disabled=!!crossing
- eyes.textContent=!gl?'Réessayer la 3D':first?'Vue 2,5D':'Vue subjective'
+ eyes.textContent=flatOnly?'3D légère':first?'Vue 2,5D':'Vue subjective'
  pad.hidden=!(first||touchPad&&touring)||!!crossing
  document.getElementById('help').textContent=touchPad&&!pad.hidden?(first?'Joystick pour marcher et tourner · Glisser pour regarder':'Joystick pour se déplacer'):view===ADMIN?
   (first?'↑ ↓ Marcher · ← → Tourner · Glisser pour regarder':'Toucher un espace libre pour y placer Jeanne'):first?'↑ ↓ Marcher · ← → Tourner · Glisser pour regarder · Avancer pour franchir les portes':'Flèches ou glisser · Toucher une salle · M monter, D descendre'
@@ -6054,9 +6136,13 @@ function draw(){
  rect(0,0,width,height,view?'#dce9e6':'#94bd75')
  if(first){
   try{renderEyes()}catch(error){
-   if(!gl?.isContextLost())console.error('Rendu 3D interrompu',error)
-   recoverView=!!gl?.isContextLost();gl=null;first=false;closeMap=true
-   draw();notice('Vue 2,5D · 3D momentanément indisponible')
+   if(gl){
+    console.warn('Passage en 3D légère',error)
+    gl=null;prepareLite();draw()
+   }else{
+    console.error('Rendu léger',error)
+    flatOnly=true;first=false;draw();notice('Retour en 2,5D')
+   }
   }
  }
  else if(touring)tour()
@@ -6613,7 +6699,7 @@ function restore17(){
  if(!v||![0,1,2,3,ADMIN].includes(v.view)||![v.x,v.y,v.yaw,v.pitch,v.facing].every(Number.isFinite))return ui('begin').click()
  const item=targets.get(v.id)
  if(v.id&&(!item?.r||item.level!==v.view||!Array.isArray(item.r)||reserved(item.r)))return ui('begin').click()
- inDay=enrolled=false;first=!!gl&&v.first;follow=!!v.follow;touring=true;change(v.view)
+ inDay=enrolled=false;first=!flatOnly&&v.first;follow=!!v.follow;touring=true;change(v.view)
  if(v.id)enterRoom(item.r)
  if(footprint(v.x,v.y)){
   x=v.x;y=v.y;aim(v.yaw);pitch=v.pitch;facing=v.facing
@@ -6692,7 +6778,7 @@ function finish17(i,why){
 function travel17(i){
  if(flight||crossing){message17('Termine la montée ou la descente avant de repartir.');return}
  clearDayRoute();inDay=false;enrolled=false
- active17=true;destination=goals17[i];touring=true;first=!!gl;follow=true
+ active17=true;destination=goals17[i];touring=true;first=!flatOnly;follow=true
 
  pass17.close();renewRoute();save17()
 }
@@ -6819,7 +6905,7 @@ function jumpRoom(level,r){
  if(reserved(r))return
  if(r===jtc){jumpRoom(0,pavilion);x=434;y=1249;aim(-.31);pitch=-.14;draw();return}
  const origin=!view&&!selected?[x,y,yaw,pitch]:null
- first=!!gl;follow=false;touring=true;change(level)
+ first=!flatOnly;follow=false;touring=true;change(level)
  if(level===ADMIN){
   if(!Array.isArray(r)){x=r.x;y=r.y;aim(r.angle);draw();return}
   const [u,v,n,m]=adminDoors[adminPreviews.indexOf(r)]
@@ -6891,7 +6977,7 @@ function openViewpoint(hash){
   if(entry){jumpRoom(...entry);return}
  }
  if(hash==='#surveillants'||hash==='#surveillants-fond'){
-  posed=false;first=!!gl;follow=false;change(1)
+  posed=false;first=!flatOnly;follow=false;change(1)
   const room=rooms[1].find(r=>r[4]==='Surveillants')
   returnSpot={x:169,y:271,yaw:Math.PI/2,pitch:0,room}
   enterRoom(room)
@@ -6899,7 +6985,7 @@ function openViewpoint(hash){
   draw();return
  }
  if(['#cpe','#cpe-fond','#cpe-portrait','#cpe-marche'].includes(hash)){
-  posed=false;first=!!gl;follow=false;change(1)
+  posed=false;first=!flatOnly;follow=false;change(1)
   const room=rooms[1].find(r=>r[4]==='CPE')
   returnSpot={x:137,y:271,yaw:Math.PI/2,pitch:0,room}
   enterRoom(room)
@@ -6909,18 +6995,18 @@ function openViewpoint(hash){
   draw();return
  }
  if(['#fresque','#wc-gauche','#wc-droite'].includes(hash)){
-  posed=false;first=!!gl;follow=false;change(0)
+  posed=false;first=!flatOnly;follow=false;change(0)
   x=hash==='#fresque'?1188:hash==='#wc-gauche'?1154:1223
   y=hash==='#fresque'?439:405
   aim(hash==='#fresque'?-Math.PI/2:hash==='#wc-gauche'?-Math.PI+.07:-.07);pitch=.06;draw();return
  }
  if(['#rotonde','#pente','#salle03','#secretaire'].includes(hash)){
-  first=!!gl;follow=false;posed=false
+  first=!flatOnly;follow=false;posed=false
   const [level,a,b,t,tilt]={'#rotonde':[0,1460,871,.685,-.14],'#pente':[0,596,610,0,.01],'#salle03':[1,453,278,-1.57,.1],'#secretaire':[ADMIN,370,288,2.61,-.13]}[hash]
   change(level);x=a;y=b;aim(t);pitch=tilt;draw();return
  }
  if(['#grilles-cdi','#vie-du-cdi','#coupe-feu-1','#coupe-feu-2','#escalier-cdi','#escalier-cour','#repro-retour'].includes(hash)){
-  first=!!gl;follow=false;posed=false
+  first=!flatOnly;follow=false;posed=false
   const [level,a,b,t,tilt]={
    '#grilles-cdi':[2,204,229,2.91,-.14],'#vie-du-cdi':[2,153,242,3.07,-.49],
    '#coupe-feu-1':[2,531,240,Math.PI,.08],'#coupe-feu-2':[3,570,240,Math.PI,.08],
@@ -6930,7 +7016,7 @@ function openViewpoint(hash){
   change(level);x=a;y=b;aim(t);pitch=tilt;draw();return
  }
  if(['#orientation','#vers-accueil','#parking','#portail','#paniers','#drapeaux','#salle02','#asc-rdc','#asc-cdi','#asc-haut'].includes(hash)){
-  first=!!gl;follow=false;posed=false
+  first=!flatOnly;follow=false;posed=false
   const [level,a,b,t,tilt]={
    '#orientation':[0,444,493,1.48,-.17],'#vers-accueil':[0,418,470,-1.55,.085],'#parking':[0,506,512,1.11,-.06],'#portail':[0,290,528,-.1,.01],'#paniers':[0,1088,562,.84,.12],
    '#drapeaux':[0,712,364,-.3,.16],'#salle02':[1,256,241,-.32,.08],
@@ -6939,20 +7025,20 @@ function openViewpoint(hash){
   change(level);x=a;y=b;aim(t);pitch=tilt;draw();return
  }
  if(hash==='#entretien'){
-  first=!!gl;follow=false;change(2);x=309;y=228;aim(2.04);pitch=.06;draw();return
+  first=!flatOnly;follow=false;change(2);x=309;y=228;aim(2.04);pitch=.06;draw();return
  }
  if(hash==='#allee-degagee'){
-  first=!!gl;follow=false;change(0);x=421;y=515;aim(.08);pitch=-.045;draw();return
+  first=!flatOnly;follow=false;change(0);x=421;y=515;aim(.08);pitch=-.045;draw();return
  }
  if(hash==='#palier-admin'||hash==='#lavabos'){
-  posed=false;first=!!gl;follow=false;change(ADMIN)
+  posed=false;first=!flatOnly;follow=false;change(ADMIN)
   x=hash==='#palier-admin'?636:521;y=205;aim(hash==='#palier-admin'?Math.PI:-.66);pitch=-.09;draw();return
  }
  if(hash==='#wc-admin'){
-  posed=false;first=!!gl;follow=false;change(ADMIN);x=523;y=145;aim(1.37);pitch=-.09;draw();return
+  posed=false;first=!flatOnly;follow=false;change(ADMIN);x=523;y=145;aim(1.37);pitch=-.09;draw();return
  }
  if(hash==='#sortie-direction'||hash==='#machines'){
-  posed=false;first=!!gl;follow=false
+  posed=false;first=!flatOnly;follow=false
   if(hash==='#machines'){
    jumpRoom(1,rooms[1].find(r=>r[4]===tech))
    x=813;y=196;aim(1.18);pitch=-.11
@@ -6960,38 +7046,38 @@ function openViewpoint(hash){
   draw();return
  }
  if(hash==='#direction-entree'){
-  posed=false;first=!!gl;follow=false;change(ADMIN);x=493;y=318;aim(-.65);pitch=-.13;draw();return
+  posed=false;first=!flatOnly;follow=false;change(ADMIN);x=493;y=318;aim(-.65);pitch=-.13;draw();return
  }
  if(hash==='#plan-rdc'){first=false;touring=false;change(1);draw();return}
  if(hash==='#germain-brillant'){jumpRoom(1,rooms[1][4]);return}
  if(hash==='#preau-gauche'||hash==='#preau-droite'||hash==='#hall-arrondi'){
-  posed=false;first=!!gl;follow=false;change(1)
+  posed=false;first=!flatOnly;follow=false;change(1)
   x=hash==='#hall-arrondi'?133:hash==='#preau-gauche'?386:459
   y=hash==='#hall-arrondi'?237:240
   aim(hash==='#hall-arrondi'?.29:hash==='#preau-gauche'?Math.PI:0)
   draw();return
  }
  posed=false
- if(hash==='#jeanne-course'){first=!!gl;follow=true;change(0);x=520;y=509;aim(0);facing=Math.PI-.82;posed=true;draw();return}
- if(hash==='#jeanne'){first=!!gl;follow=true;change(0);x=520;y=509;aim(0);facing=Math.PI-.48;draw();return}
- if(hash==='#hall'){first=!!gl;follow=false;change(1);x=169;y=233;aim(Math.PI/2);draw();return}
+ if(hash==='#jeanne-course'){first=!flatOnly;follow=true;change(0);x=520;y=509;aim(0);facing=Math.PI-.82;posed=true;draw();return}
+ if(hash==='#jeanne'){first=!flatOnly;follow=true;change(0);x=520;y=509;aim(0);facing=Math.PI-.48;draw();return}
+ if(hash==='#hall'){first=!flatOnly;follow=false;change(1);x=169;y=233;aim(Math.PI/2);draw();return}
  if(['#psy','#psy-fenetre','#adjoint-marche','#adjoint','#jeanne-admin'].includes(hash)){
-  first=!!gl;follow=hash==='#jeanne-admin';change(ADMIN)
+  first=!flatOnly;follow=hash==='#jeanne-admin';change(ADMIN)
   const [u,v,t,k]={'#psy':[595,123,-.52,-.08],'#psy-fenetre':[653,118,-2.57,-.16],
    '#adjoint':[534,298,-1.571,-.03],'#adjoint-marche':[558,343,-2.10,-.112],'#jeanne-admin':[431,299,-1.57,0]}[hash]
   if(hash.startsWith('#adjoint')){Object.assign(deputy,{portrait:hash==='#adjoint',clock:0,phase:0,angle:0,x:534,y:279,pace:0,nod:0})}
   x=u;y=v;aim(t);facing=t;pitch=k;draw();return
  }
- if(hash==='#gestion'){first=!!gl;follow=false;change(ADMIN);x=386;y=110;aim(Math.PI);draw();return}
+ if(hash==='#gestion'){first=!flatOnly;follow=false;change(ADMIN);x=386;y=110;aim(Math.PI);draw();return}
  if(hash==='#bureau-droite'){
-  first=!!gl
+  first=!flatOnly
   follow=false
   change(ADMIN)
   x=483;y=318;aim(-.11);draw()
   return
  }
  if(hash==='#accueil'){
-  first=!!gl
+  first=!flatOnly
   follow=false
   change(ADMIN)
   return
@@ -6999,7 +7085,7 @@ function openViewpoint(hash){
  const spot=viewpoints[hash]
  if(!spot)return
  change(0)
- first=!!gl
+ first=!flatOnly
  follow=hash==='#cour'
  x=spot[0]
  y=spot[1]
