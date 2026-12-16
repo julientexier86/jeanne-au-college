@@ -3652,15 +3652,17 @@ function renderEyes(){
  if(!view&&!selected&&!isStair)focal=Math.min(focal,height*.76)
  if(follow&&!onHelix()){
   const cosine=Math.cos(heading),sine=Math.sin(heading)
-  const targetDistance=!view&&!selected&&!isStair?Math.min(126,Math.max(43,68*focal/height)):Math.min(102,Math.max(35,47*focal/height))
+  const mobileFollow=touchPad&&!isStair&&Math.min(innerWidth,innerHeight)<=600
+  const normalDistance=!view&&!selected&&!isStair?Math.min(126,Math.max(43,68*focal/height)):Math.min(102,Math.max(35,47*focal/height))
+  const targetDistance=normalDistance*(mobileFollow?(width<height?1.19:1.15):1)
   let space=targetDistance
   if(!isStair){
    for(let d=1;d<targetDistance;d+=1){
     const u=a-d*cosine,v=b-d*sine
     const openBay=!view&&inside(u,v,[1090,320,197,128])
     const blocked=selected?!walkable(u,v):openBay||view===1&&!selected&&inside(u,v,[324,342,197,75])?false:view===ADMIN?!adminClear(u,v,false):view?!walkable(u,v):buildings.some(([px,py,w,h])=>inside(u,v,[px,py,w,h]))
-    if(blocked){
-     space=d-1
+    if(blocked||mobileFollow&&!view&&!selected&&Math.hypot(u-1193,v-689)<9){
+     space=mobileFollow&&view===ADMIN?Math.max(0,d-7):d-1
      break
     }
    }
@@ -3674,10 +3676,16 @@ function renderEyes(){
    a-=space*cosine
    b-=space*sine
    z=baseZ+(view===ADMIN?Math.min(28,18+.15*space):Math.min(35,21+.15*space))
+   if(mobileFollow)z=Math.min(view||selected?34:40,z+(view||selected?2:4))
    if(isStair)z=Math.max(30,z)
    focal=Math.min(focal,height*space/37)
    tilt=-Math.atan2(z-baseZ-(view===ADMIN?10:13),space)+.05+Math.max(-.24,Math.min(.24,pitch))
    if(!view&&!selected&&!isStair)tilt=-Math.atan2(z-baseZ-2,space)+Math.atan(.373*height/focal)+Math.max(-.34,Math.min(.34,pitch))
+   if(mobileFollow){
+    const outside=!view&&!selected
+    focal=Math.min(focal,height*space/(view===ADMIN?36:46))
+    tilt=-Math.atan2(z-baseZ-2,space)+Math.atan(.365*height/focal)+Math.max(outside?-.34:-.24,Math.min(outside?.34:.24,pitch))
+   }
    if(isStair)tilt=Math.min(-.16,tilt)
   }else visible=false
  }
