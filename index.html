@@ -2,7 +2,7 @@
 <html lang="fr">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Jeanne au collège · Visite libre et carnet de rentrée · Jean Jaurès · Gençay</title>
+<title>Jeanne au collège · Ma première journée, visite libre et carnet de rentrée · Jean Jaurès · Gençay</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f8f6ef;color:#143d41;font:15px system-ui;display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
@@ -260,6 +260,13 @@ body:has(#welcome[open]) :is(header,footer),main:has(#welcome[open])>:not(canvas
 #pages button:focus-visible{outline:3px solid #d65338}
 #book .bar{z-index:5}
 @media(min-width:780px){#book:has(#pages>button:nth-child(9)){width:690px}#pages:has(>button:nth-child(9)){grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+#welcome .modes{display:flex;flex-wrap:wrap;gap:8px;justify-content:inherit}
+#welcome #startDay,#welcome #startBook{font-size:clamp(13px,1.35vw,19px);padding:6px 9px}
+#welcome #startDay,#guideDay{background:#146963;color:white;border:2px solid #fff6cf}
+#guideDay{min-height:44px;width:100%;margin-top:5px}
+#pages .later{background:#f8f2df;color:#40536a}
+@media(max-aspect-ratio:4/5){#welcome .modes{justify-content:center;gap:4px}}
 </style>
 <header><div><strong>Collège Jean Jaurès</strong> <small>Gençay · La rentrée de Jeanne</small></div>
 <nav aria-label="Vues"></nav><div id="switch"><button id="visitRooms" aria-haspopup="dialog">Pièces</button><button id="cameraButton">Caméra</button><button id="eyes">Jeanne</button><button id="mode">Plan</button></div></header>
@@ -281,7 +288,7 @@ body:has(#welcome[open]) :is(header,footer),main:has(#welcome[open])>:not(canvas
 <dialog id="welcome" aria-labelledby="gameName"><div class="poster">
 <div class="tag">COLLÈGE JEAN JAURÈS · GENÇAY</div>
 <h1 id="gameName">Jeanne<br><em>au collège</em></h1>
-<p><button id="startBook">☆ Carnet de rentrée</button></p>
+<p class="modes"><button id="startDay">Ma première journée</button><button id="startBook">☆ Carnet de rentrée</button></p>
 <button id="begin">Commencer la visite <span>➜</span></button>
 <div class="options"><button id="theme" aria-pressed="false">♫ Musique</button><button id="wide">⛶ Plein écran</button></div>
 <div id="introHint" aria-live="polite"></div></div><canvas id="portrait" aria-hidden="true"></canvas></dialog>
@@ -292,7 +299,7 @@ body:has(#welcome[open]) :is(header,footer),main:has(#welcome[open])>:not(canvas
 <p id="speech" aria-live="polite"></p>
 <div id="choices"></div>
 </dialog><button id="locator" aria-label="Ouvrir mes repères" aria-haspopup="dialog"><canvas id="radar" width="264" height="144" aria-hidden="true"></canvas><span>Mes repères</span></button>
-<dialog id="guide" aria-labelledby="guideTitle"><div class="guideTop"><b>MES REPÈRES</b><button id="resume">Continuer</button></div><h2 id="guideTitle"></h2><canvas id="detailMap" width="528" height="288" aria-label="Plan de ta position"></canvas><button id="guideBook">☆ Mon carnet de rentrée</button><label for="routePick"><b>Où veux-tu aller ?</b></label><select id="routePick"><option value="">Choisir un lieu…</option><option>Cour</option></select><label style="display:block;padding:7px"><input type="checkbox" id="useLift"> Passer par l’ascenseur</label><div id="routeCard" hidden><strong id="routeTitle"></strong><p id="routeStep"></p><button id="shortcut" hidden>Accès direct</button> <button id="forget">Effacer le trajet</button></div><p id="whereNext"></p><div id="shortcuts"><button id="leaveRoom">Revenir au couloir</button><button id="centerView">Recentrer la vue</button><button id="openPlan">Voir le plan</button><button id="schoolButton" aria-pressed="true">Masquer les élèves</button><button id="soundSwitch" aria-pressed="false">Son coupé</button><button id="homeGate">Retour au portail</button></div><div id="prefs"><button id="music" aria-pressed="false">♫ Musique coupée</button><button id="full">⛶ Plein écran</button><label>Volume <input type="range" min="0" max="100" value="60" id="loud"></label><button id="intro">Écran d’accueil</button></div><div id="fullHint" role="status"></div><p id="howTo"></p></dialog></main>
+<dialog id="guide" aria-labelledby="guideTitle"><div class="guideTop"><b>MES REPÈRES</b><button id="resume">Continuer</button></div><h2 id="guideTitle"></h2><canvas id="detailMap" width="528" height="288" aria-label="Plan de ta position"></canvas><button id="guideDay">Ma première journée</button><button id="guideBook">☆ Mon carnet de rentrée</button><label for="routePick"><b>Où veux-tu aller ?</b></label><select id="routePick"><option value="">Choisir un lieu…</option><option>Cour</option></select><label style="display:block;padding:7px"><input type="checkbox" id="useLift"> Passer par l’ascenseur</label><div id="routeCard" hidden><strong id="routeTitle"></strong><p id="routeStep"></p><button id="shortcut" hidden>Accès direct</button> <button id="forget">Effacer le trajet</button></div><p id="whereNext"></p><div id="shortcuts"><button id="leaveRoom">Revenir au couloir</button><button id="centerView">Recentrer la vue</button><button id="openPlan">Voir le plan</button><button id="schoolButton" aria-pressed="true">Masquer les élèves</button><button id="soundSwitch" aria-pressed="false">Son coupé</button><button id="homeGate">Retour au portail</button></div><div id="prefs"><button id="music" aria-pressed="false">♫ Musique coupée</button><button id="full">⛶ Plein écran</button><label>Volume <input type="range" min="0" max="100" value="60" id="loud"></label><button id="intro">Écran d’accueil</button></div><div id="fullHint" role="status"></div><p id="howTo"></p></dialog></main>
 <footer><button id="action" hidden></button><div id="stairs" hidden><button id="down"></button> <button id="up"></button></div><div><div id="place"></div><div id="note"></div></div>
 <div id="art" role="group" aria-label="Ambiance graphique"><button data-style="C" title="C · Bande dessinée" aria-label="C · Bande dessinée"><i></i>C · BD</button><button data-style="B" title="B · Lumière dorée" aria-label="B · Lumière dorée"><i></i>B · Doré</button></div><div><small id="help">Flèches ou glisser · Entrée pour passer · M monter, D descendre</small></div></footer>
 <dialog id="roomsDialog" aria-labelledby="roomsTitle"><div class="top"><h2 id="roomsTitle">Visiter une pièce</h2><button id="closeRooms">Fermer</button></div><p>Choisis un lieu pour y aller directement. Les lieux marqués d’une étoile ont un accès à confirmer. Pour revenir au départ, ouvre Mes repères puis Retour au portail.</p><div id="roomList"></div></dialog>
@@ -5019,7 +5026,7 @@ function drawPortrait(){
 function homeScreen(){
  stop();welcome.showModal();drawPortrait();draw()
 }
-ui('begin').onclick=()=>welcome.close()
+ui('begin').onclick=()=>{if(inDay){clearDayRoute();inDay=false}welcome.close()}
 welcome.onclose=()=>{stop();draw()}
 window.addEventListener('resize',()=>{if(welcome.open)drawPortrait()})
 ui('intro').onclick=()=>{guide.close();ui('begin').firstChild.textContent='Reprendre la visite ';homeScreen()}
@@ -5289,7 +5296,100 @@ function here(i){
  if(g==='Secrétariat'||g==='Direction')return touring&&view===ADMIN&&!selected&&adminLocation()===g
  return touring&&!crossing&&!flight&&(g==='Cour'?!view&&!selected&&x>1010&&x<1500&&y>465&&y<830:selected?.[4]===g&&!onHelix())
 }
+const dayKey='jeanne.journee.1'
+let inDay=false, dayRoute='', day={path:'',step:0}, daySaved=true
+try{
+ const d=JSON.parse(localStorage.getItem(dayKey))
+ if(d&&['14','01'].includes(d.path)&&Number.isInteger(d.step)&&d.step>=0&&d.step<=6)day=d
+}catch{daySaved=false}
+function saveDay(){
+ try{localStorage.setItem(dayKey,JSON.stringify(day));daySaved=true}catch{daySaved=false}
+}
+function agenda(){
+ return [
+ ['8 h 15',0,'La cour','Sam te propose un point de rendez-vous.','Sam te fait signe. « Si on se perd après le déjeuner, on se retrouve où ? »','Près des deux paniers','Sam sourit. « Marché conclu ! On se retrouve ici après le déjeuner. »','Sous le préau','« Bonne idée s’il pleut ! On pourra regarder la fresque ensemble. »'],
+ ['8 h 30',1,'Vie scolaire · CPE','Trouve le bureau du CPE au rez-de-chaussée.','Le CPE t’accueille. « Qu’aimerais-tu savoir avant ton premier cours ? »','Et si je me sens seule ?','« Viens me voir ou parle à un surveillant. On peut t’aider à faire connaissance avec des élèves. »','Et si je me perds ?','« Montre ton emploi du temps à un adulte. Il t’aidera à trouver la bonne salle. »'],
+ day.path==='14'?['9 h 00',4,'Musique · 14','Retrouve Noa au premier étage.','Noa te lance un défi. « Comment vas-tu reconnaître cette salle la prochaine fois ? »','Je retiens le piano','« Oui, regarde ses touches noires et blanches ! »','Je retiens le numéro 14','« Et juste à côté, il y a le CDI ! »']:['9 h 00',6,'Arts plastiques · 01','Rejoins Charlie près de l’ascenseur du rez-de-chaussée.','Charlie ouvre son carnet. « On dessine un détail de la salle ? »','Les portraits suspendus','« Je vais dessiner les fanions à côté ! »','Les tables en îlots','« Avec ces petits groupes, on peut dessiner ensemble. »'],
+ ['10 h 15',3,'Lecture · CDI','Retrouve Lou au premier étage.','Lou hésite devant les rayons. « Tu cherches quoi ? »','Une BD à lire','« Demandons un conseil au professeur documentaliste. »','Un livre sur les animaux','« On peut chercher du côté des documentaires ! »'],
+ ['12 h 00',9,'Déjeuner · Réfectoire','Ressors dans la cour et repère le perron arrondi.','Sam te garde une place. « Comment on reconnaît le réfectoire depuis la cour ? »','Avec son perron arrondi','« Exactement ! Maintenant, regarde ton prochain cours. »','Je confonds encore les bâtiments','« Cherche le perron arrondi côté cour. Il est devant l’entrée du réfectoire. »'],
+ ['13 h 30',5,'Sciences · 23','Rejoins Camille au deuxième étage.','Camille referme son cahier. « Tu saurais expliquer comment revenir ici ? »','Par les escaliers','« Oui ! Monte au deuxième étage, puis cherche la porte 23. »','Avec l’ascenseur','« Au rez-de-chaussée, il est à côté de la salle 01. Choisis ensuite le deuxième étage. »']
+ ]
+}
+function clearDayRoute(){
+ if(dayRoute&&destination===dayRoute){destination='';radarStamp=''}
+ dayRoute=''
+}
+function dayPage(title,line){
+ page(title,line)
+ ui('total').textContent=day.step+' / 6'
+ ui('bookBar').max=6;ui('bookBar').value=day.step
+ ui('bookBar').setAttribute('aria-label','Étapes de la journée')
+ ui('saving').textContent=daySaved?'Progression enregistrée sur cet appareil.':'Progression limitée à cette visite.'
+}
+function freeDay(){
+ clearDayRoute();inDay=false;enrolled=false;book.close()
+}
+function chooseDay(){
+ dayPage('Ma première journée','Tu es Jeanne. Quel atelier veux-tu essayer ce matin ? Les horaires sont imaginaires. Prends tout ton temps.')
+ for(const [id,title] of [['14','Musique avec Noa'],['01','Arts plastiques avec Charlie']]){
+  bookButton(title,()=>{day={path:id,step:0};saveDay();schedule()})
+ }
+ bookButton(day.path?'Garder ma journée':'Visite libre',day.path?schedule:freeDay)
+}
+function schedule(){
+ const done=day.step===6
+ dayPage(done?'Bravo, Jeanne !':'Mon emploi du temps',done?'Tu as terminé ta première journée ! Tu peux maintenant explorer le collège ou essayer l’autre atelier.':'Horaires fictifs · Ouvre la ligne en jaune pour jouer. Les étapes se font dans l’ordre, sans chrono.')
+ agenda().forEach(([time,k,title,,prompt],i)=>{
+  const b=bookButton((i<day.step?'✓ ':'')+time+' · '+title,()=>{
+   if(i===day.step)return dayTask()
+   dayPage(title,i<day.step?prompt:agenda()[i][3]);bookButton('Mon emploi du temps',schedule)
+  })
+  if(i<day.step)b.className='earned'
+  else if(i>day.step)b.className='later'
+  else{const tag=document.createElement('small');tag.textContent=here(k)?'Sur place':'À toi';b.append(tag)}
+ })
+ bookButton(done?'Rejouer avec un atelier au choix':'Changer d’atelier et recommencer…',chooseDay)
+ bookButton('Visite libre',freeDay)
+}
+function dayTask(){
+ const [time,k,title,hint,prompt,a,reply,b,second]=agenda()[day.step]
+ const goal=visits[k][0]
+ if(!here(k)){
+  dayPage(time+' · '+title,hint+' Sur place, touche « Rencontre ».')
+  bookButton('Afficher le trajet',()=>{dayRoute=destination=goal;radarStamp='';book.close();ui('locator').click()})
+  bookButton('Je cherche sans aide',()=>{destination=dayRoute=radarStamp='';book.close()})
+ }else{
+  dayPage(time+' · '+title,prompt)
+  for(const [label,response] of [[a,reply],[b,second]])bookButton(label,()=>{
+   day.step++;clearDayRoute();saveDay()
+   dayPage('✓ '+title,response)
+   if(day.step<6)bookButton('Suite · '+agenda()[day.step][2],dayTask)
+   bookButton(day.step===6?'Voir mon bilan':'Mon emploi du temps',schedule)
+  })
+ }
+ bookButton('Mon emploi du temps',schedule)
+}
+function openDay(local=false){
+ if(!inDay&&bookRoute===destination){destination='';radarStamp=''}
+ inDay=true;enrolled=false;stop()
+ if(welcome.open)welcome.close()
+ if(guide.open)guide.close()
+ if(!day.path)chooseDay()
+ else if(local&&day.step<6)dayTask()
+ else schedule()
+ book.showModal()
+}
+ui('startDay').onclick=ui('guideDay').onclick=()=>openDay()
+
 function syncBook(){
+ if(inDay){
+  const btn=ui('openBook')
+  btn.hidden=!!(flight||crossing||!touring)||atLift()
+  const k=[0,1,day.path==='14'?4:6,3,9,5][day.step]
+  const label=!day.path?'Choisir mon atelier':day.step===6?'★ Bilan':here(k)?'✦ Rencontre':'Journée '+(day.step+1)+'/6'
+  if(btn.textContent!==label)btn.textContent=label
+  return
+ }
  const btn=ui('openBook'),at=visits.findIndex((v,i)=>!stamps.has(v[0])&&here(i))
  btn.hidden=!enrolled||!!(flight||crossing||!touring)||atLift()
  const label=at>=0?'★ Question':('Carnet '+stamps.size+'/'+visits.length)
@@ -5345,13 +5445,15 @@ function detail(i){
  bookButton('Toutes les étapes',contents)
 }
 function showBook(local=false){
+ if(inDay){clearDayRoute();inDay=false}
+ ui('bookBar').setAttribute('aria-label','Étoiles du carnet')
  enrolled=true;stop();if(welcome.open)welcome.close();if(guide.open)guide.close()
  const at=visits.findIndex((v,i)=>here(i)&&!stamps.has(v[0]))
  if(local&&at>=0)detail(at);else contents()
  book.showModal();book.scrollTop=0
 }
 ui('startBook').onclick=ui('guideBook').onclick=()=>showBook()
-ui('openBook').onclick=()=>showBook(true)
+ui('openBook').onclick=()=>inDay?openDay(true):showBook(true)
 ui('leaveBook').onclick=()=>book.close()
 book.onclose=()=>{stop();draw()}
 
