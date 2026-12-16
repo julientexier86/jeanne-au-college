@@ -656,7 +656,8 @@ function hitsUlis(x,y){
 outfit(namedRoom('14'),'musique',0xe4ddc6,({add,chair,teach})=>{
  add('piano',83,10,16,8,0x292a38);teach(84,23)
  for(let i=0;i<11;i++)chair(5+i*8,3,0xf6c02f,-1)
- for(let i=0;i<9;i++)chair(4+i*8,20+Math.sin(i*Math.PI/8)*19,0xffcb37)
+ for(let i=0;i<9;i++)if(i!==4)chair(4+i*8,20+Math.sin(i*Math.PI/8)*19,0xffcb37)
+ chair(89,42,0xffcb37)
  for(let i=0;i<5;i++)chair(3,28+9*i,0xfbbf39)
  for(let i=0;i<4;i++)chair(68+i*9,66,0xeab536)
 })
@@ -670,9 +671,9 @@ for(const [n,c,wood] of [['12',0xced1ca,0xd79c49],['16',0xaabdc6,0xe0b05a],['26'
 }
 outfit(namedRoom('22'),'svt',0x355999,({add,chair,bank,teach})=>{
  bank(1,2,85,6);bank(1,12,6,40);teach(9,62)
- for(const x of [14,56])for(const y of [16,40]){
-  add('island',x,y,17,12,0xf1eddd)
-  for(const d of [1,10])for(const o of [-1,1])chair(x+d,y+(o>0?12:-5),0x92d533,o)
+ for(const x of [14,56])for(const y of [15,44]){
+  add('island',x,y,17,10.5,0xf1eddd)
+  for(const d of [1,10])for(const o of [-1,1])chair(x+d,y+(o>0?10.5:-5),0x92d533,o)
  }
  add('balls',69,64,16,11);add('skeleton',1,69,5,6)
 })
@@ -689,7 +690,7 @@ outfit(namedRoom('CDI'),'cdi',0xe3dcca,({shelf,desk,chair,add,teach})=>{
  for(const x of [7,24,41,58,77])shelf(x,10,6,46)
  for(const x of [8,31,54,77])shelf(x,66,19,5)
  shelf(134,40,6,32);shelf(2,89,6,48);shelf(16,138,36,6)
- for(const x of [20,47,85,110])for(const y of [91,114]){
+ for(const x of [20,47,85,110])for(const y of [88,116]){
  desk(x,y,16,9);chair(x+2,y-5,0xd98645,-1);chair(x+8,y+9,0xda9249)
  }
  teach(108,136)
@@ -698,16 +699,16 @@ outfit(namedRoom('CDI'),'cdi',0xe3dcca,({shelf,desk,chair,add,teach})=>{
 })
 outfit(workshop,'arts',0xd1ceba,({desk,chair,shelf,add,w,h})=>{
  shelf(1,54,6,h-62);shelf(w-7,42,6,55)
- for(const x of [15,65])for(const y of [44,70,96]){
- add('art',x,y,19,11,0xdfb57b)
- for(const o of [-1,1])for(const i of [2,12])chair(x+i,y+(o>0?11:-5),0xe5a34e,o)
+ for(const x of [15,65])for(const y of [43,70,97]){
+ add('art',x,y,19,8.5,0xdfb57b)
+ for(const o of [-1,1])for(const i of [2,12])chair(x+i,y+(o>0?8.5:-5),0xe5a34e,o)
  }
 })
 const like16={
- '02':[21,39,55], '03':[13,49,68,87,117], '08':[23,43,65,84,103],
- '10':[5,22,49], '11':[6,23,54], '13':[7,42],
- '15':[5,23,54], '17':[5,23,54], '18':[5,23,56],
- '20':[7,26,57,76], '21':[7,26,56,75], '24':[6,27,67,88], '25':[7,42]
+ '02':[17,39,61], '03':[13,47,68,89,117], '08':[21,42,63,84,105],
+ '10':[5,26,49], '11':[6,27,54], '13':[7,42],
+ '15':[5,26,54], '17':[5,26,54], '18':[5,26,56],
+ '20':[5,26,57,78], '21':[5,26,55,76], '24':[6,27,67,88], '25':[7,42]
 }
 const reference16=furnished.get(namedRoom('16'))
 const seat16=reference16.items.find(i=>i.k==='chair').c
