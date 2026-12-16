@@ -914,7 +914,7 @@ function adminPlan(){
   const [u,v,w,h]=deputyPose(deputy.x,deputy.y+60)
   facade(deputy.x,deputy.y,0,()=>{
    ctx.save();ctx.scale(w<0?-1:1,1)
-   ctx.drawImage(adjointImage,Math.min(u,u+w)*1254,v*1254,312,h*1254,-156*30.5/(h*1254),-30.5,312*30.5/(h*1254),30.5)
+   ctx.drawImage(adjointImage,Math.min(u,u+w)*1254,v*1254,312,h*1254,-156*staffHeight(deputy)/(h*1254),-staffHeight(deputy),312*staffHeight(deputy)/(h*1254),staffHeight(deputy))
    ctx.restore()
   })
  }
@@ -1541,6 +1541,21 @@ function poseClara(angle,moving){
 }
 // Même hauteur de référence de la cour aux bureaux (porte de 31 unités).
 const jeanneHeight=22.04
+// Échelles illustrées, relatives à Jeanne. Le chignon et la casquette sont inclus.
+const stature=metres=>jeanneHeight*metres/1.45
+const pupilScale=[1.43,1.52,1.40,1.48,1.46].map((h,i)=>stature(h)/[28.21,28.21,30.55,28.21,28.7][i])
+const staffHeight=n=>stature(n===cpe?1.78:1.82)
+const dogScale=jeanneHeight*.48/12.34
+const seatedScale=[stature(1.65)*.85/25.75,stature(1.75)*.85/25.70]
+function fitSeat(V,start,x,y,row){
+ const k=seatedScale[row]
+ for(let i=start;i<V.length;i+=8){
+  const j=V[i+6]===-5?i+3:i
+  V[j]=x+(V[j]-x)*k;V[j+1]=y+(V[j+1]-y)*k
+  // Conserver les pieds au sol et les mains à hauteur de table.
+  V[j+2]=V[j+2]*k+Math.max(0,1-Math.abs(V[j+2]-12)/5)*(1-k)*10
+ }
+}
 const lowFurniture=new Set(['art','chair','table','bank','basin','computer','island','laptop','low','office','pouf','sink','sofa','teach','teacher'])
 function heroPose(angle){
  const [index,flip]=poseClara(angle+(walkAmount||posed||reduced.matches?0:gaze15),posed||walkAmount||crossing)
@@ -1690,7 +1705,9 @@ function schoolStep(n,dt){
  if(!paused&&left<.01){n.dir*=-1;n.delay=2.7+n.id*.47}
 }
 function schoolModel(out,n,time){
- const [topColor,jeans,hair,skin,bag]=uniformsKids[n.id],scale=[.99,1.025,.96,1,.97][n.id]
+ const teacher=n.activity==='conduct'
+ const [topColor,jeans,hair,skin,bag]=teacher?[0x226665,0x263454,0x562938,0xe29b68,0xffbd51]:uniformsKids[n.id]
+ const scale=teacher?stature(1.71)/30.65:pupilScale[n.id]
  const act=n.activity,shirt=n.color||topColor,seated=act==='read'||act==='sit'||act==='eat'
  const cycle=time%4.8,shoot=act==='basket'?Math.max(0,Math.min(1,cycle/.58,(2.25-cycle)/.65)):0
  const talk=act==='chat'||act==='listen'||act==='sit'
@@ -1719,12 +1736,18 @@ function schoolModel(out,n,time){
   }
  }
  oval(0,0,.15,4.4,5.3,.09,view?0xa89885:0x937f72,8,2)
- const z=(seated?11.2:15)+bounce
+ const z=(seated?3.5+7.7/scale:teacher?18.5:15)+bounce
  block(0,0,z,2.1,3.55,3.65,shirt)
  oval(0,0,z+3.54,2.18,2.64,.52,0xffefcf,8,3)
  block(2.14,0,z-.2,.09,1.08,1.08,bag)
  block(2.25,0,z-.15,.05,.22,.71,0xfff2d1)
  block(2.25,0,z-.15,.05,.71,.22,0xfff2d1)
+ if(teacher){
+  block(2.26,0,z+.45,.15,1.26,3.8,0xffefcf)
+  block(2.5,0,z+3.1,.33,3.12,.54,0xe56449)
+  block(2.56,-1.7,z+1.6,.27,.54,1.74,0xe56449)
+  block(0,0,z-3.5,2.25,3.6,.4,jeans)
+ }else{
  block(-4.58,0,z+2,.16,1.18,.54,0xffdf94)
  block(0,0,z-3.5,2.15,3.6,.33,jeans)
  block(-3.23,0,z,1.25,3.17,3.85,bag)
@@ -1735,6 +1758,7 @@ function schoolModel(out,n,time){
   block(2.39,side*2.71,z+.04,.08,.42,.27,0xffda8c)
   block(-.12,side*2.71,z+3.55,2.29,.43,.32,bag)
  }
+ }
  for(const s of [-1,1]){
   const swing=beat*s,lift=Math.max(0,-s*Math.cos(n.phase))*n.walk*1.65
   const foot=seated?3.9:3.55*swing,knee=seated?4.6:foot*.48+lift*.95
@@ -1744,9 +1768,19 @@ function schoolModel(out,n,time){
   block(foot+.72,s*1.93,.48+lift,2.32,1.55,.37,0xfff2d6)
   block(foot+2.55,s*1.93,1.33+lift,.6,1.47,.52,0xffeed9)
   block(foot,s*1.93,3.2+lift,1.61,1.62,.47,0x527098)
-  block(2.16,s*2.72,z+.97,.23,.44,2.83,bag)
-  if(seated||act==='basket'||talk){
+  if(!teacher)block(2.16,s*2.72,z+.97,.23,.44,2.83,bag)
+  if(teacher||seated||act==='basket'||talk){
    let hand=3.7,alt=z-3.5,elbow=z-1.6
+   if(teacher){
+    const pulse=.5+.5*Math.sin(3.14*time)
+    hand=4.2;alt=z+(s>0?pulse*3-1:-2)
+    if(s>0)limb(hand,4.3,alt,hand+3,4.3,alt+3+pulse*2,.14,0xffefc9)
+    else{
+     block(4.1,-3.7,alt,.45,2,2.55,0x243b62)
+     block(4.6,-3.7,alt,.1,1.72,2.25,0xffefca)
+     for(let j=0;j<5;j++)block(4.75,-3.7,alt+.32*j,.06,1.44,.05,jeans)
+    }
+   }
    if(act==='read'){hand=5;alt=z+1+.21*Math.sin(time*2);elbow=z-1}
    if(act==='eat'){const bite=s>0?Math.max(0,Math.sin(time*1.36+n.id))**3:0;alt=z+.7+4.1*bite;hand=6-2*bite;elbow=z+.15}
    if(act==='basket'){hand=4.2;alt=z+1+7*shoot;elbow=z-.2+4.2*shoot}
@@ -1810,10 +1844,22 @@ function schoolModel(out,n,time){
  for(let j=-2;j<=2;j++)oval(2.55-Math.abs(j)*.42,j*1.72,z+10.66-j*.28,1.95,1.73,1.7,hair)
  if(n.id===2)oval(-2,0,z+13,2.55,2.8,2.55,hair)
  if(n.id===4){oval(0,0,z+11,4.85,5,2.7,bag);block(4,0,z+9.47,2.65,3.65,.34,bag)}
+ if(teacher){
+  for(const s of [-1,1]){
+   for(const j of [-1,1]){
+    block(4.39,s*1.67,z+6.85+j*1.14,.12,1.36,.1,jeans)
+    block(4.39,s*1.67+j*1.28,z+6.85,.12,.1,1.14,jeans)
+   }
+   oval(.46,s*4.44,z+5.68,.37,.37,.58,bag)
+  }
+  block(4.4,0,z+7,.14,.5,.13,jeans)
+  oval(-4,0,z+10,2.6,2.88,2.7,hair)
+ }
  const glance=reduced.matches?0:(n.look||0)+.075*(1-warm)*Math.sin(time+n.id)
  const pitchHead=.13*nod+.027*beat+(act==='read'?.32:talk?.08*gesture:act==='basket'?-.27*shoot:0)
  const c=Math.cos(n.facing)*scale,s=Math.sin(n.facing)*scale,C=Math.cos(n.facing+glance)*scale,S=Math.sin(n.facing+glance)*scale
  for(let i=start;i<out.length;i+=8){
+  if(i>=head&&teacher){out[i]*=.85;out[i+1]*=.85;out[i+2]=z+3.6+(out[i+2]-z-3.6)*.85}
   if(i>=head&&pitchHead){
    const f=out[i],h=out[i+2]-z-3.6
    out[i]=f*Math.cos(pitchHead)+h*Math.sin(pitchHead)
@@ -1844,7 +1890,13 @@ const yardLife=[
  figurant(2,1324,588,.42,'chat',0x278e79),
  figurant(4,1343,595,3.54,'listen',0xdf763c)]
 const lunchLife=[figurant(3,814,791,Math.PI,'eat',0x5979ad),figurant(1,794,791,0,'eat',0xb95446),figurant(0,849,831,0,'eat',0x218b90)]
+const musicTeacher=figurant(1,318,158,2.08,'conduct',0x206966)
+const musicNoa=figurant(3,290,186,1.82,'chat',0x3672bd)
 function extras15(){
+ if(selected===musicRoom&&!flight&&!crossing){
+  for(const n of [musicTeacher,musicNoa])n.facing=Math.atan2(y-n.y,x-n.x)
+  return schoolVisible?[musicTeacher,musicNoa]:[musicTeacher]
+ }
  if(!schoolVisible||flight||crossing)return null
  if(selected===diningRoom)return lunchLife
  if(selected?.[4]==='CDI'){
@@ -2044,7 +2096,7 @@ function initCamera(){
   if(pass>1.5){vec2 s=world.xy+world.z*mix(vec2(.56,-.45),vec2(1.5,-.88),styleB);gl_Position=vec4((s-vec2(900.,610.))/1024.,.95-world.z/150.,1.);return;}
   if(pass>.5){gl_Position=vec4(point.xy,0.,1.);return;}
   if(uv.x < -4.5){
-   world=tint+vec3(0.,0.,.10*sin(breeze*.81+uv.y))+vec3(vec2(-axes.y,axes.x)*(point.x-.5)*8.95,point.z*9.15);
+   world=tint+vec3(0.,0.,.10*sin(breeze*.81+uv.y))+vec3(vec2(-axes.y,axes.x)*(point.x-.5)*8.95,point.z*9.15)*(uv.y<.5?${seatedScale[0]}:${seatedScale[1]});
   }else if(uv.x < -3.5){
    world=vec3(deputy.xy+vec2(-axes.y,axes.x)*(point.x-.5)*deputy.z,point.z*deputy.w);
   }else if(uv.x < -1.5){
@@ -2110,7 +2162,7 @@ function initCamera(){
     q.y+=stand*mix(.52,-1.23-1.6*foot,rear)+foot*gait*.88*cos(phase);
     q.z+=stand*rear*(1.-foot)*1.61+foot*gait*.77*max(0.,-sin(phase));
    }else q.y*=1.+.31*stand;
-   world=vec3(dog.xy+r*q.x+f*q.y,q.z);
+   q*=${dogScale};world=vec3(dog.xy+r*q.x+f*q.y,q.z);
   }
   if(uv.y < -9.){
    float t=-uv.y-10.;
@@ -2686,6 +2738,16 @@ function prepareLite(){
  atlas=document.createElement('canvas');atlas.width=512;atlas.height=4096
 }
 let dogLite=null
+const liteActors=new WeakMap()
+function pixelsActor(img){
+ if(!img.naturalWidth)return null
+ if(!liteActors.has(img)){
+  const c=document.createElement('canvas'),p=c.getContext('2d')
+  c.width=img.naturalWidth;c.height=img.naturalHeight;p.drawImage(img,0,0)
+  liteActors.set(img,new Uint32Array(p.getImageData(0,0,c.width,c.height).data.buffer))
+ }
+ return liteActors.get(img)
+}
 function drawDogLite(raster){
  const {rest,buf}=dogLite,c=Math.cos(aska.a),s=Math.sin(aska.a),h=easeStep(aska.rise)
  for(let i=0;i<rest.length;i+=8){
@@ -2701,7 +2763,7 @@ function drawDogLite(raster){
    v+=h*(rear?-1.23-1.6*foot:.52)+foot*aska.gait*.88*Math.cos(phase)
    z+=(rear?h*(1-foot)*1.61:0)+foot*aska.gait*.77*Math.max(0,-Math.sin(phase))
   }
-  buf[i]=aska.x-s*u+c*v;buf[i+1]=aska.y+c*u+s*v;buf[i+2]=z
+  buf[i]=aska.x+dogScale*(-s*u+c*v);buf[i+1]=aska.y+dogScale*(c*u+s*v);buf[i+2]=z*dogScale
  }
  raster(buf)
 }
@@ -2788,6 +2850,40 @@ function drawLite(a,b,z,heading,tilt,focal,visible,bodyX,bodyY,groundZ,hero,isSt
   else {cacheLite.out.set(out);cacheLite.depth.set(depth)}
   cacheLite.stamp=stamp
  }
+ // Même atlas et même profondeur que le décor, y compris derrière le bureau.
+ function actor(img,X,Y,Z,w,h,[u,v,du,dv]){
+  const front=(X-a)*co+(Y-b)*si,side=(Y-b)*co-(X-a)*si
+  if(front<=near||Math.abs(side)>front*W/F+w)return
+  const pix=pixelsActor(img)
+  if(!pix)return
+  for(let j=0;j<H;j++){
+   const t=(H*.5-j)/F,q=(ct-st*t)/front
+   if(q<=0||q>1/near)continue
+   const f=(z+(st+ct*t)/q-Z)/h
+   if(f<0||f>=1)continue
+   const left=W*.5+F*q*(side-w*.5),span=F*q*w
+   const row=Math.floor((v+dv*(1-f))*img.naturalHeight)*img.naturalWidth
+   for(let i=Math.max(0,Math.ceil(left));i<Math.min(W,left+span);i++){
+    const k=j*W+i
+    if(q<depth[k])continue
+    const p=pix[row+Math.floor((u+du*(i-left)/span)*img.naturalWidth)]
+    if((p>>>24)>110){out[k]=p|0xff000000;depth[k]=q}
+   }
+  }
+ }
+ if(!isStair){
+  const office=view===ADMIN&&!selected,inCpe=selected?.[4]==='CPE'
+  if(office||inCpe){
+   const n=inCpe?cpe:deputy,pose=deputyPose(a,b,n),h=staffHeight(n)
+   actor(inCpe?cpeImage:adjointImage,n.x,n.y,0,h*Math.abs(pose[2])/pose[3],h,pose)
+  }
+  if(office||selected?.[4]==='Surveillants'){
+   const r=office?0:1,k=seatedScale[r],X=office?329+.6*k:selected[0]+14-.2*k,Y=office?313:selected[1]+32.5
+   const angle=Math.atan2(b-Y,a-X)-(office?0:-1.951),d=Math.cos(angle)
+   const col=d>.94?0:d>.45?1:d>-.51?2:3,flip=Math.sin(angle)<0&&col>0&&col<3
+   actor(facesImage,X,Y,(office?16.6:16.55)*k+(office?.8:.9)*(1-k),8.95*k,9.15*k,[(col+Number(flip))/4,r/2,flip?-.25:.25,.5])
+  }
+ }
  if(dogLite)drawDogLite(raster)
  drawClass([a,b,z,heading,tilt,focal],raster)
  pen.putImageData(pixelsLite,0,0)
@@ -2812,7 +2908,7 @@ function drawLite(a,b,z,heading,tilt,focal,visible,bodyX,bodyY,groundZ,hero,isSt
   if(Math.abs(feet[0]-feet[1])>1)contactShadow(feet[1],2.65,2.1,.54)
   pen.translate(W*.5,top);pen.scale(flip?-1:1,1)
   pen.drawImage(claraAtlas,sx,sy,sw,sh,-w/2,0,w,h);pen.restore()
-  if(selected){
+  if(selected||view===ADMIN){
    // Les tables proches occultent les jambes comme dans le rendu WebGL.
    const x0=Math.max(0,Math.floor((W-w)*.5)),x1=Math.min(W,Math.ceil((W+w)*.5))
    for(let j=Math.max(0,Math.floor(top));j<Math.min(H,top+h);j++){
@@ -3318,7 +3414,7 @@ function buildScene(isStair,capture=false){
    box(508,294.6,12,1,12,2.25,0x20345a)
    sign(514,295.68,12.12,11.9,2,'Principal adjoint',1)
   }
-  const skin=0xe6a57b,hair=0x472934,cream=0xffeed6
+  const sittingStart=vertices.length,skin=0xe6a57b,hair=0x472934,cream=0xffeed6
   const part=(x,y,z,rx,ry,rz,c)=>ellipsoid(vertices,329+x,313+y,z,rx,ry,rz,c,12,7)
   part(0,0,12.6,3.3,4.4,5.9,cream)
   part(.5,0,17,1.7,1.6,2,skin)
@@ -3334,6 +3430,7 @@ function buildScene(isStair,capture=false){
    part(8.7,d*4,13,1.1,1.53,1.31,0xe8cda9)
    for(let i=arms+7;i<vertices.length;i+=8)vertices[i]=81
   }
+  fitSeat(vertices,sittingStart,329,313,0)
  }
  function entrance(){
   const silver=0xcbc1b6, blue=0x146fae
@@ -4279,7 +4376,7 @@ function buildScene(isStair,capture=false){
   oval3(16,38,17.6,1.4,1.45,1.75,skin)
   for(const d of [-1,1])oval3(16+d*3.55,34,11.7,1.2,.65,1.03,0x303f54)
   pose(start,-1.45)
-  seatedFace(vertices,a+13.8,b+32.5,16.55,1)
+  seatedFace(vertices,a+13.8,b+32.5,16.55,1);fitSeat(vertices,start,a+14,b+32.5,1)
  }
  function shelterDoor(a,mid,side,active){
   const dir=side?-1:1, frame=0x9ca5a6
@@ -5154,6 +5251,7 @@ function renderEyes(){
  let visible=!welcome.open&&follow&&claraReady&&!onHelix()
  let focal=officeItems(selected)||view===ADMIN?Math.max(width*.455,height*.54):Math.max(width*.53,height*.61)
  if(onHelix()||selected?.[4]==='CDI'&&x>=195)focal=height*.59
+ if(selected===musicRoom&&width<height&&!follow)focal=Math.min(focal,width*.85)
  if(inCpe&&!follow)focal=Math.min(focal,height*.9)
  if(view===ADMIN&&!follow&&(deputy.portrait||location.hash==='#adjoint-marche'&&Math.hypot(x-558,y-343)<5))focal=Math.min(focal,height*.87)
  if(!view&&!selected&&!isStair)focal=Math.min(focal,height*.76)
@@ -5239,8 +5337,8 @@ function renderEyes(){
   gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,texture);gl.activeTexture(gl.TEXTURE0)
  }
  const sway=reduced.matches?0:Math.min(1,npc.pace)*.43*Math.abs(Math.sin(npc.phase))+.105*Math.sin(performance.now()*.0027)
- const npcHeight=texture&&(inCpe||view===ADMIN&&!selected)?30.5+sway:0
- gl.uniform4f(uniform('deputy'),npc.x,npc.y,(npcHeight?30.5:0)*Math.abs(pose[2])/pose[3],npcHeight)
+ const npcHeight=texture&&(inCpe||view===ADMIN&&!selected)?staffHeight(npc)+sway:0
+ gl.uniform4f(uniform('deputy'),npc.x,npc.y,(npcHeight?staffHeight(npc):0)*Math.abs(pose[2])/pose[3],npcHeight)
  gl.uniform4f(uniform('deputyUV'),...pose)
  gl.uniform1f(uniform('liftDoor'),opening)
  gl.uniform1f(uniform('greeting'),reduced.matches?0:npc.nod||0)
@@ -5497,7 +5595,7 @@ function enterRoom(room){
  if(room===diningRoom){x=876;y=696;aim(Math.PI)}
  if(room===pavilion){x=402;y=1197;aim(Math.PI/2)}
  pitch=room===diningRoom?-.22:-.08
- if(furnished.has(room)){pitch=-.22;if(room[4]==='16')aim(yaw+.24);if(room===workshop)aim(-2.16);if(room[4]==='14')aim(-1.28);if(room===ulis){aim(2.18);pitch=-.19};if(room[4]==='CDI')aim(-1.63)}
+ if(furnished.has(room)){pitch=-.22;if(room[4]==='16')aim(yaw+.24);if(room===workshop)aim(-2.16);if(room===musicRoom)aim(-1.39);if(room===ulis){aim(2.18);pitch=-.19};if(room[4]==='CDI')aim(-1.63)}
  if(room[4]===tech)aim(-.31)
  if(room[4]==='Salle Germain Brillant')aim(x<600?-.59:Math.PI+.59)
  if(room[4]==='Surveillants'){x=room[0]+15;y=room[1]+4;aim(Math.PI/2);pitch=-.11}
@@ -5618,7 +5716,7 @@ function tour(){
    const [u,v,w,h]=deputyPose(cpe.x,cpe.y+60,cpe)
    facade(cpe.x,cpe.y,0,()=>{
     ctx.save();ctx.scale(w<0?-1:1,1)
-    ctx.drawImage(cpeImage,Math.min(u,u+w)*1254,v*1254,300,h*1254,-11,-30.5,22,30.5)
+    ctx.drawImage(cpeImage,Math.min(u,u+w)*1254,v*1254,300,h*1254,-150*staffHeight(cpe)/(h*1254),-staffHeight(cpe),300*staffHeight(cpe)/(h*1254),staffHeight(cpe))
     ctx.restore()
    })
   }
@@ -5919,12 +6017,14 @@ const peers=[
  'Et si je préfère éviter les escaliers ?','Ouvre « Mes repères » et choisis le trajet par l’ascenseur. Au rez-de-chaussée, sa porte est près de la salle 01.','23 · Sciences','Découvrir les sciences']
 ]
 const situations={
+ music:['Je ne sais pas lire une partition.','On peut commencer à l’oreille. Je joue un rythme et tu le reprends en frappant dans tes mains.','Et si je perds le rythme ?','Écoute tes camarades et rejoins-les sur le prochain temps.'],
  cpe:['Un camarade est souvent mis à l’écart…','Tu peux lui proposer de rester avec toi. Si cela se répète, parle à un adulte, même si tu as seulement été témoin.','Je ne veux pas en parler devant les autres.','Tu peux me dire « Est-ce qu’on peut parler au calme ? » On cherchera ensemble un moment et un endroit où tu te sens bien.'],
  aide:['J’ai oublié mon sac après un cours.','On va reprendre ton trajet. Quelle est la dernière salle où tu te souviens de l’avoir ouvert ?','La sonnerie vient de retentir…','Préviens ton professeur ou un surveillant. Explique où tu penses avoir laissé ton sac pour qu’on puisse t’aider.'],
  sec:['J’ai un formulaire à rendre.','Regarde son titre avec moi. Une inscription, un mot d’absence et une demande de rendez-vous ne vont pas forcément à la même personne.','Je ne sais pas à qui il est destiné.','Tu peux me demander « À qui dois-je remettre ce document ? » Je te dirai où aller. Tu peux garder les détails personnels pour la personne concernée.'],
  adj:['Deux salles sont indiquées pour mon cours.','Vérifie le jour, l’heure et le groupe. Parfois, deux groupes ont cours au même moment dans des salles différentes.','Je ne connais pas mon groupe.','Demande à ton professeur ou à la vie scolaire de vérifier avec toi. Indique ta classe et le cours que tu cherches.']
 }
 const peopleTalk={
+ music:['La professeure de musique','Bienvenue en salle 14, Jeanne ! Tu veux essayer un rythme ?','Ensemble, on apprend à écouter, à chanter et à jouer en groupe.','On essaie ?','Frappe deux fois dans tes mains, attends un temps, puis frappe une dernière fois. À ton tour !'],
  cpe:['Le CPE','Tu viens d’arriver en sixième ? Bienvenue, Jeanne ! Tu peux venir me voir si quelque chose te préoccupe.',
  'Je suis le conseiller principal d’éducation. Avec les surveillants, je veille à ce que chacun trouve sa place au collège. Tu peux aussi venir me parler en tête-à-tête.',
  'Et si je me sens seule à la récré ?','Viens me voir ou parle à un surveillant dans la cour. Dis-nous ce qui se passe. On pourra réfléchir ensemble à ce qui t’aiderait, par exemple te présenter à d’autres élèves.'],
@@ -5942,6 +6042,10 @@ function availableStaff(){
  if(!touring||crossing||flight)return ''
  if(selected?.[4]==='CPE')return 'cpe'
  if(selected?.[4]==='Surveillants')return 'aide'
+ if(selected===musicRoom){
+  if(schoolVisible&&Math.hypot(x-musicNoa.x,y-musicNoa.y)<15){helper=musicNoa;return 'peer'}
+  return 'music'
+ }
  if(schoolFriend())return 'peer'
  if(view!==ADMIN||selected)return ''
  if(adminLocation()==='Secrétariat')return 'sec'
@@ -6069,7 +6173,8 @@ speak.onclick=()=>{
  stop()
  if(id!=='peer')discover15(id)
  const peer=id==='peer'
- const [title,hello,role,question,answer,place,invite]=peer?peers[helper.id]:peopleTalk[id]
+ const musicPeer=peer&&selected===musicRoom&&helper===musicNoa
+ const [title,hello,role,question,answer,place,invite]=musicPeer?['Noa','Tu es en salle 14 ! Tu vois quel instrument se cache près du bureau ?',peers[3][2],'Comment retrouver cette salle ?','Monte au premier étage et repère les grilles du CDI. La salle de musique est juste à côté.','14',stamps.has('14')?'Voir mon carnet':'Essayer le défi']:peer?peers[helper.id]:peopleTalk[id]
  ui('speaker').textContent=title
  const back=['Une autre question',()=>menu(hello)]
  function route(goal){
@@ -6083,7 +6188,7 @@ speak.onclick=()=>{
    [question,()=>showTalk(answer,[back])],
    [peer?'Tu peux me guider ?':'Pouvez-vous me guider ?',()=>showTalk('Bien sûr ! Où veux-tu aller ?',[['Au CDI',()=>route('CDI')],['À l’infirmerie',()=>route('Infirmerie')],['Dans la cour',()=>route('Cour')],back])]
   ]
-  if(peer)choices.push([invite,()=>route(place)])
+  if(musicPeer)choices.push([invite,()=>{chat.close();showBook(true)}]);else if(peer)choices.push([invite,()=>route(place)])
   else{
    const [ask,reply,again,detail]=situations[id]
    choices.push([ask,()=>showTalk(reply,[[again,()=>showTalk(detail,[back])],back])])
@@ -6290,7 +6395,7 @@ function refreshTalk(){
  if(speak.dataset.person===id&&id!=='peer')return
  speak.dataset.person=id;speak.hidden=!id
  if(id==='peer'){const label='Parler à '+peers[helper.id][0];if(speak.textContent!==label)speak.textContent=label;return}
- if(id)speak.textContent=({cpe:'Parler au CPE',aide:'Parler au surveillant',sec:'Parler à la secrétaire',adj:'Parler au principal adjoint'})[id]
+ if(id)speak.textContent=({music:'Parler à la prof de musique',cpe:'Parler au CPE',aide:'Parler au surveillant',sec:'Parler à la secrétaire',adj:'Parler au principal adjoint'})[id]
 }
 
 let previousCamera=true,radarStamp=''
@@ -6524,6 +6629,7 @@ function walkable(a,b,cameraOnly=false){
  }
  if(selected){
   const [u,v,w,h]=selected
+  if(selected===musicRoom&&!cameraOnly&&[musicTeacher,...(schoolVisible?[musicNoa]:[])].some(n=>Math.hypot(n.x-a,n.y-b)<5.4))return false
   if(selected===ulis)return roomContains(ulis,a,b)&&!hitsUlis(a,b)
   if(furnished.get(selected)?.items.some(t=>(!cameraOnly||!lowFurniture.has(t.k))&&a>=t.x-.12&&a<=t.x+t.l+.12&&b>=t.y-.12&&b<=t.y+t.d+.12))return false
   if(selected[4]==='01')return inside(a,b,[u+1,v+1,w-2,h-2])&&!partitions01.some(([p,q,r,t])=>inside(a,b,[p-1,q-1,r+2,t+2]))
@@ -6736,7 +6842,7 @@ function animate(now){
   for(const n of classHere())schoolStep(n,seconds)
   if(now-kidsLast>(pref15.light15?100:55)&&!keys.size&&!joyX&&!joyY&&Math.hypot(dx,dy)<6&&classHere().some(n=>Math.hypot(x-n.x,y-n.y)<(view?245:520))){kidsLast=now;draw()}
  }
- if(first&&selected&&schoolVisible&&!guide.open&&!directory.open&&!reduced.matches&&now-kidsLast>(pref15.light15?110:66)&&(selected===diningRoom||selected[4]==='CDI')&&!keys.size&&!joyX&&!joyY){kidsLast=now;draw()}
+ if(first&&selected&&(schoolVisible||selected===musicRoom)&&!guide.open&&!directory.open&&!reduced.matches&&now-kidsLast>(pref15.light15?110:66)&&(selected===diningRoom||selected===musicRoom||selected[4]==='CDI')&&!keys.size&&!joyX&&!joyY){kidsLast=now;draw()}
  const moving=Math.hypot(dx,dy)>6
  const vx=moving?dx:joyX||keys.has('ArrowRight')-keys.has('ArrowLeft')
  const vy=moving?dy:joyY||keys.has('ArrowDown')-keys.has('ArrowUp')
