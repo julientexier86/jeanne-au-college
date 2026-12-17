@@ -864,6 +864,14 @@ function furniturePlan(r){
  }
 }
 const tech='06 · Technologie'
+// Implantation indicative en 06. Les passages x=714 et x=807 restent libres.
+outfit(namedRoom('06'),'tech',0xd3c5aa,({add,chair,bank})=>{
+ for(const u of [49,88,133])for(const v of [22,59]){
+  add('island',u,v,21,11,0xdfae71)
+  for(const i of [3,13])for(const o of [-1,1])chair(u+i,v+(o===1?11:-5),0x298689,o)
+ }
+ bank(40,2,74,6)
+})
 const annexe06=[[726,218,95,44],[748,262,73,18]]
 const partitions01=[[66,132,100,1.5],[114,97,1.5,35]]
 const groundDoors={'01':[155],Profs:[268],'02':[311,370],'03 · Polyvalente':[422,492],'Salle Germain Brillant':[535,666],[tech]:[714],'09 · ULIS':[627],'08':[694],Infirmerie:[201]}
@@ -2883,9 +2891,13 @@ uniform float styleB,pass;
   float veil=cloud(v*vec2(.55,2.1)-vec2(skyTime*.019,0.))*.085;
   float sun=length(d-normalize(vec3(-.43,-1.,.535)));
   if(styleB<.5){
-   vec3 blue=mix(vec3(.77,.94,.87),vec3(.035,.69,.88),smoothstep(-.03,.44,t));
-   blue+=vec3(.69,.47,.32)*veil;
-   if(n>.61)blue=n>.655?vec3(1.,.96,.79):vec3(1.,.85,.61);
+   vec3 blue=mix(vec3(.99,.88,.72),vec3(.15,.43,.85),smoothstep(-.065,.51,t));
+   blue=mix(blue,vec3(.43,.73,.975),.77*(1.-smoothstep(.0,.225,abs(t-.18))));
+   blue+=vec3(.55,.36,.25)*veil;
+   float bank=n+.044*t;
+   vec3 cotton=mix(vec3(.61,.67,.87),vec3(1.,.834,.727),smoothstep(.57,.646,bank));
+   cotton=mix(cotton,vec3(1.,.964,.845),smoothstep(.62,.705,bank+.035*noise(v*3.)));
+   blue=mix(blue,cotton,smoothstep(.555,.582,bank));
    float halo=1.-smoothstep(.035,.48,sun);
    return mix(blue,vec3(1.,.89,.60),halo*halo*.65)+vec3(.16,.12,.08)*(1.-smoothstep(.028,.044,sun));
   }
@@ -3091,11 +3103,11 @@ uniform float styleB,pass;
     shade=max(shade,smoothstep(.57,.76,k+canopy*.38)*canopy*.73);
    }
    if(styleB<.5){
-    c=mix(c,floor(c*7.+.5)/7.,.61);
-    if(world.z>1.&&luminance>.57&&abs(c.r-c.b)<.145)c=mix(c,vec3(.985,.904,.737),.71);
+    c=mix(c,floor(c*10.+.5)/10.,.44);
+    if(world.z>1.&&luminance>.57&&abs(c.r-c.b)<.145)c=mix(c,vec3(.865,.834,.791),.48);
     if(c.g>c.r*1.2&&c.b>c.r*1.12)c*=vec3(.72,1.08,1.01);
-    if(c.g>c.b*1.15&&world.z>1.)c*=vec3(1.08,1.13,.97);
-    c=mix(c*vec3(1.045,1.02,.985),c*vec3(.36,.5,.66)+vec3(.018,.066,.102),smoothstep(.06,.98,shade)*.89);
+    if(c.g>c.b*1.15&&world.z>1.)c*=vec3(1.18,1.09,.92);
+    c=mix(c*vec3(1.045,1.02,.985),c*vec3(.48,.54,.73)+vec3(.053,.038,.075),smoothstep(.06,.98,shade)*.89);
    }else{
     vec2 folded=abs(fract(p/39.)*2.-1.);
     float pigment=texture2D(grainMap,vec2(folded.x,(layer+.04+.92*folded.y)/16.)).r-.5;
@@ -3129,7 +3141,7 @@ uniform float styleB,pass;
     c+=vec3(.028,.036,.042)*sheen*grainFade;
    }
    if(styleB<.5){
-    c=mix(c,floor(c*7.+.5)/7.,.6);
+    c=mix(c,floor(c*10.+.5)/10.,.39);
     if(c.g>c.r*1.11)c*=vec3(.68,1.03,1.);
     c=c*vec3(1.04,1.01,.94)*ao+vec3(.012,.018,.036);
    }else{
@@ -3157,7 +3169,7 @@ uniform float styleB,pass;
     c*=1.-edgeLight*.155*(1.-smoothstep(.1,6.,world.z));
     c*=1.-.145*smoothstep(35.,44.,world.z)*edgeLight;
     beam*=mix(.48,1.14,aspect);
-    c+=mix(vec3(.18,.139,.062),vec3(.29,.145,.044),styleB)*beam*(.78+.22*glow);
+    c+=mix(vec3(.23,.159,.075),vec3(.29,.145,.044),styleB)*beam*(.78+.22*glow);
     c+=vec3(.031,.035,.038)*glow;
     float softBeam=smoothstep(9.,17.,heightAtPane)*(1.-smoothstep(30.,39.,heightAtPane));
     c+=vec3(.055,.041,.016)*softBeam*smoothstep(.15,3.,grid)*glow;
@@ -3254,7 +3266,7 @@ uniform float styleB,pass;
    }
   }
   float fog=outside>.5?smoothstep(215.,1150.,dist):smoothstep(100.,610.,dist)*.47;
-  c=mix(c,mix(vec3(.64,.83,.88),vec3(.83,.43,.58),styleB),fog);
+  c=mix(c,mix(vec3(.845,.805,.843),vec3(.83,.43,.58),styleB),fog);
   gl_FragColor=vec4(c,depth);
  }`)
  gl.linkProgram(program)
@@ -4324,6 +4336,10 @@ function buildScene(isStair,capture=false){
      }
      box(340,314,3,9,12,.42,metal)
      box(319,332,8,4,12,2,0x33394c)
+     for(let i=0;i<4;i++){
+      box(311+i*.18,315,6.5,9,12+i*.48,.45,[0xc25043,0xe9a332,0x328c89,0x294e6b][i])
+      box(312+i*.18,316,4,1.25,12.46+i*.48,.05,0xfff1de)
+     }
     }
    }
   }
@@ -4640,6 +4656,9 @@ function buildScene(isStair,capture=false){
      box(u-3,v-4,6,8,10.58,.22,0x337984)
      box(u-2.75,v-3.75,5.5,7.5,10.81,.09,0x89babc)
      bowl(u,v,11,2.25,.36,0xfffae7)
+     box(u-2.38,v+2.4,2,1.15,10.91,.08,0xfff6de)
+     box(u-2.14,v+2.8,1.3,.16,11,.14,0x526576)
+     bowl(u-.65,v+2.88,11.09,.37,.24,0xc0d4db)
      const menu=Math.abs(Math.floor(x+y+side))%3
      bowl(u+.45,v+.35,11.32,1,.6,[0xf2ba57,0xea9751,0xffdb94][menu])
      if(menu===1){
@@ -4798,6 +4817,12 @@ function buildScene(isStair,capture=false){
   B(-19,4,1,11,21,1,oak)
   for(let i=0;i<5;i++)B(-18,5+i*2,1,.4,20,2,ink)
   B(-17.8,7,1.5,5,8,13,0x264456)
+  // Coussin, couture et jouet au coin de repos
+  E(32,22,.20,5.25,4.76,.14,0x285868)
+  E(32,22,.31,4.91,4.43,.14,0x68b3ac)
+  for(let i=0;i<16;i++)E(32+4.58*Math.cos(i*.393),22+4.01*Math.sin(i*.393),.38,.21,.21,.06,0xffdb94)
+  E(26,23,.91,.94,.94,.94,0xec6d32)
+  E(26,23,.91,.98,.98,.19,0xffd966)
   E(32,43,10.3,5.25*flowerScale,5.25*flowerScale,.36,oak)
   E(32,43,10.63,4.87*flowerScale,4.87*flowerScale,.15,0xf5c354)
   B(31.3,42.3,1.4,1.4,0,10.2,metal)
@@ -4997,7 +5022,7 @@ function buildScene(isStair,capture=false){
   const low=r[1]>=262&&!separate(r),side=low?1:-1
   schoolArt(r,id)
   const wall=r===jtc?b+1.4:b+(low?1.4:h-1.6)
-  if(!['arts','cdi','collections'].includes(id)){
+  if(!['arts','cdi','collections','tech'].includes(id)){
    const mid=a+(id==='ulis'?24:w*.5),len=Math.min(w-8,43)
    if(like16[id]||['ulis','22','svt','sciences','26','12','16'].includes(id)){
     const left=like16[id]?low:['16','26','svt'].includes(id)
@@ -5127,10 +5152,28 @@ function buildScene(isStair,capture=false){
      }
     }
     piece(0,0,len,deep,28,.8,c)
+    if(id==='cdi'){
+     // Séparateurs illustrés sur les tranches des rayons
+     for(const edge of [-.16,len+.02]){
+      piece(edge,.4,.14,deep-.8,15,7.4,0x24526a)
+      piece(edge-.02,.72,.19,deep-1.44,20,1.8,colors[seed%7])
+      for(let j=0;j<3;j++)piece(edge-.04,.94+j*(deep-1.7)/3,.24,(deep-2.5)/3,16,.82+j*.55,cream)
+     }
+    }
    }else if(k==='pouf'||k==='low'){
     ball(X,Y,3,l*.50,d*.5,3,c);ball(X,Y,5,l*.49,d*.49,1.6,k==='low'?oak:c)
     if(k==='pouf')ball(X,y+2,7,5.9,2,5,c)
+    if(k==='low'){
+     for(let j=0;j<3;j++){
+      box(X-4+j*.34,Y-2,5,4,6.53+j*.49,.48,colors[j+2])
+      box(X-3.85+j*.34,Y-2.03,4.74,4.06,6.64+j*.49,.26,cream)
+     }
+    }
    }else if(k==='piano'){
+    // Un métronome en bois posé sur le piano
+    for(let i=0;i<6;i++)box(x+1+i*.16,y+1+i*.12,3-i*.32,2.7-i*.24,15.51+i*.7,.71,0x99512f)
+    box(x+2.35,y+3.74,.22,.13,15.6,4.3,steel)
+    box(x+2,y+3.89,.87,.13,17.6,.64,0xe8c06b)
     box(x,y,l,d-3,0,15,c)
     box(x+.45,y+d-3,l-.9,.2,1.2,6.7,0x403544)
     slab(x,y,l,d-2.85,15,.5,0x483f4b)
@@ -5173,7 +5216,34 @@ function buildScene(isStair,capture=false){
       if(l<d)box(x+.95,y+.82,.86,d-1.64,7.85,1.46,0x60758a)
      }
     }
+     if(k==='island'&&id==='tech'){
+      // Mini véhicule sur un tapis de découpe et plan de construction
+      tile(x+1,y+1,11,9,10.94,0x236e70)
+      for(let j=1;j<6;j++)tile(x+1+j*1.7,y+1,.05,9,10.97,0xaacbb4)
+      for(let j=1;j<5;j++)tile(x+1,y+1+j*1.7,11,.05,10.97,0xaacbb4)
+      box(x+3,Y-1.55,7,3.1,11.8,.74,0xe66a39)
+      box(x+5,Y-1.45,3.4,2.9,12.54,1.74,0xe9b233)
+      box(x+5.25,Y-1.48,2.86,2.96,13,.83,0x30546c)
+      for(const u of [4,9])for(const side of [-1,1]){
+       ball(x+u,Y+side*1.84,12.12,1.15,.54,1.15,steel)
+       ball(x+u,Y+side*2.32,12.12,.51,.13,.51,white)
+      }
+      tile(x+13,y+2,6,7,10.94,0x3972a2)
+      for(let j=0;j<4;j++)tile(x+14,y+3+j,4-j*.42,.14,11,white)
+      box(x+14,y+7,4,.34,11,.34,0xffbb29)
+     }
+     if(k==='bank'&&id==='tech')for(let j=0;j<9;j++){
+      const u=x+2+7.8*j
+      box(u,y+.7,6,4.7,10.85,4,colors[j%7])
+      box(u+.35,y+1,5.3,4,14.86,.19,steel)
+      box(u+1.4,y+5.41,3.2,.09,12,.9,white)
+     }
      if(k==='island'&&id==='svt'){
+      for(let j=0;j<3;j++){
+       const u=X+3.2+j*1.6
+       box(u,Y-3,1.2,2.5,10.84,.17,0xaed8df)
+       ball(u+.6,Y-1.75,11.05,.42,.55,.09,colors[j+1])
+      }
       const u=X-2.8,v=Y+1.6
       box(u-2.1,v-1.6,4.2,3.2,10.83,.56,steel)
       box(u-1.9,v-.4,.84,.84,11.38,4.7,cream)
@@ -5203,6 +5273,15 @@ function buildScene(isStair,capture=false){
       box(X-1,Y-1,2,2,11,2,0xd95136)
       for(let j=0;j<4;j++)box(X-.9+j*.45,Y,.22,.25,13,2+j%2,colors[j])
       tile(x+1,y+1,5,3,10.9,cream)
+      // Dessins au pochoir et pots à pinceaux
+      tile(x+6,y+5,6,3,10.87,white)
+      ball(x+8,y+6.6,10.94,1.22,1.18,.06,colors[seed%7])
+      tile(x+9,y+5.25,2.4,2.4,11.02,0xf2a331)
+      box(x+16,y+5,1.8,1.8,10.84,2.6,0x217579)
+      for(let j=0;j<3;j++){
+       box(x+16.2+j*.48,y+5.72,.23,.23,13.43,2+j*.61,oak)
+       ball(x+16.32+j*.48,y+5.84,15.6+j*.61,.24,.24,.54,colors[j])
+      }
       for(let j=0;j<3;j++){
        ball(x+2+j*1.32,y+2.5,10.98,.54,.56,.08,colors[j])
        box(x+12+j*1.42,y+2,1.14,1.14,10.82,1.53,colors[j])
@@ -5323,7 +5402,7 @@ function buildScene(isStair,capture=false){
    box(u-.1,b,1.2,h,12,.55,accent)
   }
   if(name===tech){
-   schoolArt(r,'tech')
+   // Le panneau est construit dans classroom.
    box(681,118,27,20,0,z,0xe6e1d7)
    for(const q of annexe06){tile(...q,0,0xe6d7bf);tile(...q,z,0xf5f2e7)}
    for(const q of [[726,218,1,44],[726,261,22,1],[748,262,1,18],[748,279,73,1],[816,218,5,1]])box(...q,0,z,0xe3ebe5)
@@ -5509,6 +5588,12 @@ function buildScene(isStair,capture=false){
    if(k==='desk'){
     for(const i of [1,r-1])for(const j of [1,t-1])block(x+i,y+j,.58,.58,0,10,steel)
     block(x,y,r,t,10,.85,wood)
+    if(r>5&&t>5){
+     block(x+.6,y+.5,4,4.9,10.86,.31,0x31758a)
+     block(x+.85,y+.8,3.54,4.24,11.18,.09,white)
+     for(let i=0;i<3;i++)block(x+1.2,y+1.2+i*.64,2.4,.15,11.28,.05,0x7b9ba0)
+     block(x+1,y+4,3,.24,11.29,.21,0xdc6a3b)
+    }
    }else if(k==='counter'){
     block(x,y,r,t,14,1,0xe3af7c)
     block(x,y,r,.7,4,10,wood)
@@ -6506,12 +6591,20 @@ function renderEyes(){
  if(g&&!welcome.open){
   const {d,p,q,span}=g,co=Math.cos(yaw),si=Math.sin(yaw)
   const dot=co*d.n+si*d.m,side=co*d.m-si*d.n
-  const arm=follow?26:0
+  // Adapter le bras à la largeur du couloir, y compris au retour en marche arrière.
+  let arm=follow?(view>=1&&view<=3?22:30):0
+  if(follow&&!selected&&view>=1&&view<=3&&dot>0){
+   for(let i=1;i<=arm;i++){
+    if(!inPassage(x-i*co,y-i*si)){arm=Math.max(0,i-2);break}
+   }
+  }
   const dist=Math.abs(p),cross=dot<-.001?dist/-dot:0
   const edge=Math.abs(q-side*Math.min(arm,cross))
-  const blend=(follow?easeStep(Math.max(0,Math.min(1,(Math.abs(dot)-.3)/.45))):1)*easeStep(Math.min(1,Math.max(0,(50-dist)/20)))*easeStep(Math.min(1,Math.max(0,(span+8-Math.abs(q))/8)))
+  // Le rayon doit passer dans l'ouverture avec une marge pour les épaules.
+  const clearance=dot<0&&dist<arm*(-dot)?easeStep(Math.max(0,Math.min(1,(span-edge-.65)/3.2))):1
+  const blend=(follow?clearance*easeStep(Math.max(0,Math.min(1,(Math.abs(dot)-.3)/.45))):1)*easeStep(Math.min(1,Math.max(0,(50-dist)/20)))*easeStep(Math.min(1,Math.max(0,(span+8-Math.abs(q))/8)))
   if(blend>0){
-   const back=dot<0&&p-arm*dot>1.15&&edge<span-.45
+   const back=dot<0&&p-arm*dot>1.15&&edge<span-1.6&&blend>.62
    gateCamera={d,blend,arm,back:false,depth:p}
    if(back&&follow){
     const saved=[view,selected,x,y,yaw,facing]
@@ -6600,7 +6693,7 @@ function renderFromEye(){
   if(!isStair){
    const obstructed=d=>{
     const u=a-d*cosine,v=b-d*sine
-    const openBay=!view&&inside(u,v,[1090,320,197,128])
+    const openBay=corridor?!inPassage(u,v):!view&&inside(u,v,[1090,320,197,128])
     const blocked=selected===ulis?!(roomContains(ulis,u,v)&&u<638&&v>263&&v<340&&!furnished.get(ulis).items.some(item=>['lockers','store','atlas'].includes(item.k)&&inside(u,v,[item.x,item.y,item.l,item.d]))):selected?!walkable(u,v,true):openBay||view===1&&!selected&&inside(u,v,[324,342,197,75])?false:view===ADMIN?!adminClear(u,v,false):view?!walkable(u,v):buildings.some(([px,py,w,h])=>inside(u,v,[px,py,w,h]))
     return blocked||mobileFollow&&!view&&!selected&&Math.hypot(u-1193,v-689)<9
    }
@@ -6688,8 +6781,8 @@ function renderFromEye(){
   const range=Math.max(1,(bodyX-a)*Math.cos(heading)+(bodyY-b)*Math.sin(heading))
   const feet=Math.atan2(baseZ-z,range),head=Math.atan2(baseZ+jeanneHeight-z,range)
   const middle=(head+feet)*.5
-  tilt+=(middle+.075+Math.max(-.12,Math.min(.12,pitch*.36))-tilt)*heroAlpha
-  focal+=(Math.min(focal,height*(width<height?.18:.20)/Math.tan((head-feet)*.5))-focal)*heroAlpha
+  tilt+=(middle+.195+Math.max(-.10,Math.min(.10,pitch*.27))-tilt)*heroAlpha
+  focal+=(Math.min(focal,height*(width<height?.15:.17)/Math.tan((head-feet)*.5))-focal)*heroAlpha
  }
  if(gateCamera){
   const {d,blend,arm,back}=gateCamera
@@ -6697,13 +6790,14 @@ function renderFromEye(){
   const mix=(s,t)=>s+(t-s)*blend
   if(follow){
    a=mix(a,x-arm*Math.cos(yaw));b=mix(b,y-arm*Math.sin(yaw))
-   z=mix(z,floor+21)
-   tilt=mix(tilt,-.31+pitch*.45)
-   heroAlpha=mix(visible?heroAlpha:0,1)
+   const amount=smoothstep26(6,19,arm)
+   z=mix(z,floor+18+amount*(arm<=22?4:7.5))
+   tilt=mix(tilt,(arm<=22?-.295:-.168)*amount+pitch*.26)
+   heroAlpha=mix(visible?heroAlpha:0,amount)
    visible=claraReady&&heroAlpha>.005
    // Le cadrage du seuil ne doit pas modifier le recul mémorisé.
   }else z=mix(z,floor+18)
-  focal=mix(focal,follow?height*.56:Math.min(height*.76,Math.max(width*.53,height*.61)))
+  focal=mix(focal,follow?height*(arm<=22?(width<height?.388:.435):(width<height?.466:.51)):Math.min(height*.76,Math.max(width*.53,height*.61)))
  }
  prepareDoor(a,b,heading)
  if(!gl){
@@ -6989,7 +7083,7 @@ function enterRoom(room){
  if(room===pavilion){x=402;y=1197;aim(Math.PI/2)}
  pitch=room===diningRoom?-.22:-.08
  if(furnished.has(room)){pitch=-.22;if(room[4]==='16')aim(yaw+.24);if(room===workshop)aim(-2.16);if(room===musicRoom)aim(-1.39);if(room===ulis){aim(2.18);pitch=-.19};if(room[4]==='CDI')aim(-1.63)}
- if(room[4]===tech)aim(-.31)
+ if(room[4]===tech)aim(-1.28)
  if(room[4]==='Salle Germain Brillant')aim(x<600?-.59:Math.PI+.59)
  if(room[4]==='Surveillants'){x=room[0]+15;y=room[1]+4;aim(Math.PI/2);pitch=-.11}
  if(room[4]==='CPE'){resetCpe();x=room[0]+25;y=room[1]+6;aim(Math.PI/2+.255);pitch=-.135}
@@ -9095,7 +9189,28 @@ function previewNear(){
 function visitFromHere(r){
  if(reserved(r))return
  returnSpot={x,y,yaw,pitch,room:r}
- stop();enterRoom(r);draw()
+ stop();enterRoom(r)
+ // Pour les raccourcis uniquement, viser le passage depuis son axe.
+ if(furnished.has(r)&&view>0&&view<4){
+  const g=nearGate(x,y,16)
+  if(g){
+   const {a,b,n,m}=g.d
+   const depths=r===ulis?[25,24,20,17,13,9]:r[4]===tech?[37,35,28,21,14,9]:[24,21,18,15,12,10,8,6]
+   for(const depth of depths){
+    const u=a-n*depth,v=b-m*depth
+    const offset=r===ulis?-5.1:r[4]===tech?depth*.23:r===workshop?-3.8:0
+    let clear=true
+    for(let i=6;i<=depth;i+=1){
+     const ax=a-n*i+offset*i/depth,ay=b-m*i
+     if(!footprint(ax,ay)){clear=false;break}
+    }
+    if(!clear)continue
+    x=u+offset;y=v
+    aim(r[4]===tech?-.95:Math.atan2(y-b,x-a));pitch=-.12;break
+   }
+  }
+ }
+ draw()
 }
 function jumpRoom(level,r){
  if(reserved(r))return
