@@ -1,14 +1,29 @@
-const key='jeanne-jeu-'+self.registration.scope,root=self.registration.scope
-async function update36(){
- const res=await fetch(root,{cache:'no-store'})
- if(!res.ok||res.redirected||!(await res.clone().text()).includes('id="offline36"'))throw Error('Jeu incomplet')
- await (await caches.open(key)).put(root,res.clone())
- return res
-}
-self.addEventListener('install',e=>e.waitUntil(update36().then(()=>self.skipWaiting())))
-self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()))
-self.addEventListener('fetch',e=>{
- const u=new URL(e.request.url)
- if(e.request.mode!=='navigate'||![root,root+'index.html'].includes(u.origin+u.pathname))return
- e.respondWith(update36().catch(async()=>await (await caches.open(key)).match(root)||fetch(e.request)))
+const root=self.registration.scope, base='jeanne-jeu-'+root
+const cacheName=base+'-aced95c488ceeb19',files=["model-26635fd77a950e.bin", "troupe-a307918f8408fb.bin", "jeanne-372909f89f8962.bin", "rebond-1107b1949dcf4f.webp", "atelier-b20105ed07e541.webp", "up-470c2430b6df4f.webp", "sky-fe8589b7df2553.webp", "soleil-dc6de4cef0a140.webp", "paint-a78956c6602e5e.webp", "light-231db99af3c2ee.webp"].map(path=>new URL(path,root).href)
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+ const store=await caches.open(cacheName)
+ const page=await fetch(root,{cache:'no-store'})
+ if(!page.ok||page.redirected||!(await page.clone().text()).includes('aced95c488ceeb19'))throw Error('Mise à jour incomplète')
+ await store.addAll(files.map(url=>new Request(url,{cache:'force-cache'})))
+ await store.put(root,page)
+ await self.skipWaiting()
+})()))
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+ await self.clients.claim()
+ for(const k of await caches.keys())if(k===base||k.startsWith(base+'-')&&k!==cacheName)await caches.delete(k)
+})()))
+self.addEventListener('fetch',event=>{
+ const req=event.request,u=new URL(req.url)
+ if(req.method!=='GET')return
+ if(files.includes(req.url)){
+  event.respondWith(caches.open(cacheName).then(async c=>await c.match(req.url)||fetch(req)))
+ }else if(req.mode==='navigate'&&[root,root+'index.html'].includes(u.origin+u.pathname)){
+  event.respondWith((async()=>{
+   try{
+    const page=await fetch(req,{cache:'no-cache'})
+    if(page.ok&&!page.redirected)return page
+   }catch{}
+   return await (await caches.open(cacheName)).match(root)||Response.error()
+  })())
+ }
 })
